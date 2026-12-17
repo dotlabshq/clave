@@ -6,7 +6,7 @@ one of your agents, and run the claim → finish loop.
 ## 1. Connect
 
 Claude Code: `/plugin marketplace add dotlabshq/clave`, `/plugin install clave@dotlabs-clave`,
-then `/mcp` → `clave` → **Authenticate**. Codex: `codex plugin marketplace add .`,
+then `/mcp` → `clave` → **Authenticate**. Codex: `codex plugin marketplace add dotlabshq/clave`,
 `codex plugin add clave@clave-local`, then `codex mcp login clave`. Antigravity:
 `agy plugin install https://github.com/dotlabshq/clave/tree/main/plugins/antigravity`,
 then sign in from **Skills & Customizations**. Other clients: add `https://clave.one/v1/mcp` with no

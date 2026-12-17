@@ -6,14 +6,10 @@ with browser OAuth.
 
 ## Install
 
-Open this repository in Codex, then install **Clave** from the **Clave**
-marketplace in the plugin picker. If the catalog is missing, restart the app
-and reopen the repository.
-
-To install via the Codex CLI, run these commands from the repository root.
+Add the marketplace from GitHub and install the plugin:
 
 ```sh
-codex plugin marketplace add .
+codex plugin marketplace add dotlabshq/clave
 codex plugin add clave@clave-local
 ```
 

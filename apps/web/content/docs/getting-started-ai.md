@@ -25,10 +25,10 @@ clave's MCP server is `https://clave.one/v1/mcp` (streamable HTTP, OAuth).
   agy plugin install https://github.com/dotlabshq/clave/tree/main/plugins/antigravity
   ```
 
-- **Codex:** open the repository in Codex and install **Clave** from the plugin picker, or run:
+- **Codex:**
 
   ```
-  codex plugin marketplace add .
+  codex plugin marketplace add dotlabshq/clave
   codex plugin add clave@clave-local
   ```
 

@@ -16,7 +16,7 @@ the repository then starts with `clave_session_start { project, as }` and works 
 connects to clave once per machine with sign-in (OAuth):
 
 - Claude Code: `/plugin marketplace add dotlabshq/clave`, then `/plugin install clave@dotlabs-clave`;
-- Codex: `codex plugin marketplace add .`, then `codex plugin add clave@clave-local`;
+- Codex: `codex plugin marketplace add dotlabshq/clave`, then `codex plugin add clave@clave-local`;
 - Antigravity: `agy plugin install https://github.com/dotlabshq/clave/tree/main/plugins/antigravity`;
 - any MCP client: `claude mcp add --transport http --scope user clave https://clave.one/v1/mcp` (or
   the URL in its own configuration, with no headers);

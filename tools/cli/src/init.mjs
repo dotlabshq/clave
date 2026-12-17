@@ -74,7 +74,7 @@ async function newProject({ call, setup, repo, name, repoUrl }) {
 function connectSteps(u, as, log) {
   log(`\nConnect your AI client once per machine (no token):`)
   log(`  Claude Code:   /plugin marketplace add dotlabshq/clave   then   /plugin install clave@dotlabs-clave`)
-  log(`  Codex:         codex plugin marketplace add .   then   codex plugin add clave@clave-local`)
+  log(`  Codex:         codex plugin marketplace add dotlabshq/clave   then   codex plugin add clave@clave-local`)
   log(`  Antigravity:   agy plugin install https://github.com/dotlabshq/clave/tree/main/plugins/antigravity`)
   log(`  or any client: claude mcp add --transport http --scope user clave ${u.mcp}`)
   log(`Then authenticate (Claude Code: /mcp → clave → Authenticate; Codex: codex mcp login clave; Antigravity: Skills & Customizations): sign in, pick the org, read and write, and the default agent "${as}".`)
