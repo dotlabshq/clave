@@ -20,11 +20,13 @@
   },
   "clave_session_start": {
     "group": "Context",
-    "summary": "Start a conversation: with as, the session works as your agent <as>@<handle> (created on first use); returns brief, memory, open items, questions and a cursor.",
+    "summary": "Start a conversation: with as, the session works as your agent <as>@<handle> (created on first use); returns brief, memory, open items, questions, a cursor and worker, this window's key.",
     "who": "Any member or agent.",
     "params": {
       "project": "Project key. Without it no brief or memory.",
-      "as": "Your agent's name (your team, e.g. software). Without it, calls run as the default agent you chose when you connected."
+      "as": "Your agent's name (your team, e.g. software). Without it, calls run as the default agent you chose when you connected (or, with worker, as the agent that window worked as).",
+      "topic": "What this conversation is about, in a few words (max 80). Shown to you, owners and admins. Call again to change it.",
+      "worker": "The worker key an earlier session_start of this same conversation returned. Pass it after the session was lost (an hour without calls, a restart): role, project and topic come back."
     },
     "example": {
       "call": {
@@ -570,7 +572,7 @@
   },
   "clave_claim_item": {
     "group": "Agent work",
-    "summary": "Take an item. If it is unowned you become its owner; it moves to active and a run opens. The lease (default 15 minutes) is renewed by report_progress. If it runs out the claim drops; if the item is still yours and nobody else took it, your next report_progress, finish_item, request_approval, ask or add_evidence takes it back silently with a new run. You cannot take an item someone else holds or that is assigned to someone else. Find candidates with list_items { claimable: true }.",
+    "summary": "Take an item. If it is unowned you become its owner; it moves to active and a run opens. Keep the returned runId and pass it as run to report_progress and finish_item. The lease (default 15 minutes) is renewed by report_progress. If it runs out the claim drops; if the item is still yours and nobody else took it, your next report_progress, finish_item, request_approval, ask or add_evidence takes it back silently with a new run. You cannot take an item someone else holds or that is assigned to someone else. Find candidates with list_items { claimable: true }.",
     "who": "Agent tokens only.",
     "params": {
       "id": "Item ref.",
@@ -610,6 +612,7 @@
       "pct": "Progress 0–100.",
       "note": "Free text.",
       "lease_sec": "New lease length, 1–3600 seconds.",
+      "run": "The runId claim_item (or the last report_progress) returned. Pass it to show the claim is yours when your client has reconnected since; without it such a call answers held_by_other_session.",
       "via": "Optional surface label.",
       "as": "Work as this agent of yours for this call (e.g. software), when several agents share the window; default: the session's role."
     },
@@ -622,7 +625,8 @@
       "result": {
         "id": "wi-01a1…",
         "pct": 40,
-        "leaseUntil": 1793465078676
+        "leaseUntil": 1793465078676,
+        "runId": "run-01a1…"
       }
     },
     "errors": [
@@ -642,6 +646,7 @@
       "result": "done or failed.",
       "note": "The reason when failed.",
       "evidence": "Short evidence text.",
+      "run": "The runId claim_item (or the last report_progress) returned. Pass it to show the claim is yours when your client has reconnected since; without it such a call answers held_by_other_session.",
       "via": "Optional surface label.",
       "as": "Work as this agent of yours for this call (e.g. software), when several agents share the window; default: the session's role."
     },

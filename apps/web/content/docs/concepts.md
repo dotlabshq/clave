@@ -95,13 +95,32 @@ One piece of work.
 | `labels` | Label keys, at most one per scope (`kind::bug`, `area::billing`). |
 | `agent` | When an agent works on it: `{ state, progress }`. |
 | `allowed` | The transitions **you** may make on this item now. |
-| `journal` | Every event: who, what, when, and `via`. |
+| `journal` | Every event: who, what, when, `by` (person, worker, project, client) and `via`, a label the agent wrote itself. |
+| `working`, `stalled` | Who holds the item now, or that nobody does (see [Who did it](#who-did-it)). |
 | `evidenceItems` | Structured evidence (at most {{evidenceMax}}). |
 | `links` | `blocks` / `relates` links to other items. |
 
 ## Flow state
 
 The single state the workflow reads: the agent state while an agent works on the item, otherwise the status. `planned`, `active`, `claimed`, `running`, `waiting_approval`, `waiting_input`, `review`, `done`, `cancelled`, `failed`. See [Workflow](/docs/workflow).
+
+## Who did it
+
+clave keeps five things apart:
+
+| Term | What it is |
+|---|---|
+| **Person** | Always a human, and responsible for what their agents do. |
+| **Team** | The unit the item belongs to. |
+| **Agent** | A role a person works through, `software@you`. Permissions belong to it. |
+| **Worker** | One window (conversation) of one person's agent, with a key `wk-…`. It grants nothing; it shows which window did a step. |
+| **Client** | The AI program behind the window, such as Claude Code or Codex, taken from the verified connection. |
+
+Nobody names a worker: it shows as **agent / project**, for example *Software / Clave*, with the person when the org has more than one. The item it holds is the second line; without one, the `topic` the agent gave at `clave_session_start`, if you may see it.
+
+- **Working now** on an item is the worker holding it. **Stalled** means an agent's item is in progress but nobody holds it: the lease ran out or a review sent it back. Ongoing items are never stalled.
+- Items, events, people and workers holding an item are visible to the whole org. The client, the topic, when a window was last seen and idle windows are visible only to the person, owners and admins.
+- A window that loses its session and does not give its key back shows up as a new worker. Events from before workers existed show the agent only.
 
 ## Claim, run and lease
 

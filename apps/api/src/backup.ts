@@ -6,7 +6,7 @@
 // Kişiler, üyelikler ve token'lar (org-service, iam) yedeğe girmez.
 import { Hono, type Context } from 'hono'
 import { FoldBaseError, uuidv7, type FoldBase, type NewEvent, type StoredEvent } from '@baseworks/foldbase'
-import { Agent, Approval, Batch, Calendar, Counter, Goal, Heartbeat, Label, Line, Link, Loop, Memory, Person, Project, Run, Summary, Unit, WorkItem } from '@clave/schema'
+import { Agent, Approval, Batch, Calendar, Counter, Goal, Heartbeat, Label, Line, Link, Loop, Memory, Person, Project, Run, Session, Summary, Unit, WorkItem } from '@clave/schema'
 import type { FoldBaseSource } from './foldbase'
 import { actorOf } from './principal'
 import { Invalid } from './setup'
@@ -25,7 +25,7 @@ export type Backup = {
 
 // Olay türü → aggregate'ının stream tipi ve payload şeması. Olay adları aggregate'lar arasında tekil (events.ts).
 const KNOWN = new Map<string, { streamType: string; schema: { safeParse(v: unknown): { success: boolean } } }>()
-for (const cat of [Calendar, Unit, Line, Project, Label, Goal, Agent, WorkItem, Approval, Run, Heartbeat, Loop, Summary, Counter, Batch, Link, Person, Memory]) {
+for (const cat of [Calendar, Unit, Line, Project, Label, Goal, Agent, WorkItem, Approval, Run, Heartbeat, Loop, Summary, Counter, Batch, Link, Person, Memory, Session]) {
   for (const [type, schema] of Object.entries(cat.schemas)) KNOWN.set(type, { streamType: cat.streamType!, schema })
 }
 // inputs_seq taşıyan olaylar: yeni tenant'ın sıra numarasına çevrilir.

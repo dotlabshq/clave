@@ -88,9 +88,10 @@ export const agents = defineProjection('clave_agents', Agent, (on) => ({
 }), { columns: { tools: 'text', removed_at: 'integer' } })
 
 export const sessions = defineProjection('clave_sessions', Session, (on) => ({
-  SessionStarted: on.SessionStarted.upsert((e) => ({ person: e.person, agent: e.agent, project: e.project, client: e.client, credential: e.credential, started_at: e.at, ended_at: null, end_reason: null })),
+  SessionStarted: on.SessionStarted.upsert((e) => ({ person: e.person, agent: e.agent, project: e.project, client: e.client, credential: e.credential, topic: e.topic, worker: e.worker, started_at: e.at, ended_at: null, end_reason: null })),
+  SessionUpdated: on.SessionUpdated.upsert((e) => ({ agent: e.agent, project: e.project, topic: e.topic, worker: e.worker, ended_at: null, end_reason: null })),
   SessionEnded: on.SessionEnded.upsert((e) => ({ ended_at: e.at, end_reason: e.reason })),
-}), { columns: { started_at: 'integer', ended_at: 'integer', end_reason: 'text', project: 'text', credential: 'text' } })
+}), { columns: { started_at: 'integer', ended_at: 'integer', end_reason: 'text', project: 'text', credential: 'text', topic: 'text', worker: 'text' } })
 
 export const workItems = defineProjection('clave_work_items', WorkItem, (on) => ({
   WorkItemCreated: on.WorkItemCreated.upsert((e) => ({

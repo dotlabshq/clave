@@ -1390,10 +1390,59 @@
         {
           "who": "UI-Agent",
           "what": "claimed it, run_9f3a started",
-          "when": "2d ago"
+          "when": "2d ago",
+          "by": {
+            "person": "Elena R.",
+            "worker": "wk-1",
+            "project": "atlas-agents",
+            "client": "claude-code"
+          }
+        },
+        {
+          "who": "UI-Agent",
+          "what": "progress 20%: read the Figma spec",
+          "when": "1d ago",
+          "by": {
+            "person": "Elena R.",
+            "worker": "wk-1",
+            "project": "atlas-agents",
+            "client": "claude-code"
+          }
+        },
+        {
+          "who": "UI-Agent",
+          "what": "progress 45%: first two components",
+          "when": "5h ago",
+          "by": {
+            "person": "Elena R.",
+            "worker": "wk-1",
+            "project": "atlas-agents",
+            "client": "claude-code"
+          }
+        },
+        {
+          "who": "UI-Agent",
+          "what": "progress 62%: three components built",
+          "when": "just now",
+          "by": {
+            "person": "Elena R.",
+            "worker": "wk-1",
+            "project": "atlas-agents",
+            "client": "claude-code"
+          }
         }
       ],
-      "project": "atlas-agents"
+      "project": "atlas-agents",
+      "working": {
+        "agent": "UI-Agent",
+        "when": "just now",
+        "by": {
+          "person": "Elena R.",
+          "worker": "wk-1",
+          "project": "atlas-agents",
+          "client": "claude-code"
+        }
+      }
     },
     {
       "id": "b-407",
@@ -1450,7 +1499,16 @@
           "Drafting the digest"
         ]
       },
-      "pri": 1
+      "pri": 1,
+      "working": {
+        "agent": "Research-Agent",
+        "when": "3m ago",
+        "by": {
+          "person": "Priya N.",
+          "worker": "wk-2",
+          "client": "codex"
+        }
+      }
     },
     {
       "id": "c-405",
@@ -1480,10 +1538,25 @@
         {
           "who": "Compute-Agent",
           "what": "opened an approval request → Priya N.",
-          "when": "1h ago"
+          "when": "1h ago",
+          "by": {
+            "person": "Priya N.",
+            "worker": "wk-3",
+            "client": "claude-code"
+          }
         }
       ],
-      "project": "p6-kumeleri"
+      "project": "p6-kumeleri",
+      "working": {
+        "agent": "Compute-Agent",
+        "when": "40m ago",
+        "waiting": true,
+        "by": {
+          "person": "Priya N.",
+          "worker": "wk-3",
+          "client": "claude-code"
+        }
+      }
     },
     {
       "id": "c-405a",
@@ -1690,7 +1763,8 @@
         "sql",
         "docs"
       ],
-      "hb": "12s ago"
+      "hb": "12s ago",
+      "person": "Priya N."
     },
     "AIInfra-Agent": {
       "unit": "aiinfra",
@@ -1764,7 +1838,8 @@
         "browser"
       ],
       "hb": "6s ago",
-      "desc": "Shared UI development agent used by all teams"
+      "desc": "Shared UI development agent used by all teams",
+      "person": "Elena R."
     },
     "Research-Agent": {
       "unit": "*",
@@ -1775,7 +1850,8 @@
         "sql"
       ],
       "hb": "25s ago",
-      "desc": "Shared research agent; produces reports, makes no decisions"
+      "desc": "Shared research agent; produces reports, makes no decisions",
+      "person": "Priya N."
     },
     "Ledger-Agent": {
       "unit": "finance",
@@ -1923,6 +1999,66 @@
           "note": "October: 3 variances → f-403a awaiting approval"
         }
       ]
+    }
+  ],
+  "workers": [
+    {
+      "id": "wk-1",
+      "agent": "UI-Agent",
+      "person": "Elena R.",
+      "unit": "atlas",
+      "state": "working",
+      "items": [
+        "b-406"
+      ],
+      "project": "atlas-agents",
+      "client": "claude-code",
+      "topic": "Marketplace console screens",
+      "started": "2h ago",
+      "seen": "just now"
+    },
+    {
+      "id": "wk-2",
+      "agent": "Research-Agent",
+      "person": "Priya N.",
+      "unit": "aiinfra",
+      "state": "working",
+      "items": [
+        "i-406"
+      ],
+      "mine": true,
+      "client": "codex",
+      "topic": "GPU supply scan",
+      "started": "1d ago",
+      "seen": "3m ago"
+    },
+    {
+      "id": "wk-3",
+      "agent": "Compute-Agent",
+      "person": "Priya N.",
+      "unit": "compute",
+      "state": "waiting",
+      "items": [
+        "c-405"
+      ],
+      "mine": true,
+      "client": "claude-code",
+      "topic": "Reserved Blocks pricing",
+      "started": "5h ago",
+      "seen": "40m ago"
+    },
+    {
+      "id": "wk-4",
+      "agent": "Compute-Agent",
+      "person": "Priya N.",
+      "unit": "compute",
+      "state": "idle",
+      "items": [],
+      "mine": true,
+      "client": "claude-code",
+      "topic": "Compare block pricing with rivals",
+      "started": "3h ago",
+      "seen": "1h ago"
     }
   ]
 }

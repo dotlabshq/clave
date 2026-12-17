@@ -179,9 +179,9 @@ pre.md{margin:0;background:var(--surface);border:1px solid var(--line);border-ra
 .note{margin-top:16px;font-size:12px;color:var(--muted)}
 
 /* ===== İşler görünümü (Linear benzeri) ===== */
-.iss{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:6px;background:var(--surface);min-height:70vh;overflow:hidden}
-.iss.has-detail{grid-template-columns:200px minmax(0,1fr) 340px}
-@media (max-width:900px){.iss,.iss.has-detail{grid-template-columns:1fr}.iss-side{border-right:0;border-bottom:1px solid var(--line)}.iss-detail{border-left:0;border-top:1px solid var(--line)}}
+.iss{display:grid;grid-template-columns:224px minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:6px;background:var(--surface);min-height:70vh;overflow:hidden}
+.iss.has-detail{grid-template-columns:224px minmax(0,1fr) 340px}
+@media (max-width:900px){.iss,.iss.has-detail{grid-template-columns:minmax(0,1fr)}.iss-side{border-right:0;border-bottom:1px solid var(--line)}.iss-detail{border-left:0;border-top:1px solid var(--line)}}
 .iss-side{border-right:1px solid var(--line);padding:10px 8px;display:flex;flex-direction:column;gap:14px;font-size:13px}
 .iss-side .label{padding:0 8px}
 .iss-side button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:5px 8px;border-radius:4px;color:var(--fg)}
@@ -199,6 +199,17 @@ pre.md{margin:0;background:var(--surface);border:1px solid var(--line);border-ra
 .lbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.lbs select{font-size:12px}
 .iss-side button .n{font-family:var(--mono);font-size:11px;color:var(--muted)}
 .iss-side .grp{display:flex;flex-direction:column;gap:1px}
+/* Takım > kişi > worker (ADR-0015): takım ve kişi süzgeçtir, worker tuttuğu işi açar */
+.iss-side .wh{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0 8px 6px}
+.iss-side .wh .label{padding:0;margin:0}
+.iss-side .wh select{font:inherit;font-size:11px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 4px;max-width:118px}
+.iss-side button.wp{padding-left:18px}
+.iss-side .wk{display:block;padding:4px 8px 4px 28px;position:relative;font-size:12px;line-height:1.35;min-width:0}
+.iss-side .wk::before{content:"";position:absolute;left:16px;top:10px;width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.iss-side .wk.working::before{background:var(--ok)}.iss-side .wk.waiting::before{background:var(--warn)}
+.iss-side .wk b,.iss-side .wk i{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iss-side .wk b{font-weight:500}.iss-side .wk i{font-style:normal;color:var(--muted);font-size:11px}
+.iss-side button.wm{padding:3px 8px 3px 28px;font-size:11px;color:var(--muted)}
 .iss-main{min-width:0;display:flex;flex-direction:column}
 .iss-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12px}
 .iss-bar .chip{display:inline-flex;gap:5px;align-items:center;padding:2px 8px;border:1px solid var(--line);border-radius:4px;color:var(--muted);background:var(--bg)}
@@ -245,6 +256,8 @@ pre.md{margin:0;background:var(--surface);border:1px solid var(--line);border-ra
 .iss-detail .act .ok.err{color:var(--bad)}
 .iss-detail .jr{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}
 .iss-detail .jr b{color:var(--fg);font-weight:500}
+.iss-detail .jr summary{cursor:pointer;width:max-content}
+.iss-detail .jr details>div{padding:4px 0 0 10px}
 .empty{padding:40px;text-align:center;color:var(--muted)}
 /* komut paleti */
 .pal{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:grid;place-items:start center;padding-top:14vh}
@@ -659,7 +672,16 @@ const ME="Priya N.";
 // "Benim" işler: canlıda plan.json `viewer` (kişinin adları ve handle'ı: kendi işleri ve <takım>@<handle> agent'larınınki); mock'ta ME.
 const isMine=v=>{if(!v)return false;const w=PLAN.viewer;if(!w)return v===ME;const s=String(v).replace(/^agent:/,"");return w.names.includes(v)||w.names.includes(s)||(!!w.handle&&(s.toLowerCase()===w.handle||s.endsWith("@"+w.handle)))};
 /* ===== Agent katmanı (Clave v2 mock; agents/leads/loops plan.json'dan gelir) ===== */
-const isAgent=n=>!!PLAN.agents[n];
+// Plan profili olmayan agent da agent'tır: bağlantının varsayılan agent'ı (`codex@mehmet`; e-postadan farkı noktasız handle).
+const isAgent=n=>!!PLAN.agents[n]||/^[a-z0-9-]+@[a-z0-9-]+$/.test(n||"");
+/* Kim (ADR-0015): pencerenin adı seçilmez, agent / project'ten kurulur; org'da birden çok kişi varsa kişi de yazılır. */
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):"";
+const agentName=a=>cap(String(a||"").split("@")[0]);
+const personOf=a=>isAgent(a)?(PLAN.agents[a]?.person||String(a).split("@")[1]||""):a;
+const manyPeople=()=>PLAN.people.filter(p=>!isAgent(p)).length>1;
+const workerName=(agent,by,solo)=>agentName(agent)+(by?.project?" / "+projName(by.project):"")+(!solo&&manyPeople()&&by?.person?" · "+by.person:"");
+const clientLabel=c=>String(c||"").split("-").map(cap).join(" ");
+const WORKERS=()=>PLAN.workers||[];
 const AST={claimed:["p-off","queued"],running:["p-plan","running"],waiting_approval:["p-warn","awaiting approval"],waiting_input:["p-warn","awaiting answer"],review:["p-warn","in review"],done:["p-ok","done"],failed:["p-bad","failed"]};
 const ini=n=>isAgent(n)?"⚙":n.split(" ").map(x=>x[0]).join("").slice(0,2);
 const rid=i=>"#"+(i.no??(1000+PLAN.items.indexOf(i))); // kalıcı numara (no); numarasız eski iş için sıra tabanlı mock
@@ -679,7 +701,8 @@ function filtered(){
   if(f.kind==="me")a=a.filter(i=>isMine(i.owner)||isMine(i.reviewer));
   if(f.kind==="inbox")a=a.filter(inboxItem);
   if(f.kind==="agents")a=a.filter(i=>isAgent(i.owner));
-  if(f.kind==="agent")a=a.filter(i=>i.owner===f.agent);
+  if(f.kind==="person")a=a.filter(i=>personOf(i.owner)===f.person);
+  if(f.kind==="stalled")a=a.filter(i=>i.stalled);
   if(f.kind==="triage")a=a.filter(i=>!i.goal&&i.type!=="ongoing"&&i.type!=="approval");
   if(f.kind==="active")a=a.filter(i=>i.year===curYear()&&i.q===curQ());
   if(f.kind==="goal")a=a.filter(i=>i.goal===f.goal);
@@ -693,6 +716,7 @@ function setView(v){if(v==="departures"&&iss.view!=="departures"){depCells.clear
   if(v!=="map")renderIssues();}
 function rowPill(i){
   if(i.type==="approval")return pill(i.decision?(i.decision==="ok"?"p-ok":"p-bad"):"p-warn",i.decision?(i.decision==="ok"?"approved":"rejected"):"approval · "+i.cls);
+  if(i.stalled)return pill("p-bad","stalled");
   if(i.agent)return pill(AST[i.agent.state][0],AST[i.agent.state][1]+(i.agent.state==="running"?" %"+i.agent.progress:""));
   return pill(i.type==="ongoing"?"p-off":"p-plan",i.type==="ongoing"?"ongoing":"milestone");
 }
@@ -733,7 +757,7 @@ function renderBoard(name){
       <span class="ttl">${i.type==="approval"?'<span class="muted">⤷</span> ':""}${esc(i.title)}</span>
       ${i.labels?.length?`<span class="klb">${lbChips(i)}</span>`:""}
       ${i.agent&&i.agent.state==="running"?`<div class="bar"><i style="width:${i.agent.progress}%"></i></div>`:""}
-      ${w?`<span class="wait">${esc(w)}</span>`:""}
+      ${w?`<span class="wait">${esc(w)}</span>`:i.stalled?`<span class="wait" style="color:var(--bad)">stalled: nobody is working on it</span>`:""}
       <span class="km"><span class="u">${esc(PLAN.units[i.unit].name)}</span><span class="av ${isAgent(i.owner)?"bot":""}" title="${esc(i.owner)}">${ini(i.owner)}</span></span>
     </button>`}).join("")||'<div class="none">—</div>'}</section>`).join("")}</div>`;
   renderDetail();
@@ -750,6 +774,7 @@ function depStatus(i){
   if(i.status==="cancelled")return {s:"CANCELLED",r:""};
   if(i.status==="planned")return {s:"SCHEDULED",r:i.goal?`Goal ${i.goal}`:""};
   const w8=waitingOn(i);if(w8)return {s:"FINAL CALL",r:w8.replace(/^(\w)/,c=>c.toUpperCase())};
+  if(i.stalled)return {s:"DELAYED",r:"Nobody is working on it"};
   if(st==="failed")return {s:"DIVERTED",r:"Agent run failed"};
   if(w)return {s:"DELAYED",r:"Waiting: "+w.slice(9)};
   if(held)return {s:"DELAYED",r:"Held by "+rid(held)};
@@ -855,13 +880,58 @@ setInterval(()=>{if(iss.view!=="departures")return;depClock();
   if(fs&&Date.now()-(iss.depTurn||0)>12000){iss.depTurn=Date.now();iss.depPage=(iss.depPage||0)+1;const per=Math.max(6,Math.floor((innerHeight-56-150)/33));if(iss.depPage*per>=depList().length)iss.depPage=0;renderIssues()}},2000);
 document.addEventListener("fullscreenchange",()=>{if(iss.view==="departures"){iss.depPage=0;iss.depTurn=Date.now();renderIssues()}});
 let depRz;addEventListener("resize",()=>{if(iss.view!=="departures")return;clearTimeout(depRz);depRz=setTimeout(renderIssues,150)});
+/* Takım > kişi > worker. Takım satırı genel takım süzgeci, kişi satırı onun ve agent'larının işleri; sayılar listede çıkacak iş
+   sayısıdır. Worker satırı tuttuğu işi açar. Boştaki pencereler yalnız sayı (API onları zaten yalnız görebilene verir). */
+const WK_VIEWS={mine:"Mine",team:"My team",all:"Everyone",needs:"Needs a person"};
+const WK_MAX=5;
+const wkOpen=new Set();
+function wkView(){const v=store.get("clave.wk");return v in WK_VIEWS?v:WORKERS().some(w=>w.mine)?"mine":"all"}
+const myUnits=()=>new Set([...WORKERS().filter(w=>w.mine).map(w=>w.unit),...Object.keys(PLAN.units).filter(u=>PLAN.units[u].people.some(isMine)||isMine(PLAN.leads?.[u])),...Object.keys(PLAN.agents).filter(isMine).map(a=>PLAN.agents[a].unit)].filter(Boolean));
+function wkRow(w){
+  const its=w.items.map(id=>PLAN.items.find(i=>i.id===id)).filter(Boolean),it=its[0];
+  const line=it?`${rid(it)} ${it.title}${its.length>1?` +${its.length-1}`:""}`:w.topic||(w.started?`started ${w.started}`:"");
+  const tip=[workerName(w.agent,w),line,w.topic&&it?"Topic: "+w.topic:"",w.client?clientLabel(w.client):"",w.seen?"last seen "+w.seen:"",w.state==="waiting"?"waiting for a person":""].filter(Boolean).join("\n");
+  const body=`<b>${esc(workerName(w.agent,w,true))}</b>${line?`<i>${esc(line)}</i>`:""}`;
+  return it?`<button class="wk ${w.state}" data-wk="${esc(it.id)}" title="${esc(tip)}">${body}</button>`:`<div class="wk ${w.state}" title="${esc(tip)}">${body}</div>`;
+}
+function teamsHtml(cntU,cnt,on){
+  const v=wkView(),mineU=myUnits();
+  const ws=WORKERS().filter(w=>v==="mine"?w.mine:v==="team"?mineU.has(w.unit):v==="needs"?w.state==="waiting":true);
+  const people=u=>{const by=new Map();for(const w of ws)if((PLAN.units[w.unit]&&live(PLAN.units[w.unit])?w.unit:"")===u)(by.get(w.person)??by.set(w.person,[]).get(w.person)).push(w);return [...by].sort((a,b)=>a[0].localeCompare(b[0]))};
+  const person=(u,[p,l])=>{const k=u+"/"+p,busy=l.filter(w=>w.state!=="idle").sort((a,b)=>(a.state==="waiting"?0:1)-(b.state==="waiting"?0:1)),idle=l.filter(w=>w.state==="idle"),all=wkOpen.has(k);
+    const head=all?busy:busy.slice(0,WK_MAX),rest=busy.length-head.length;
+    const more=[rest?`${rest} more`:"",idle.length?`${idle.length} idle`:""].filter(Boolean).join(" · ");
+    return `<button class="wp ${on("person",p)}" data-f="person" data-pn="${esc(p)}" title="Items of ${esc(p)} and their agents">${esc(p||"Unknown person")}<span class="n">${cnt(i=>personOf(i.owner)===p)}</span></button>${head.map(wkRow).join("")}${all?idle.map(wkRow).join(""):""}${rest||idle.length?`<button class="wm" data-wm="${esc(k)}" aria-expanded="${all}">${all?"show less":more}</button>`:""}`};
+  const none=people("");
+  return `<div><div class="wh"><span class="label">Teams</span>${WORKERS().length?`<select data-wkv aria-label="Whose workers to show">${Object.entries(WK_VIEWS).map(([k,t])=>`<option value="${k}" ${k===v?"selected":""}>${t}</option>`).join("")}</select>`:""}</div>
+    <div class="grp">${liveUnits().map(u=>`<button class="${state.fu===u?"on":""}" data-fu="${u}">${esc(PLAN.units[u].name)}<span class="n">${cntU(u)}</span></button>${people(u).map(x=>person(u,x)).join("")}`).join("")}
+    ${none.length?`<div class="label" style="padding-top:6px">No team</div>${none.map(x=>person("",x)).join("")}`:""}</div></div>`;
+}
+/* Olay satırları: yazan pencere (eski olayda agent'ın adı), ne, ne zaman. Aynı yazanın art arda aynı türden adımları tek satır;
+   öncekiler açılır. İstemci API'nin verdiği kadar; `via` agent'ın kendi yazdığıdır, doğrulanmış istemci varsa gösterilmez. */
+function eventsHtml(it){
+  const j=it.journal||[],who=e=>e.by?workerName(e.who,e.by):e.who,kind=e=>e.what.split(/[ :]/)[0],groups=[];
+  for(const e of j){const g=groups.at(-1);if(g&&kind(e)==="progress"&&kind(g.at(-1))==="progress"&&who(g.at(-1))===who(e)&&g.at(-1).by?.worker===e.by?.worker)g.push(e);else groups.push([e])}
+  const src=e=>e.by?.client?` · ${esc(clientLabel(e.by.client))}`:e.via?` · <span title="Reported by the agent, not verified">via ${esc(e.via)}</span>`:"";
+  const row=e=>`<b title="${esc(e.who)}">${esc(who(e))}</b> ${esc(e.what)} <span class="mono">${esc(e.when)}</span>${src(e)}`;
+  return groups.reverse().map(g=>`<div>${row(g.at(-1))}${g.length>1?`<details><summary>${g.length-1} earlier update${g.length>2?"s":""}</summary>${g.slice(0,-1).reverse().map(e=>`<div>${esc(e.what)} <span class="mono">${esc(e.when)}</span></div>`).join("")}</details>`:""}</div>`).join("")||"<div>No events yet.</div>";
+}
+/* Şu an kimde: tutan pencere; agent'ın açık işini kimse tutmuyorsa "Stalled". İnsanın işinde satır yok (insan claim etmez). */
+function workingHtml(it){
+  if(it.type==="approval"||isC(it)||it.status==="done")return "";
+  const w=it.working;
+  const v=w?`<span>${esc(workerName(w.agent,w.by))}${w.waiting?" · waiting for a person":""}<span class="muted">${w.by?.client?` · ${esc(clientLabel(w.by.client))}`:""}${w.when?` · last step ${esc(w.when)}`:""}</span></span>`
+    :it.stalled?`<span>${pill("p-bad","Stalled")} <span class="muted">nobody is working on it · last event ${esc(it.stalled.when)}</span></span>`
+    :isAgent(it.owner)&&!it.agent?'<span class="muted">Nobody yet</span>':"";
+  return v?`<span class="label">Working now</span>${v}`:"";
+}
 function renderIssues(){
   renderFilter();
   const cnt=fn=>PLAN.items.filter(i=>shown(i)&&inScope(i)&&fn(i)).length;const f=iss.filter;
   // Takım ve proje düğmeleri genel süzgeci açar/kapar; sayıları öbür boyutun süzgeciyle.
   const cntU=u=>PLAN.items.filter(i=>shown(i)&&(!state.fp||inProj(i,state.fp))&&i.unit===u).length;
   const cntP=p=>PLAN.items.filter(i=>shown(i)&&(!state.fu||i.unit===state.fu)&&inProj(i,p)).length;
-  const on=(k,v)=>f.kind===k&&(v===undefined||f.unit===v||f.goal===v||f.agent===v||f.project===v)?"on":"";
+  const on=(k,v)=>f.kind===k&&(v===undefined||f.goal===v||f.person===v||f.project===v)?"on":"";
   const inboxN=openApprovalsFor(ME).length+reviewsFor(ME).length;
   $("#iss-side").innerHTML=`<div class="grp">
     <button class="${on("inbox")}" data-f="inbox">Inbox · approvals & reviews<span class="n ${inboxN?"hot":""}">${inboxN}</span></button>
@@ -869,14 +939,15 @@ function renderIssues(){
     <button class="${on("triage")}" data-f="triage">Triage <span class="n">${cnt(i=>!i.goal&&i.type!=="ongoing"&&i.type!=="approval")}</span></button>
     <button class="${on("me")}" data-f="me">My items <span class="n">${cnt(i=>isMine(i.owner)||isMine(i.reviewer))}</span></button>
     <button class="${on("active")}" data-f="active">Current quarter · ${curQ()} <span class="n">${cnt(i=>i.year===curYear()&&i.q===curQ())}</span></button>
+    <button class="${on("agents")}" data-f="agents">Agent items <span class="n">${cnt(i=>isAgent(i.owner))}</span></button>
+    <button class="${on("stalled")}" data-f="stalled" title="In progress, but no agent is working on it">Stalled <span class="n ${cnt(i=>i.stalled)?"hot":""}">${cnt(i=>i.stalled)}</span></button>
     <button class="${on("cancelled")}" data-f="cancelled">Cancelled <span class="n">${PLAN.items.filter(i=>isC(i)&&inScope(i)).length}</span></button>
     <button class="${on("loops")}" data-f="loops">Loops <span class="n">${PLAN.loops.length}</span></button></div>
-    <div><div class="label">Teams</div><div class="grp">${liveUnits().map(u=>`<button class="${state.fu===u?"on":""}" data-fu="${u}">${esc(PLAN.units[u].name)}<span class="n">${cntU(u)}</span></button>`).join("")}</div></div>
+    ${teamsHtml(cntU,cnt,on)}
     ${PROJECTS().length?`<div><div class="label">Projects</div><div class="grp">${projTree(PROJECTS().filter(live)).map(p=>`<button class="${state.fp===p.id?"on":""}${p.parent?" sub":""}" data-fp="${p.id}" title="${esc(p.sub||"")}">${p.parent?'<span class="muted">└ </span>':""}${esc(p.name)}<span class="n">${cntP(p.id)}</span></button>`).join("")}</div></div>`:""}
-    <div><div class="label">Agents</div><div class="grp"><button class="${on("agents")}" data-f="agents">All agent items<span class="n">${cnt(i=>isAgent(i.owner))}</span></button>${Object.keys(PLAN.agents).map(a=>`<button class="${on("agent",a)}" data-f="agent" data-a="${a}"><span><span class="ag">⚙</span>${esc(a)}</span><span class="n">${cnt(i=>i.owner===a&&i.status==="active")}</span></button>`).join("")}</div></div>
     <div><div class="label">Goals · ${state.year}</div><div class="grp">${PLAN.years[state.year].goals.filter(live).map(g=>`<button class="${on("goal",g.id)}" data-f="goal" data-g="${g.id}" title="${esc(g.title)}"><span class="mono" style="font-size:11px">${g.id}</span><span class="n">${cnt(i=>i.goal===g.id)}</span></button>`).join("")}</div></div>`;
   if(f.kind==="loops"){renderLoops();return}
-  const name={inbox:"Inbox: approvals and reviews waiting for you",all:"All items",triage:"Triage: items without a goal",me:"My items (owner or reviewer)",active:"Current quarter",cancelled:"Cancelled items",agents:"Agent items",agent:f.agent,unit:f.unit&&PLAN.units[f.unit]?.name,goal:f.goal,project:f.project&&"Project: "+projName(f.project)}[f.kind];
+  const name={inbox:"Inbox: approvals and reviews waiting for you",all:"All items",triage:"Triage: items without a goal",me:"My items (owner or reviewer)",active:"Current quarter",cancelled:"Cancelled items",agents:"Agent items",stalled:"Stalled: in progress, nobody working on it",person:f.person&&"Items of "+f.person,unit:f.unit&&PLAN.units[f.unit]?.name,goal:f.goal,project:f.project&&"Project: "+projName(f.project)}[f.kind];
   if(iss.view==="board"){renderBoard(name);return}
   if(iss.view==="departures"){renderDepartures(name);return}
   const all=filtered(),nCancel=all.filter(isC).length,openC=showsC()||iss.cancOpen;
@@ -925,10 +996,10 @@ function renderDetail(){
   const humans=PLAN.people.filter(p=>!isAgent(p));
   let agentBox="";
   if(it.agent){const A=PLAN.agents[it.owner]||{};agentBox=`<div class="abox">
-      <div class="lt"><span><span class="ag">⚙</span><b>${esc(it.owner)}</b> <span class="muted">${esc(A.kind||"")} · heartbeat ${esc(A.hb||"")}</span></span>${pill(AST[it.agent.state][0],AST[it.agent.state][1])}</div>
+      <div class="lt"><span><span class="ag">⚙</span><b>${esc(it.owner)}</b> <span class="muted">${esc([A.kind,A.hb&&"heartbeat "+A.hb].filter(Boolean).join(" · "))}</span></span>${pill(AST[it.agent.state][0],AST[it.agent.state][1])}</div>
       <div class="bar"><i style="width:${it.agent.progress}%"></i></div>
       <div class="alog">${it.agent.log.map(l=>`<div>· ${esc(l)}</div>`).join("")}</div>
-      <div class="ext">clave: ${it.agent.run} · tools: ${(A.tools||[]).join(", ")}</div>
+      <div class="ext">${esc([it.agent.run,A.tools?.length&&"tools: "+A.tools.join(", ")].filter(Boolean).join(" · "))}</div>
       ${it.agent.state==="review"&&may(it,"review")?`<textarea id="rev-note" placeholder="Note (required when sending back)"></textarea><div class="act"><button class="btn pri" data-review="ok">Accept review</button><button class="btn" data-review="back">Send back</button></div>`:""}
       ${it.agent.state==="waiting_approval"||it.agent.state==="waiting_input"?`<div class="muted" style="font-size:12px">Waiting for ${it.agent.state==="waiting_input"?"an answer":"approval"}: ${esc(waitWho(it))}</div>${may(it,"release")?`<textarea id="rel-note" placeholder="Reason (optional): the open request is withdrawn and the agent stops"></textarea><div class="act"><button class="btn" data-release="1">Release from the agent</button></div>`:""}`:""}
     </div>`;}
@@ -944,6 +1015,9 @@ function renderDetail(){
   d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><span class="mono muted" style="font-size:11px">${rid(it)} · ${esc(PLAN.units[it.unit].name)}</span><button data-close title="Close (Esc)">×</button></div>
     <h3>${esc(it.title)}</h3>${apprBox}${agentBox}
     <div class="kv">
+      <span class="label">Team</span><span>${esc(PLAN.units[it.unit].name)}</span>
+      ${personOf(it.owner)?`<span class="label">Responsible</span><span>${esc(personOf(it.owner))}</span>`:""}
+      ${workingHtml(it)}
       <span class="label">Status</span><select data-k="status">${STATUS_OPTS.map(s=>`<option value="${s.id}" ${s.id===it.status?"selected":""} ${statusOk(it,s.id)?"":"disabled"}>${s.t}</option>`).join("")}</select>
       <span class="label">Owner</span><select data-k="owner">${o(PLAN.people,it.owner)}</select>
       ${isAgent(it.owner)?`<span class="label">Reviewer</span><select data-k="reviewer">${o(humans,it.reviewer||PLAN.leads[it.unit])}</select>`:""}
@@ -958,7 +1032,7 @@ function renderDetail(){
     <textarea data-k="desc" placeholder="Description">${esc(it.desc)}</textarea>
     <div class="ext">work_items ${rid(it)} · ${it.year}-${it.q} · ${it.unit}${it.approvalOf?" · parent "+rid(PLAN.items.find(x=>x.id===it.approvalOf)):""}</div>
     <div class="act"><span class="ok" id="det-ok"></span></div>
-    <div class="jr"><div class="label" style="text-transform:none;letter-spacing:0">Events</div>${(it.journal||[]).slice().reverse().map(j=>`<div><b>${esc(j.who)}</b> ${esc(j.what)} <span class="mono">${j.when}</span></div>`).join("")||'<div>No events yet.</div>'}</div>`;
+    <div class="jr"><div class="label" style="text-transform:none;letter-spacing:0">Events</div>${eventsHtml(it)}</div>`;
 }
 function logEv(it,who,what){(it.journal||(it.journal=[])).push({who,what,when:"now"});stale.add(`${it.year}/${it.q}/${it.unit}`)}
 /* Canlı kararlar (ADR-0010): hangi düğme görünür, plan.json'daki `allowed` söyler (mock'ta yok: hepsi serbest).
@@ -1016,7 +1090,9 @@ document.addEventListener("click",e=>{
   const v=e.target.closest("#views button");if(v){setView(v.dataset.v);return}
   if(iss.view==="map")return;
   const bt=e.target.closest("[data-board]");if(bt){iss.boardAll=!iss.boardAll;renderIssues();return}
-  const sb=e.target.closest("#iss-side button");if(sb){iss.filter={kind:sb.dataset.f,unit:sb.dataset.u,goal:sb.dataset.g,agent:sb.dataset.a,project:sb.dataset.p};if(sb.dataset.f==="loops")iss.open=null;renderIssues();return}
+  const wk=e.target.closest("[data-wk]");if(wk){iss.sel=iss.open=wk.dataset.wk;renderIssues();return}
+  const wm=e.target.closest("[data-wm]");if(wm){const k=wm.dataset.wm;wkOpen.has(k)?wkOpen.delete(k):wkOpen.add(k);renderIssues();return}
+  const sb=e.target.closest("#iss-side button[data-f]");if(sb){iss.filter={kind:sb.dataset.f,goal:sb.dataset.g,person:sb.dataset.pn,project:sb.dataset.p};if(sb.dataset.f==="loops")iss.open=null;renderIssues();return}
   if(e.target.closest("[data-clear]")){iss.search="";renderIssues();return}
   const lb=e.target.closest("[data-loop]");if(lb){iss.open=lb.dataset.loop;renderLoops();return}
   const dc=e.target.closest("[data-decide],[data-answer]");if(dc){decide(iss.open,dc.dataset.decide||"ok");return}
@@ -1031,6 +1107,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-close]")){iss.open=null;renderDetail();}
 });
 document.addEventListener("change",e=>{if(e.target.matches("[data-csw]"))toggleCancelled()});
+document.addEventListener("change",e=>{if(e.target.matches("[data-wkv]")){store.set("clave.wk",e.target.value);renderIssues()}});
 document.addEventListener("change",e=>{const el=e.target.closest("#iss-detail [data-k]");if(el)patch(iss.open,el.dataset.k,el.value)});
 document.addEventListener("change",e=>{if(e.target.id==="f-proj")setScope("fp",e.target.value);else if(e.target.id==="f-unit")setScope("fu",e.target.value);else if(e.target.id==="f-lbl")setScope("fl",e.target.value)});
 document.addEventListener("change",e=>{if(e.target.matches("#iss-detail [data-lbl-add]")&&e.target.value)setLabels(iss.open,[e.target.value],[])});

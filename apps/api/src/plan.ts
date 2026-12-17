@@ -14,6 +14,8 @@ import { requestOut } from './approvals'
 import { allowed as allowedOf, type Actor } from './domain/workflow'
 import { makeResolver, type Resolver } from './people-refs'
 import { liveLinks } from './links'
+import { clientName, workersOf, type Held } from './workers'
+import type { LiveSession } from './agents'
 import { effectiveSettings, isFrozen, settingsFromRows } from './project-settings'
 
 const LIMIT = 10_000 // foldbase üst sınırı; plan ölçeğinde yeter, büyüyünce sayfalama
@@ -24,6 +26,9 @@ const STATUS_LABEL: Record<string, string> = { planned: 'planned', active: 'in p
 const RUN_RESULT: Record<string, string> = { ok: 'ok', warn: 'warn', fail: 'bad' }
 const QUARTERS = new Set(defaultPeriods('2000').map((p) => p.key))
 
+// Tutan agent = sahip: lease'li durumlar ve insan beklenen durumlar (claim korunur, #64).
+const HELD = new Set(['claimed', 'running', 'waiting_approval', 'waiting_input'])
+
 type Row = Record<string, unknown> & { id: string }
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
 const json = <T>(v: unknown, fallback: T): T => {
@@ -33,6 +38,18 @@ const json = <T>(v: unknown, fallback: T): T => {
 // Aktör ve kişi alanları görünen adla (ADR-0010 faz 3): `user:<id>` üye adına, agent adı olduğu gibi, eski ad metni olduğu gibi.
 export const who = (actor: string, people: Resolver) => actor.startsWith('user:') ? people.display(actor) : actor.replace(/^agent:/, '')
 const viaOut = (e: StoredEvent) => { const v = str((e.payload as { via?: unknown }).via); return v ? { via: v } : {} }
+/** Okuyan (ADR-0015): `refs` kişinin `user:` referansları, `manager` sahip/yönetici (ya da onların agent'ı). */
+export interface Viewer { refs: string[]; manager: boolean; live?: LiveSession }
+/** Agent olayını yazan: kişi ve worker herkese; istemci yalnız kişinin kendisine, sahip ve yöneticiye. Eski olayda alan yok. */
+const byOut = (e: StoredEvent, people: Resolver, viewer?: Viewer) => {
+  const m = (e.metadata ?? {}) as Record<string, unknown>, person = str(m.person)
+  if (!person) return {}
+  const mayClient = !!viewer && (viewer.manager || viewer.refs.includes(person))
+  return { by: {
+    person: people.display(person), ...(str(m.worker) ? { worker: str(m.worker) } : {}), ...(str(m.project) ? { project: str(m.project) } : {}),
+    ...(mayClient && str(m.client) ? { client: clientName(str(m.client)) } : {}),
+  } }
+}
 // Geri yüklenen olayın asıl zamanı metadata'da (ADR-0009); foldbase recordedAt'i ekleme anıdır.
 export const recordedAt = (e: StoredEvent) => Number(e.metadata?.recordedAt ?? e.recordedAt)
 // ADR-0008: arşivdeki kayıt plan.json'da kalır (kapalı işler adını gösterir); eklemeli alan, yalnız arşivdeyse.
@@ -71,10 +88,11 @@ export function journalLine(e: StoredEvent, people: Resolver): string | null {
   }
 }
 
-export async function buildPlan(fb: FoldBase, now = Date.now(), people: Resolver = makeResolver([])) {
+export async function buildPlan(fb: FoldBase, now = Date.now(), people: Resolver = makeResolver([]), viewer?: Viewer) {
   const q = (name: string, sort?: string[]) =>
     fb.query<Row>(name, { limit: LIMIT, ...(sort ? { sort } : {}) }).then((r) => r.rows)
-  const [calendar, units, lines, projects, labels, goals, agents, heartbeats, items, approvals, summaries, loops, events, links] = await Promise.all([
+  const [sessions, calendar, units, lines, projects, labels, goals, agents, heartbeats, items, approvals, summaries, loops, events, links] = await Promise.all([
+    viewer?.live ? fb.query<Row>('clave_sessions', { where: { ended_at: { eq: null } }, sort: ['-started_at'], limit: LIMIT }).then((r) => r.rows) : [],
     q('clave_calendar'), q('clave_units'), q('clave_lines', ['sort_order']), q('clave_projects'), q('clave_labels'), q('clave_goals'), q('clave_agents'),
     q('clave_agent_heartbeats'), q('clave_work_items'), q('clave_approvals'), q('clave_summaries'), q('clave_loops'),
     fb.readAll({ fromGlobalSeq: 0, limit: LIMIT }),
@@ -96,9 +114,19 @@ export async function buildPlan(fb: FoldBase, now = Date.now(), people: Resolver
 
   // Kişi adları: olay aktörleri ve kişi alanlarındaki `user:<id>` referansları iam'dan (üye listesi yoksa).
   await people.ensure([
-    ...events.map((e) => e.actor),
+    ...events.flatMap((e) => [e.actor, str(e.metadata?.person)]),
     ...items.flatMap((r) => [str(r.owner), str(r.reviewer)]), ...approvals.map((a) => str(a.assignee)), ...units.map((u) => str(u.lead)),
+    ...agents.map((a) => str(a.owner)), ...sessions.map((s) => str(s.person)),
   ])
+
+  // Agent → sahibi (kişi referansı). Agent adımının istemcisini (`via`, `client`) yalnız o kişi, sahip ve yönetici görür.
+  const ownerOf = new Map(agents.map((a) => [agentIdOfStream(a.id), str(a.owner)]))
+  const mine = (person: string) => !!person && !!viewer?.refs.includes(person)
+  const viaFor = (e: StoredEvent) => {
+    if (!viewer || viewer.manager || !e.actor.startsWith('agent:')) return viaOut(e)
+    return mine(str(e.metadata?.person) || ownerOf.get(e.actor.slice(6)) || '') ? viaOut(e) : {}
+  }
+  const held: Held[] = []
 
   // ── iş listesi: work item'lar ve onaylar, oluşma sırasıyla (prototipin #numaraları bu sırayı izler)
   const itemById = new Map(items.map((r) => [r.id, r]))
@@ -113,13 +141,25 @@ export async function buildPlan(fb: FoldBase, now = Date.now(), people: Resolver
     const journal = stream
       .map((e) => ({ e, what: journalLine(e, people) }))
       .filter((x) => x.what)
-      .map(({ e, what }) => ({ who: who(e.actor, people), what, when: ago(recordedAt(e), now), ...viaOut(e) }))
+      .map(({ e, what }) => ({ who: who(e.actor, people), what, when: ago(recordedAt(e), now), ...viaFor(e), ...byOut(e, people, viewer) }))
     // Yapılı kanıt (faz 4): `evidence` metni olduğu gibi kalır (ADR'nin `evidence[]`i burada `evidenceItems`).
     const evidenceItems = stream.filter((e) => e.type === 'WorkItemEvidenceAdded').map((e) => {
       const p = e.payload as { kind: string; ref: string; note?: string }
-      return { kind: p.kind, ref: p.ref, note: str(p.note), who: who(e.actor, people), when: ago(recordedAt(e), now), ...viaOut(e) }
+      return { kind: p.kind, ref: p.ref, note: str(p.note), who: who(e.actor, people), when: ago(recordedAt(e), now), ...viaFor(e), ...byOut(e, people, viewer) }
     })
+    // Şu an kimde (ADR-0015): işi tutan pencere, claim'i son yazan adımdan. Tutan yoksa ve iş agent'ınsa, açık iş "stalled"
+    // (türetilir, saklanmaz): lease'i dolmuş ya da geri gönderilmiştir. Sürekli işler (periodic) hep bir pencerede durmaz.
+    const holder = str(r.claimed_by), holding = !!holder && HELD.has(agentState)
+    const claimEv = holding ? stream.filter((e) => e.type === 'WorkItemClaimed' || e.type === 'WorkItemProgressed').at(-1) : undefined
+    const waiting = agentState.startsWith('waiting_')
+    if (holding) {
+      const m = (claimEv?.metadata ?? {}) as Record<string, unknown>
+      held.push({ item: r.id, agent: holder, unit: str(r.unit), waiting, person: str(m.person) || ownerOf.get(holder) || '', worker: str(m.worker), project: str(m.project), client: str(m.client) })
+    }
+    const stalled = str(r.status) === 'active' && str(r.owner_kind) === 'agent' && !agentState && str(r.type) !== 'periodic'
     planItems.push({
+      ...(holding ? { working: { agent: holder, ...(claimEv ? { when: ago(recordedAt(claimEv), now), ...byOut(claimEv, people, viewer) } : {}), ...(waiting ? { waiting: true } : {}) } } : {}),
+      ...(stalled ? { stalled: { when: ago(recordedAt(stream.at(-1)!), now) } } : {}),
       _seq: firstSeq(r.id),
       id: r.id, no: r.item_no == null ? null : Number(r.item_no), year: period.fy, q: period.key, unit: str(r.unit), title: str(r.title), owner: people.display(str(r.owner)),
       // Bağlar (faz 5): dir out = bu iş `from`, in = bu iş `to`; `blocks` + in + açık karşı iş = çekilemez.
@@ -197,13 +237,27 @@ export async function buildPlan(fb: FoldBase, now = Date.now(), people: Resolver
   // Anahtar agent'ın kimliği (`ad` ya da `ad@handle`); sahibi kişinin referansı.
   const agentMap = Object.fromEntries(agents.filter((a) => !a.removed_at && str(a.state) !== 'removed').map((a) => [agentIdOfStream(a.id), {
     unit: str(a.unit), kind: str(a.kind), tools: json<string[]>(a.tools, []),
-    ...(str(a.owner) ? { owner: str(a.owner), handle: str(a.handle) } : {}),
+    ...(str(a.owner) ? { owner: str(a.owner), handle: str(a.handle), person: people.display(str(a.owner)) } : {}),
     ...(hb.has(agentIdOfStream(a.id)) ? { hb: ago(hb.get(agentIdOfStream(a.id))!, now) } : {}),
     ...(a.description ? { desc: str(a.description) } : {}),
   }]))
   const members = units.flatMap((u) => json<string[]>(u.members, []))
   // Seçilebilir kişiler: kurulumdaki adlar, agent'lar ve org üyeleri (adıyla); API adı referansa çözer.
   const peopleList = [...new Set([...members, ...Object.keys(agentMap), ...people.people.filter((x) => x.kind === 'human').map((x) => x.name || x.email || '')])].filter(Boolean)
+  // Agent'ın birimi profilinden; yoksa (codex@mehmet hiçbir takım adıyla eşleşmez) kişinin birimi: lideri ya da üyesi olduğu.
+  const personUnit = (person: string) => {
+    const names = new Set(people.aliases(person))
+    return str(units.find((u) => !Number(u.archived ?? 0) && [str(u.lead), ...json<string[]>(u.members, [])].some((n) => names.has(n)))?.slug)
+  }
+  const profileUnit = (agent: string) => { const u = agentMap[agent]?.unit ?? ''; return units.some((x) => str(x.slug) === u) ? u : '' }
+  const open = viewer?.live ? await Promise.all(sessions.filter((s) => str(s.worker)).map(async (s) => ({
+    person: str(s.person), agent: str(s.agent), worker: str(s.worker), project: str(s.project), client: str(s.client), topic: str(s.topic),
+    startedAt: Number(s.started_at), lastSeen: (await viewer.live!(s.id.replace(/^ses-/, '')))?.last_seen ?? null,
+  }))) : []
+  const workers = workersOf({
+    held, sessions: open, mine, manager: !!viewer?.manager, display: (p) => people.display(p),
+    unitOf: (agent, person) => profileUnit(agent) || (person ? personUnit(person) : ''), ago: (t) => ago(t, now),
+  })
   const loopList = loops.map((l) => ({
       id: l.id.replace(/^loop-/, ''), name: str(l.name), trigger: str(l.trigger_label), agent: str(l.agent),
       scope: str(l.scope), status: str(l.status),
@@ -234,14 +288,12 @@ export async function buildPlan(fb: FoldBase, now = Date.now(), people: Resolver
     // ADR-0010: istekler (onay + soru) ayrı liste; eklemeli alan, prototip okumaz. Sahte "onay" işleri faz 2'de kalkar.
     requests: approvals.map((a) => ({ seq: firstSeq(a.id), ...requestOut(a) })).sort((x, y) => x.seq - y.seq).map(({ seq: _s, ...r }) => r),
     agents: agentMap,
+    workers,
     loops: loopList,
   }
 }
 
 type Plan = Awaited<ReturnType<typeof buildPlan>>
-
-// Tutan agent = sahip: lease'li durumlar ve insan beklenen durumlar (claim korunur, #64).
-const HELD = new Set(['claimed', 'running', 'waiting_approval', 'waiting_input'])
 
 /** Her işe aktörün yapabileceği geçişler (`allowed`, ADR-0010): UI ve MCP düğmeleri yalnız bundan çizilir. */
 export function planForActor(plan: Plan, actor: Actor): Plan {
@@ -268,5 +320,5 @@ export function planForActor(plan: Plan, actor: Actor): Plan {
  */
 export function planForRole(plan: Plan, role: string): Plan {
   if (role !== 'viewer') return plan
-  return { ...plan, people: [], items: [], agents: {}, loops: [], projects: plan.projects.map((p) => ({ ...p, repo: null })) }
+  return { ...plan, people: [], items: [], agents: {}, workers: [], loops: [], projects: plan.projects.map((p) => ({ ...p, repo: null })) }
 }

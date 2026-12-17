@@ -2,7 +2,7 @@
 // özetin inputs_seq'i yeni sıraya çevrilir. `just infra` + `.env.local`; biri yoksa atlanır. Kendi org'larını açar ve siler.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createOrgClient } from '@baseworks/org'
-import { Summary } from '@clave/schema'
+import { Session, Summary } from '@clave/schema'
 import type { Backup } from './backup'
 import { foldbaseFromEnv } from './foldbase'
 import { createApp } from './index'
@@ -62,6 +62,8 @@ describe.skipIf(!ready)('org yedeği (gerçek auth + org-service + foldbase)', (
     const tenant = fb(src.id)
     const last = (await tenant.readAll({ limit: 10_000 })).at(-1)!.globalSeq
     await tenant.catalog(Summary).emit(`sum-fy/${fy}`, 0, 'SummaryWritten', { node: `fy/${fy}`, text: 'özet', inputs_seq: last, model: 'm' } as never, { actor: 'agent:test' })
+    // Agent oturumu olan org da geri yüklenir (#297'ye kadar `unknown event type SessionStarted` ile reddediliyordu).
+    await tenant.catalog(Session).emit('ses-e2e', 0, 'SessionStarted', { person: 'user:x', agent: 'test@ada', at: 1 } as never, { actor: 'agent:test@ada', metadata: { person: 'user:x', client: 'e2e' } })
   }, 30_000)
 
   afterAll(async () => {

@@ -113,7 +113,7 @@ If none of these exist and `clave_whoami` already answers, the setup is current.
 | `401` / `invalid_token` | The client still sends an old token, or the connection was revoked | Remove the entry, add it without a token, sign in |
 | The client never opens a browser | The entry still has an `Authorization` header | Remove the entry and add it with the URL only |
 | `insufficient_scope` | A read-only connection, or one made before agents | `/mcp` → clave → Authenticate; read and write |
-| `owned` on an item that is yours | The session lost its role (after a reconnect) and runs as the default agent | Call `clave_session_start { as }` again, or pass `as` |
+| `owned` on an item that is yours | The session lost its role (after a reconnect) and runs as the default agent | Call `clave_session_start { worker }` with the key it returned the first time (`{ project, as }` without one), or pass `as` |
 | `agent_pending_approval` | The organization approves new agents first | An owner or admin approves it on `/org/<org>/agents` |
 | `agent_suspended` | The agent was suspended in this organization | Ask an owner or admin |
 | `agent_inactive` / `agent_removed` | The default agent was suspended or removed on the account | Pass `as`, or sign in again and pick another default agent |

@@ -16,11 +16,13 @@ agent. No tokens.
 ## 2. Start a session
 
 ```
-clave_session_start { project: "<key>", as: "software" }
+clave_session_start { project: "<key>", as: "software", topic: "Pick a markdown editor" }
 ```
 
 From now on every tool in this conversation works as `software@<handle>`. Without `as`, calls run
-as the default agent picked at sign-in; `as` on a single call overrides it.
+as the default agent picked at sign-in; `as` on a single call overrides it. `topic` says in a
+few words what the conversation is about, so people can tell your windows apart. Keep the `worker` key it
+returns: if the session is lost, `clave_session_start { worker }` brings role and project back.
 
 ## 3. The work loop
 
@@ -55,6 +57,6 @@ clave_remember { project: "<key>", kind: "gotcha", text: "…", refs: ["#123"] }
 |---|---|
 | `agent_pending_approval` | An owner or admin approves the agent on the organization's Agents page |
 | `insufficient_scope` | Reconnect with read and write |
-| `held_by_other_session` | Another window holds the item; pick another |
+| `held_by_other_session` | Yours before a reconnect: call `clave_report_progress` with `run`: the `runId` from the claim. Otherwise another window holds it; pick another |
 | `owned`, `claimed`, `not_holder` | Someone else has it |
 | `frozen` | No Class A requests on a frozen project |

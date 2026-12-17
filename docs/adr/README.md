@@ -16,5 +16,6 @@
 | [0012](0012-sub-projects-scoped-labels.md) | Sub-project: project `parent`, derinlik 2, filtre ve özette rollup; scoped label: registry (`lbl-<key>`), `scope::value` scope başına tek, işte tam küme (`WorkItemLabelsSet`); label yetki taşımaz | öneri |
 | [0013](0013-project-settings-memory-updates.md) | Project settings (`ProjectSettingsChanged`, tam küme, sub-project miras alır) ve kendi sayfası; freeze Class A'yı durdurur; ask/handoff agent'a da gider (`askTargets`, `handoffTargets`, agent inbox); project memory (`mem-<id>`, brief, `rule` insan onayıyla) ve `session_start` / `my_updates { since }` | öneri |
 | [0014](0014-goal-owner-description-target.md) | Hedefe isteğe bağlı sahip birim (`unit`), açıklama ve ölçü (`target`); plan.json goals bunları taşır; hedefe çeyrek ve project eklenmez | kabul |
+| [0015](0015-who-did-it.md) | İşi kim yaptı: kişi, takım, agent, worker (pencere, `wk-…`), istemci; her agent olayının `metadata`'sında sunucu yazar; ad = agent / project, `session_start` yalnız `topic` ve `worker` alır; plan.json `by`; istemci ve konu yalnız kişiye, sahip ve yöneticiye | kabul |
 
 Şablon: Bağlam · Karar · Reddedilenler (neden) · Sonuçlar. Kısa tut; 1 sayfa.

@@ -56,8 +56,10 @@ with the form, a new org, the setup wizard, the panel and Settings. Through the 
 token, and both OAuth metadata documents answer. clave-api's `/admission` (for org-service only) is
 not routed at the root, and through `/v1/mcp/admission` it answers 404 (the gateway's
 `X-Forwarded-Prefix`).
-Not tested: OIDC sign-in, HTTPS with `REALM_NODE_ENV=production`, an agent over MCP, upgrading
-from an earlier release, and the published amd64 images.
+Upgrading from 0.18.1 to 0.19.0 (same machine, 0.19.0 built locally): the org, its items and a held
+claim stay, an agent over MCP goes on working, and the panel opens. Going back to 0.18.1 also starts
+and reads the same plan.
+Not tested: OIDC sign-in, HTTPS with `REALM_NODE_ENV=production`, and the published amd64 images.
 
 ## Reporting a security issue
 

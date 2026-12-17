@@ -151,8 +151,8 @@ Settings › Agents. That token stops working at the switch.
 | `agent_pending_approval` | The organization approves new agents first | An owner or admin approves it on the organization's Agents page |
 | `agent_suspended` | The agent was suspended in this organization | Ask an owner or admin |
 | `agent_inactive` / `agent_removed` | Your default agent was suspended or removed on your account | Pass `as`, or sign in again and pick another default agent |
-| `held_by_other_session` | Another window working as the same agent holds the item | Continue there, or wait until that session ends |
-| The tools work as the wrong agent after a clave release | The session restarted and fell back to your default agent | Call `clave_session_start { project, as }` again |
+| `held_by_other_session` | The item was claimed in another open session of the same agent | If your client reconnected since the claim, call `clave_report_progress` with `run`: the `runId` from `clave_claim_item`. Otherwise continue in the other window |
+| The tools work as the wrong agent after a clave release | The session restarted and fell back to your default agent | Call `clave_session_start { worker }` with the key it returned the first time, or `{ project, as }` without one |
 | The consent page lists no organization | You are not a member yet | Accept the invitation and try again |
 | Claude Desktop refuses the sign-in page | It needs https | Use `https://clave.one/v1/mcp` |
 

@@ -148,7 +148,9 @@ export const parseAgentId = (id: string) => { const i = id.indexOf('@'); return 
 // `ses-<mcp session id>` (#131 D): kişinin bir agent olarak açtığı MCP oturumu; panel canlı oturumları gösterir, kapatır.
 export const Session = defineAggregate('session', {
   // #174: oturum @baseworks/mcp'nin (MCP-Session-Id); `credential` OAuth bağlantısının id'si (iam grant), `agent` rol agent'ı.
-  SessionStarted: z.object({ person: z.string(), agent: z.string(), project: z.string().nullable().default(null), client: z.string().default(''), credential: z.string().default(''), at: z.number().int() }),
+  SessionStarted: z.object({ person: z.string(), agent: z.string(), project: z.string().nullable().default(null), client: z.string().default(''), credential: z.string().default(''), topic: z.string().default(''), worker: z.string().default(''), at: z.number().int() }),
+  // ADR-0015: aynı oturumda yeniden session_start (rol, project, konu ya da worker değişti).
+  SessionUpdated: z.object({ agent: z.string(), project: z.string().nullable().default(null), topic: z.string().default(''), worker: z.string().default(''), at: z.number().int() }),
   SessionEnded: z.object({ at: z.number().int(), reason: z.enum(['client', 'idle', 'ended', 'suspended', 'expired', 'revoked']).default('client') }),
 })
 
@@ -311,6 +313,7 @@ export const streamIds = {
   run: () => `run-${Run.newId()}`,
   heartbeat: (agent: string) => `hb-${agent}`,
   session: (mcpSessionId: string) => `ses-${mcpSessionId}`,
+  worker: () => `wk-${Session.newId()}`,   // stream değil: pencerenin anahtarı (ADR-0015)
   loop: () => `loop-${Loop.newId()}`,
   summary: (node: string) => `sum-${node}`,
 }

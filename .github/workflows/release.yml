@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing tag to build, e.g. v0.18.1"
+        description: "Existing tag to build, e.g. v0.19.0"
         required: true
 
 permissions:

@@ -14,6 +14,9 @@ import { actorOf, realmTokenOf } from './principal'
 import { Invalid, emit, readSetup, str, text, version } from './setup'
 import type { BaseContext } from '@baseworks/extensions'
 import { guard, type ClaveExtensions } from './extensions'
+import { secretLike } from './memory'
+import { clientOf, rememberWorker } from './origin'
+import { readProjectSettings } from './project-settings'
 
 const EDITORS = new Set(['owner', 'admin'])
 const PEOPLE = new Set(['owner', 'admin', 'member'])
@@ -40,6 +43,26 @@ function iamFailure(e: unknown): never {
 export type LiveSession = (id: string) => Promise<{ last_seen: number } | null>
 
 /**
+ * `session_start`'ın gövdesi (ADR-0015). Söylenmeyen `project` ve `topic` önceki değerinde kalır (aynı oturum ya da aynı
+ * worker), `''` siler. `register: false`: bağlantının varsayılan agent'ı, plan profili açılmaz.
+ */
+export interface SessionStart { project?: string | null; client?: string; topic?: string; worker?: string; register?: boolean }
+
+const TOPIC_MAX = 80
+/** Worker'ın son oturumu; anahtar yalnız aynı kişide geçer, başkasınınki de yokmuş gibi 404. */
+async function lastSessionOf(fb: ReturnType<FoldBaseSource>, c: Context, key: string): Promise<Row> {
+  const w = c.get('who'), person = `user:${w.kind === 'agent' ? w.person : w.userId}`
+  const rows = key ? (await fb.query<Row>('clave_sessions', { where: { worker: { eq: key } }, sort: ['-started_at'], limit: 1 })).rows : []
+  if (!rows[0] || str(rows[0].person) !== person) throw new Invalid('unknown_worker', 'No worker of yours has this key: call clave_session_start without worker to get a new one', 404)
+  return rows[0]
+}
+/** Pencerenin önceki rolü ve project'i (`clave_session_start { worker }`, `as` söylenmeden). */
+export async function readWorker(fb: ReturnType<FoldBaseSource>, c: Context, key: string) {
+  const s = await lastSessionOf(fb, c, key)
+  return { worker: key, agent: str(s.agent), project: str(s.project) || null, topic: str(s.topic) }
+}
+
+/**
  * Rol agent'ı olarak gelen istek (MCP `clave_session_start`): plandaki profili yoksa yazar, oturumu günlüğe açar.
  * Profilin birimi: anahtarı ya da adı takım adıyla eşleşen birim; yoksa boş (panelden verilir). Kaldırılmış bir
  * profil yeniden açılır (iam aynı adı yeniden açtıysa kişi istemiştir).
@@ -47,15 +70,21 @@ export type LiveSession = (id: string) => Promise<{ last_seen: number } | null>
  * Yeni ad yazılmadan önce eklentilere sorulur (`register_agent`, plan limiti: #287); ret `refused` ile döner ve hiçbir
  * şey yazılmaz. Var olan agent hiç sorulmaz: limit yalnız yenileri durdurur.
  */
-export async function startAgentSession(fb: ReturnType<FoldBaseSource>, c: Context, b: { project?: string | null; client?: string },
-  exts?: ClaveExtensions | null, base?: BaseContext): Promise<{ agent: string; registered: boolean } | { refused: { status: number; body: Record<string, unknown> } }> {
+export async function startAgentSession(fb: ReturnType<FoldBaseSource>, c: Context, b: SessionStart,
+  exts?: ClaveExtensions | null, base?: BaseContext): Promise<{ agent: string; registered: boolean; worker: string | null; project: string | null; topic: string } | { refused: { status: number; body: Record<string, unknown> } }> {
   const w = c.get('who')
   if (w.kind !== 'agent') throw new Invalid('agent_required', 'Only an agent starts an agent session', 403)
   const { name, handle } = parseAgentId(w.agent)
   const stream = streamIds.agent(name, handle)
+  // Yazmadan önce doğrula: geçersiz worker ya da konu hiçbir iz bırakmasın.
+  const given = str(b.worker), prev = given ? await lastSessionOf(fb, c, given) : null
+  const key = str(b.project).slice(0, 60)
+  if (key && !(await readProjectSettings(fb)).has(key)) throw new Invalid('not_found', 'No such project', 404)
+  const topicIn = b.topic === undefined ? undefined : text(b.topic, 'topic', 0, TOPIC_MAX)
+  if (topicIn && secretLike(topicIn)) throw new Invalid('secret_like', 'topic looks like it contains a secret (token, key or password)')
   const rows = (await fb.query<Row>('clave_agents', { limit: 1000 })).rows
   let registered = false
-  if (!rows.some((a) => a.id === stream && present(a))) {
+  if (b.register !== false && !rows.some((a) => a.id === stream && present(a))) {
     const refused = base ? await guard(exts, 'register_agent', base, { agentName: w.agent }) : null
     if (refused) return { refused }
     const units = (await readSetup(fb)).units.filter((u) => !u.archived)
@@ -65,16 +94,24 @@ export async function startAgentSession(fb: ReturnType<FoldBaseSource>, c: Conte
     }, actorOf(c), await version(fb, stream))
     registered = true
   }
-  if (w.sessionId) {
-    const ses = streamIds.session(w.sessionId)
-    if ((await version(fb, ses)) === 0) {
-      await emit(fb, Session, ses, 'SessionStarted', {
-        person: `user:${w.person}`, agent: w.agent, project: str(b.project).slice(0, 60) || null,
-        client: str(b.client).slice(0, 60), credential: w.credentialId ?? '', at: Date.now(),
-      }, actorOf(c), 0)
-    }
+  if (!w.sessionId) return { agent: w.agent, registered, worker: null, project: key || null, topic: topicIn ?? '' }
+  const ses = streamIds.session(w.sessionId), v = await version(fb, ses)
+  const cur = v === 0 ? null : (await fb.query<Row>('clave_sessions', { where: { id: { eq: ses } }, limit: 1 })).rows[0] ?? null
+  const from = prev ?? cur
+  const next = {
+    agent: w.agent, project: (b.project == null ? str(from?.project) : key) || null,
+    topic: topicIn ?? str(from?.topic), worker: given || str(cur?.worker) || streamIds.worker(),
   }
-  return { agent: w.agent, registered }
+  // Önce bellek: bu oturumun olayı da yeni worker'ı taşısın.
+  rememberWorker(c.get('orgId'), w.sessionId, { worker: next.worker, project: next.project })
+  if (v === 0) {
+    await emit(fb, Session, ses, 'SessionStarted', {
+      ...next, person: `user:${w.person}`, client: clientOf(w) || str(b.client).slice(0, 60), credential: w.credentialId ?? '', at: Date.now(),
+    }, actorOf(c), 0)
+  } else if (!cur || cur.ended_at || (['agent', 'project', 'topic', 'worker'] as const).some((k) => str(cur[k]) !== str(next[k]))) {
+    await emit(fb, Session, ses, 'SessionUpdated', { ...next, at: Date.now() }, actorOf(c), v)
+  }
+  return { agent: w.agent, registered, worker: next.worker, project: next.project, topic: next.topic }
 }
 
 /**
@@ -100,7 +137,7 @@ export function agentRoutes(fbSource: FoldBaseSource, liveSession: LiveSession) 
     return (await Promise.all(rows.map(async (s) => {
       const id = s.id.replace(/^ses-/, ''), open = await liveSession(id)
       return {
-        id, person: str(s.person), agent: str(s.agent), project: str(s.project) || null, client: str(s.client),
+        id, person: str(s.person), agent: str(s.agent), project: str(s.project) || null, topic: str(s.topic), worker: str(s.worker) || null, client: str(s.client),
         credential: str(s.credential) || null, started_at: Number(s.started_at), live: !!open, last_seen: open ? open.last_seen : null,
       }
     }))).sort((a, b) => b.started_at - a.started_at)

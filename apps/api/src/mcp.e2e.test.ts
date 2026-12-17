@@ -117,6 +117,25 @@ describe.skipIf(!ready)('MCP (OAuth, oturum, rol agent\'ı)', () => {
     expect(agents.agents.find((a) => a.id === id)?.sessions).toEqual(expect.arrayContaining([expect.objectContaining({ id: sid, live: true })]))
   })
 
+  it('worker (ADR-0015, #254): oturumu düşen pencere anahtarıyla rolünü, project\'ini ve yerini geri alır; as\'sız oturum da worker olur', async () => {
+    const sid = await open(conn.access_token)
+    const s = (await tool(conn.access_token, sid, 'clave_session_start', { as: 'a1', topic: 'Harita' })).data
+    expect(s).toMatchObject({ acting_as: expect.stringMatching(/^a1@/), worker: expect.stringMatching(/^wk-/), topic: 'Harita' })
+    const sid2 = await open(conn.access_token)
+    expect((await tool(conn.access_token, sid2, 'clave_whoami')).data.actor).toMatch(/^agent:e2e@/)   // rol kayboldu
+    expect((await tool(conn.access_token, sid2, 'clave_session_start', { worker: s.worker })).data).toMatchObject({ acting_as: s.acting_as, worker: s.worker, topic: 'Harita' })
+    expect((await tool(conn.access_token, sid2, 'clave_whoami')).data).toMatchObject({ actor: `agent:${s.acting_as}`, worker: s.worker, session_id: sid2 })
+    expect(await tool(conn.access_token, sid2, 'clave_session_start', { worker: 'wk-yok' })).toMatchObject({ error: true })
+
+    // Varsayılan agent: worker alır, plan profili açılmaz; anahtarıyla dönünce yine varsayılan agent.
+    const d1 = await open(conn.access_token), d = (await tool(conn.access_token, d1, 'clave_session_start')).data
+    expect(d).toMatchObject({ acting_as: expect.stringMatching(/^e2e@/), agent_registered: false, worker: expect.stringMatching(/^wk-/) })
+    const d2 = await open(conn.access_token)
+    expect((await tool(conn.access_token, d2, 'clave_session_start', { worker: d.worker })).data).toMatchObject({ acting_as: d.acting_as, worker: d.worker })
+    const agents = await (await app.request('/agents', { headers: { authorization: `Bearer ${admin}`, 'x-org-id': org.id } })).json() as { agents: Array<{ id: string }> }
+    expect(agents.agents.map((a) => a.id)).not.toContain(d.acting_as)
+  })
+
   it('tek çağrılık as: rol seçmemiş oturumda alt agent kendini söyler; ikinci pencere ayrı oturum', async () => {
     const sid = await open(conn.access_token)
     const made = await tool(conn.access_token, sid, 'clave_create_item', { year: fy, q: 'Q4', unit: 'platform', title: 'Alt agent işi' })

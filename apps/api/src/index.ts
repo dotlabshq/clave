@@ -22,10 +22,11 @@ import { resolveOrgContext } from '@baseworks/org/hono'
 import { BOOT_TENANT, type FoldBaseSource } from './foldbase'
 import { buildPlan, planForActor, planForRole } from './plan'
 import { seed, type Mock } from './seed'
-import { agentRoutes, myTokenRoutes, startAgentSession } from './agents'
+import { agentRoutes, myTokenRoutes, readWorker, startAgentSession, type SessionStart } from './agents'
 import { backupRoutes } from './backup'
 import { actorCtx, approvalRoutes } from './approvals'
-import { makeResolver, peopleOf, type Resolver } from './people-refs'
+import { isUserRef, makeResolver, peopleOf, type Resolver } from './people-refs'
+import { currentWorker, withOrigin } from './origin'
 import { readSetup } from './setup'
 import { claimRoutes, expireLeases } from './claims'
 import { commentRoutes } from './comments'
@@ -39,7 +40,7 @@ import { itemRoutes } from './items'
 import { isMcpPath, liveSession, mountMcp, type McpConfig } from './mcp'
 import { myInvitationRoutes, peopleRoutes } from './people'
 import { mergeRoutes } from './person-merge'
-import { actorOf, authenticate, realmTokenOf, sessionOnly } from './principal'
+import { actorOf, authenticate, maySetUp, realmTokenOf, sessionOnly } from './principal'
 import { Invalid, ensureFiscalYear, setupRoutes } from './setup'
 import { slugify } from './slug'
 import { summaryRoutes } from './summaries'
@@ -210,7 +211,7 @@ export function createApp(fb: FoldBaseSource, opts: AppOptions) {
     c.set('orgRole', (w.kind === 'agent' ? 'agent' : r.org_role) as never)
     if (w.kind === 'agent') c.set('agentOrgRole', r.org_role)
     withPeople(c)
-    return next()
+    return withOrigin(w, r.org_id, fb(r.org_id), next)
   }
 
   // Org'un adı org-service'ten, çağıranın realm token'ıyla.
@@ -222,8 +223,8 @@ export function createApp(fb: FoldBaseSource, opts: AppOptions) {
   // Kim, hangi org'da, hangi rolle: MCP ve CLI bunu sorar. Org erişimi yoksa da cevap verir (ADR-0010): actor ve neden
   // (agent_pending_approval, agent_suspended, no_org). Rol agent'ında bağlantı ve kişi de görünür (#174).
   app.get('/whoami', async (c) => {
-    let inOrg = false
-    const denied = await orgScoped(c, async () => { inOrg = true })
+    let inOrg = false, worker: string | null = null
+    const denied = await orgScoped(c, async () => { inOrg = true; worker = await currentWorker() })
     const w = c.get('who')
     const agent = w.kind === 'agent' ? { person: `user:${w.person}`, ...(w.act ? { via_connection: w.act } : {}), ...(w.sessionId ? { session_id: w.sessionId } : {}) } : {}
     if (!inOrg) {
@@ -235,7 +236,7 @@ export function createApp(fb: FoldBaseSource, opts: AppOptions) {
     // Eklentilerin bağlantıları (yalnız eklenti varsa alan gelir): web üst çubuğa ve ayarlara koyar.
     const menu = await menuOf(opts.extensions, baseOf(c, factsOf(c)))
     return c.json({
-      org: await orgInfo(c), role: c.get('orgRole'), actor: actorOf(c), ...agent, ...(menu.length ? { menu } : {}),
+      org: await orgInfo(c), role: c.get('orgRole'), actor: actorOf(c), ...agent, ...(worker ? { worker } : {}), ...(menu.length ? { menu } : {}),
       ...(freezes.length ? { freezes } : {}),
     })
   })
@@ -248,7 +249,9 @@ export function createApp(fb: FoldBaseSource, opts: AppOptions) {
     await expireLeases(tenant)
     const people = await c.get('people')()
     const actor = await actorCtx(c)
-    const plan = planForRole(planForActor(await buildPlan(tenant, Date.now(), people), actor), c.get('orgRole'))
+    const w = c.get('who'), me = `user:${w.kind === 'agent' ? w.person : w.userId}`
+    const reader = { refs: people.aliases(me).filter(isUserRef), manager: maySetUp(c), live: liveSession }   // istemciyi ve boştaki pencereyi kim görür (ADR-0015)
+    const plan = planForRole(planForActor(await buildPlan(tenant, Date.now(), people, reader), actor), c.get('orgRole'))
     return c.json({ ...plan, viewer: await viewerOf(c, actor) })
   })
   const handles = new Map<string, { handle: string | null; until: number }>()
@@ -283,13 +286,15 @@ export function createApp(fb: FoldBaseSource, opts: AppOptions) {
   // MCP `clave_session_start { as }` (#174): rol agent'ının plandaki profili ve oturum günlüğü.
   app.use('/sessions/*', orgScoped)
   app.post('/sessions/start', async (c) => {
-    const b = (await c.req.json().catch(() => ({}))) as { project?: string | null; client?: string }
+    const b = (await c.req.json().catch(() => ({}))) as SessionStart
     const base = baseOf(c, factsOf(c))
     const r = await startAgentSession(fb(c.get('orgId')), c, b, opts.extensions, base)
     if ('refused' in r) return c.json(r.refused.body, r.refused.status as 402)
     if (r.registered) emitExt(opts.extensions, 'agent.registered', r.agent, { agent: r.agent }, base)
     return c.json(r)
   })
+  // Oturumunu kaybeden pencere worker anahtarıyla önceki rolünü ve project'ini bulur (ADR-0015, #254).
+  app.get('/sessions/worker/:key', async (c) => c.json(await readWorker(fb(c.get('orgId')), c, c.req.param('key'))))
   app.use('/me/tokens', async (c, next) => (c.req.method === 'POST' ? orgScoped(c, next) : next()))
   app.route('/me/tokens', myTokenRoutes(opts.services?.iamUrl ?? null))
   app.use('/items', orgScoped)

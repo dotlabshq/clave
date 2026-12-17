@@ -1,7 +1,7 @@
 // Kabul (ROADMAP M1): mock → seed → foldbase → /plan.json, mock'la aynı plan.
 // Gerçek foldbase'e karşı (just infra); FOLDBASE_* yoksa atlanır. Her koşu kendi tenant'ında.
 // Bilerek farklı olanlar: iş id'leri (wi-/ap- öneki), journal (olaylardan türetilir),
-// zamana bağlı alanlar (generatedAt, today, commit, agent hb).
+// zamana bağlı alanlar (generatedAt, today, commit, agent hb) ve kimin çalıştığı (ADR-0015: seed'de kişi ve pencere yok).
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -42,15 +42,15 @@ describe.skipIf(!ready)('plan.json read model\'den (gerçek foldbase)', () => {
   })
 
   it('agent\'lar aynı (heartbeat seed anına göre)', () => {
-    const strip = (a: Record<string, { hb?: string }>) =>
-      Object.fromEntries(Object.entries(a).map(([k, { hb, ...v }]) => [k, v]))
+    const strip = (a: Record<string, { hb?: string; person?: string }>) =>
+      Object.fromEntries(Object.entries(a).map(([k, { hb, person, ...v }]) => [k, v]))
     expect(strip(plan.agents)).toEqual(strip(mock.agents))
     for (const a of Object.values(plan.agents)) expect(a.hb).toMatch(/ ago$/)
   })
 
   it('işler aynı ve aynı sırada; onaylar üst işlerine bağlı', () => {
     const idOf = (i: { id: string; type: string }) => (i.type === 'approval' ? `ap-${i.id}` : `wi-${i.id}`)
-    const expected = mock.items.map(({ journal, ...i }: Record<string, unknown> & { id: string; type: string; approvalOf?: string }) => ({
+    const expected = mock.items.map(({ journal, working, ...i }: Record<string, unknown> & { id: string; type: string; approvalOf?: string }) => ({
       ...i,
       id: idOf(i),
       ...(i.approvalOf ? { approvalOf: `wi-${i.approvalOf}` } : {}),

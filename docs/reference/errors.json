@@ -163,6 +163,10 @@
     "status": 400,
     "meaning": "No member or agent of the org matches that name, email or id."
   },
+  "unknown_worker": {
+    "status": 404,
+    "meaning": "No worker of yours has this key. Call session_start without worker to get a new one."
+  },
   "ambiguous_person": {
     "status": 409,
     "meaning": "Several members share that name. Use the email or id."
@@ -349,7 +353,7 @@
   },
   "held_by_other_session": {
     "status": 409,
-    "meaning": "Another window working as the same agent holds the item; continue there, or wait until that session ends."
+    "meaning": "The item was claimed in another session of the same agent that is still open. If you claimed it yourself and your client has reconnected since, go on with report_progress or finish_item and pass run: the runId claim_item returned. Otherwise another window is working on it: leave it there."
   },
   "agent_required": {
     "status": 403,

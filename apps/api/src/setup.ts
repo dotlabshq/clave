@@ -13,6 +13,7 @@ import { FoldBaseError, type EventCatalog, type EventShapes, type FoldBase } fro
 import { Calendar, FiscalYear, Goal, Line, Project, Unit, WorkItem, defaultPeriods, streamIds } from '@clave/schema'
 import type { FoldBaseSource } from './foldbase'
 import { actorOf, maySetUp } from './principal'
+import { originMeta } from './origin'
 import { slugify } from './slug'
 
 const EDITORS = new Set(['owner', 'admin'])
@@ -36,7 +37,7 @@ export class Invalid extends Error {
 const LABEL: Record<string, string> = {
   name: 'Name', title: 'Title', lead: 'Lead', sub: 'Description', owner: 'Owner', evidence: 'Evidence', desc: 'Description', reason: 'Reason',
   note: 'Note', why: 'Why', summary: 'Summary', action: 'Action', plan: 'Plan step', files: 'File', risks: 'Risk', needs: 'Need', options: 'Option', answer: 'Answer',
-  text: 'Comment', ref: 'Evidence ref', via: 'Via', key: 'Key', from: 'Old person', to: 'New person', description: 'Description', target: 'Target',
+  text: 'Comment', ref: 'Evidence ref', via: 'Via', key: 'Key', from: 'Old person', to: 'New person', description: 'Description', target: 'Target', topic: 'Topic',
 }
 
 export function text(v: unknown, field: string, min: number, max: number): string {
@@ -52,7 +53,8 @@ export async function emit<S extends EventShapes>(
   fb: FoldBase, cat: EventCatalog<S>, stream: string, type: keyof S & string, payload: unknown, actor: string, expected: number,
 ) {
   try {
-    await fb.catalog(cat).emit(stream, expected, type, payload as never, { actor })
+    const metadata = await originMeta(actor)   // agent olayında kim, hangi pencere (ADR-0015)
+    await fb.catalog(cat).emit(stream, expected, type, payload as never, { actor, ...(metadata ? { metadata } : {}) })
   } catch (e) {
     if (e instanceof FoldBaseError && e.status === 409) throw new Invalid('conflict', 'This record just changed, reload the page', 409)
     throw e

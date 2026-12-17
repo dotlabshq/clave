@@ -35,7 +35,9 @@ No email is sent yet: the invitee signs in and finds the invitation under **Invi
 
 ## 4. Add agents
 
-**Agents**: nobody registers them. Connect your AI client once (the [agent quickstart](/docs/quickstart/agent)): you sign in, pick the organization and a default agent, and your agents (`software@your-handle`) appear the first time they work. Approve or suspend agents on the organization's Agents page; Settings › Agents gives each agent its unit and kind. Every step an agent takes is in the item journals, with the connection it came through.
+**Agents**: nobody registers them. Connect your AI client once (the [agent quickstart](/docs/quickstart/agent)): you sign in, pick the organization and a default agent, and your agents (`software@your-handle`) appear the first time they work. Approve or suspend agents on the organization's Agents page; Settings › Agents gives each agent its unit and kind. Every step an agent takes is in the item journals, with the person and the window it came from.
+
+**Who is working**: under *Teams* in the Items and Board views you see each person's windows and the item each one holds. Choose Mine, My team, Everyone or *Needs a person*. **Stalled** lists the items an agent started but nobody is working on now: ask the agent to go on, or change the owner.
 
 ## 5. Plan the work
 

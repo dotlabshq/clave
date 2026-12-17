@@ -5,7 +5,7 @@
 import { Hono, type Context } from 'hono'
 import type { FoldBase } from '@baseworks/foldbase'
 import { NOTE_MAX } from '@clave/schema'
-import { Denied, isWaiting, leaseMs, planClaim, planFinish, requireHolder, requireReview } from './domain/claim'
+import { Denied, isWaiting, leaseExpired, leaseMs, planClaim, planFinish, requireHolder, requireReview } from './domain/claim'
 import { require as requireFlow, type Transition } from './domain/workflow'
 import { actorCtx, flowItem } from './approvals'
 import { viaOf } from './comments'
@@ -32,11 +32,22 @@ export function claimRoutes(fbSource: FoldBaseSource, liveSession: LiveSession =
   /**
    * Aynı agent olarak çalışan başka bir pencere (#174): lease'i tutan MCP oturumu hâlâ açıksa bu oturum işi yenileyemez.
    * Tutan oturum kapanmışsa (deploy, bitiş) iş bu oturuma geçer: ilerleme olayı yeni oturumu yazar.
+   *
+   * Aynı pencere yeni bir oturumla da gelebilir (#254, #297): sunucu oturumu unutunca (bir saat boşta, deploy) Claude Code
+   * aynı anda iki bağlantı açar, claim birinden, sonraki çağrılar öbüründen gelir. Pencere işi claim'in döndürdüğü `run` ile
+   * kendisinin olduğunu gösterir. Bağlantıya (credential) bakılmaz: bir makinedeki bütün pencereler aynı bağlantıyı paylaşır.
+   * Lease'i dolmuş iş kimsenin değildir; düşme olayı claim_session'ı silmediği için burada ayrıca bakılır.
    */
-  const sameWindow = async (c: Context, row: Row) => {
-    const mine = sessionOf(c), holder = claimSessionOf(row)
+  const sameWindow = async (c: Context, row: Row, run: unknown, now: number) => {
+    const mine = sessionOf(c), holder = claimSessionOf(row), r = claimRow(row)
     if (!mine || !holder || holder === mine) return
-    if (await liveSession(holder)) throw new Invalid('held_by_other_session', 'Another window working as this agent holds this item; continue there, or wait until that session ends', 409)
+    if (!r.claimedBy || leaseExpired(r, now)) return
+    if (str(run) && str(run) === str(row.run_id)) return
+    if (await liveSession(holder)) {
+      throw new Invalid('held_by_other_session', 'This item was claimed in another session of this agent that is still open. '
+        + 'If you claimed it yourself and your client reconnected since, go on with clave_report_progress or clave_finish_item and pass run: the runId clave_claim_item returned. '
+        + 'Otherwise another window is working on it: leave it there', 409)
+    }
   }
   const load = async (fb: FoldBase, id: string) => {
     const row = await findItem(fb, id)
@@ -49,7 +60,7 @@ export function claimRoutes(fbSource: FoldBaseSource, liveSession: LiveSession =
   // Yük + sessiz yeniden claim (#64): lease'i lapse etmiş kendi işi agent'ın bu adımında yeniden alınır, sonra tablo ve holder.
   const held = async (c: Context, fb: FoldBase, ref: string, agent: string, b: Record<string, unknown>, now: number) => {
     const loaded = await load(fb, ref)
-    await sameWindow(c, loaded.row)
+    await sameWindow(c, loaded.row, b.run, now)
     const { row, v } = await ensureHeld(fb, loaded.row, loaded.v, actorOf(c), agent, viaOf(b), now, sessionOf(c))
     return v === loaded.v ? loaded : { row, v, r: claimRow(row), flow: await flowItem(fb, row) }
   }
@@ -63,7 +74,7 @@ export function claimRoutes(fbSource: FoldBaseSource, liveSession: LiveSession =
     const agent = agentOf(c), fb = fbOf(c), ref = c.req.param('id'), b = await body(c), now = Date.now()
     const ms = leaseMs(b.lease_sec)
     const { row, v, r } = await load(fb, ref), id = row.id
-    if (r.claimedBy === agent) await sameWindow(c, row)
+    if (r.claimedBy === agent) await sameWindow(c, row, undefined, now)
     const plan = planClaim(r, agent, now)   // claim'in bekçisi planClaim (sahiplik, lease); tablo: workflow.ts
     const leaseUntil = now + ms
     // İlk olay okunan sürümle: ikinci claim burada 409 alır, sonrası yazılmaz.
@@ -85,13 +96,14 @@ export function claimRoutes(fbSource: FoldBaseSource, liveSession: LiveSession =
     if (isWaiting(r)) {
       await write(fb, id, v, actorOf(c), [['WorkItemProgressNoted', { pct, ...(note ? { note } : {}), ...viaOf(b) }]])
       if (note) await runEvent(fb, str(row.run_id), 'RunCheckpoint', { step: note, state: {}, cost: 0 }, actorOf(c))
-      return c.json({ id, pct, leaseUntil: r.leaseUntil, waiting: r.agentState })
+      return c.json({ id, pct, leaseUntil: r.leaseUntil, runId: str(row.run_id), waiting: r.agentState })
     }
     const leaseUntil = now + leaseMs(b.lease_sec)
     const s = sessionOf(c)
     await write(fb, id, v, actorOf(c), [['WorkItemProgressed', { pct, ...(note ? { note } : {}), leaseUntil, ...viaOf(b), ...(s ? { session: s } : {}) }]])
     if (note) await runEvent(fb, str(row.run_id), 'RunCheckpoint', { step: note, state: {}, cost: 0 }, actorOf(c))
-    return c.json({ id, pct, leaseUntil })
+    // Lease'i dolan iş sessizce yeni bir run'la alınır: agent güncel run'ı buradan öğrenir.
+    return c.json({ id, pct, leaseUntil, runId: str(row.run_id) })
   }))
 
   app.post('/:id/finish', (c) => run(async () => {

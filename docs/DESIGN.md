@@ -228,7 +228,7 @@ event için SSE filtresi dinler; eşleşince ilgili agent'a `Created`+`Assigned`
 
 `tools/summarize` çıktısı; şema `packages/schema/src/plan.schema.json`. Prototip ve web aynı
 dosyayı okur. İçerik: `years[y].goals`, `years[y].quarters[q].cells[line]`, `years[y].unitSummaries`,
-`years[y].summary.{delta,warnings}`, `items[]`, `agents{}`, `loops[]`. Mock örneği `data/plan.mock.json`.
+`years[y].summary.{delta,warnings}`, `items[]`, `agents{}`, `workers[]` (kim çalışıyor, ADR-0015), `loops[]`. Mock örneği `data/plan.mock.json`.
 
 ADR-0005 ile `quarters` → yılın sıralı `periods` listesi olacak. Şema değişikliği ayrı adım; UI varsayılan
 takvimle bugünkü gibi dört sütun gösterir.

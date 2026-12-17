@@ -13,7 +13,8 @@
     "labels": { "type": "array", "items": { "type": "object", "required": ["id"], "properties": { "id": { "type": "string" }, "color": { "type": "string" }, "description": { "type": "string" }, "archived": { "type": "boolean" } } } },
     "years": { "type": "object", "additionalProperties": { "$ref": "#/$defs/year" } },
     "items": { "type": "array", "items": { "$ref": "#/$defs/item" } },
-    "agents": { "type": "object", "additionalProperties": { "type": "object", "required": ["unit", "kind"], "properties": { "unit": { "type": "string" }, "kind": { "enum": ["unit", "worker", "research", "periodic"] }, "tools": { "type": "array", "items": { "type": "string" } }, "hb": { "type": "string" }, "desc": { "type": "string" } } } },
+    "agents": { "type": "object", "additionalProperties": { "type": "object", "required": ["unit", "kind"], "properties": { "unit": { "type": "string" }, "kind": { "enum": ["unit", "worker", "research", "periodic"] }, "tools": { "type": "array", "items": { "type": "string" } }, "hb": { "type": "string" }, "desc": { "type": "string" }, "person": { "type": "string" } } } },
+    "workers": { "type": "array", "items": { "type": "object", "required": ["id", "agent", "person", "unit", "state", "items"], "properties": { "id": { "type": "string" }, "agent": { "type": "string" }, "person": { "type": "string" }, "unit": { "type": "string" }, "state": { "enum": ["working", "waiting", "idle"] }, "items": { "type": "array", "items": { "type": "string" } }, "project": { "type": "string" }, "mine": { "type": "boolean" }, "client": { "type": "string" }, "topic": { "type": "string" }, "started": { "type": "string" }, "seen": { "type": "string" } } } },
     "loops": { "type": "array", "items": { "type": "object", "required": ["id", "name", "trigger", "agent", "scope", "status", "runs"] } }
   },
   "$defs": {
@@ -35,11 +36,13 @@
         "type": { "enum": ["milestone", "ongoing", "approval"] }, "status": { "enum": ["planned", "active", "done", "cancelled"] },
         "goal": { "type": "string" }, "project": { "type": "string" }, "labels": { "type": "array", "items": { "type": "string" } }, "evidence": { "type": "string" }, "desc": { "type": "string" }, "pri": { "type": "integer" },
         "agent": { "type": "object", "required": ["state", "progress", "run", "log"], "properties": { "state": { "enum": ["claimed", "running", "waiting_approval", "review", "done", "failed"] } } },
+        "working": { "type": "object", "required": ["agent"], "properties": { "agent": { "type": "string" }, "when": { "type": "string" }, "waiting": { "type": "boolean" }, "by": { "type": "object", "required": ["person"], "properties": { "person": { "type": "string" }, "worker": { "type": "string" }, "project": { "type": "string" }, "client": { "type": "string" } } } } },
+        "stalled": { "type": "object", "required": ["when"], "properties": { "when": { "type": "string" } } },
         "approvalOf": { "type": "string" }, "cls": { "enum": ["A", "B", "C"] }, "why": { "type": "string" }, "decision": { "enum": ["ok", "reject"] }, "note": { "type": "string" },
-        "journal": { "type": "array", "items": { "type": "object", "required": ["who", "what", "when"], "properties": { "who": { "type": "string" }, "what": { "type": "string" }, "when": { "type": "string" }, "via": { "type": "string" } } } },
+        "journal": { "type": "array", "items": { "type": "object", "required": ["who", "what", "when"], "properties": { "who": { "type": "string" }, "what": { "type": "string" }, "when": { "type": "string" }, "via": { "type": "string" }, "by": { "type": "object", "required": ["person"], "properties": { "person": { "type": "string" }, "worker": { "type": "string" }, "project": { "type": "string" }, "client": { "type": "string" } } } } } },
         "no": { "type": ["integer", "null"] },
         "links": { "type": "array", "items": { "type": "object", "required": ["id", "kind", "item", "dir"], "properties": { "id": { "type": "string" }, "kind": { "enum": ["blocks", "relates"] }, "item": { "type": "string" }, "dir": { "enum": ["out", "in"] } } } },
-        "evidenceItems": { "type": "array", "items": { "type": "object", "required": ["kind", "ref", "note", "who", "when"], "properties": { "kind": { "enum": ["commit", "pr", "url", "test", "session"] }, "ref": { "type": "string" }, "note": { "type": "string" }, "who": { "type": "string" }, "when": { "type": "string" }, "via": { "type": "string" } } } }
+        "evidenceItems": { "type": "array", "items": { "type": "object", "required": ["kind", "ref", "note", "who", "when"], "properties": { "kind": { "enum": ["commit", "pr", "url", "test", "session"] }, "ref": { "type": "string" }, "note": { "type": "string" }, "who": { "type": "string" }, "when": { "type": "string" }, "via": { "type": "string" }, "by": { "type": "object", "required": ["person"], "properties": { "person": { "type": "string" }, "worker": { "type": "string" }, "project": { "type": "string" }, "client": { "type": "string" } } } } } }
       }
     }
   }

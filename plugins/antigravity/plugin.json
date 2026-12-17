@@ -1,7 +1,7 @@
 {
   "name": "clave",
   "displayName": "clave",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Work your company's plan in clave directly from Antigravity: start a session as one of your agents, pull and finish items, leave evidence, request approvals, and keep project memory.",
   "logo": "assets/logo.svg",
   "author": {

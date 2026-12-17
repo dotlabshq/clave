@@ -11,7 +11,7 @@ export function block({ project, site, as = "" }) {
 
 - clave project: ${project}${as ? `\n- Work as: ${as} (your agent \`${as}@<your handle>\`, created the first time it is used)` : ""}
 - MCP: \`clave\` at ${site}/v1/mcp, connected once per machine with sign-in (Claude Code: the clave plugin; then /mcp → clave → Authenticate). No tokens. Guide: ${site}/getting-started-ai.md
-- Start every session with \`clave_session_start { project: "${project}"${as ? `, as: "${as}"` : ""} }\`: read the brief, the rules (binding) and the gotchas.
+- Start every session with \`clave_session_start { project: "${project}"${as ? `, as: "${as}"` : ""} }\`: read the brief, the rules (binding) and the gotchas. If the tool takes \`topic\`, say in a few words what the conversation is about. Keep the \`worker\` key it returns; if the session is lost, call it again with that key.
 - Before starting work, find or create its item in clave; claim it, report progress, finish with evidence.
 - Ask before risky steps with \`clave_request_approval\` (production, deletes, external publishing) and give the person the link it returns. Leave what the next session needs with \`clave_remember\`.
 ${END}

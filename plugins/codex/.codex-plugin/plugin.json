@@ -1,6 +1,6 @@
 {
   "name": "clave",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read and track project work in Clave through its OAuth MCP server.",
   "author": {
     "name": "dotlabs",
