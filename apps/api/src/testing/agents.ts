@@ -31,10 +31,12 @@ export interface Connection { access_token: string; scope: string }
 /** Kişi istemciyi bir org için onaylar: erişim token'ı (bağlantı = iam'da `claude-code` benzeri agent). */
 export async function connect(s: DevSession, orgId: string, o: { scope?: string; access?: 'read' | 'write'; defaultAgent?: string } = {}): Promise<Connection> {
   // Paralel test dosyaları aynı istemciyle aynı anda bağlanınca iam bağlantı agent'ını iki kez açmaya çalışır
-  // (grant_agent_name_taken): biri kazanır, öbürü kısa beklemeyle yeniden dener ve var olanı kullanır.
+  // (grant_agent_name_taken) ya da aynı bağlantıya aynı anda token yazar (grant_concurrency_conflict, temiz
+  // bir realm'de ilk koşuda görülür): biri kazanır, öbürü kısa beklemeyle yeniden dener ve var olanı kullanır.
   for (let attempt = 0; ; attempt++) {
     try { return await connectOnce(s, orgId, o) } catch (e) {
-      if (attempt >= 6 || !String((e as Error).message).includes('grant_agent_name_taken')) throw e
+      const m = String((e as Error).message)
+      if (attempt >= 6 || !/grant_agent_name_taken|grant_concurrency_conflict/.test(m)) throw e
       await new Promise((r) => setTimeout(r, 200 + Math.random() * 400 * (attempt + 1)))
     }
   }
