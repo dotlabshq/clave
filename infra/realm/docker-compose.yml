@@ -10,7 +10,7 @@
 # fallback: own project name, own ports, own volume. clave-api and clave-web run on the host and
 # the gateway reaches them at host.docker.internal.
 #
-# Images: foldbase 0.6.1, auth-service 2.10.0, org-service 0.18.0, iam-service 0.13.0 (baseworks ADR 0013, steps 1-6:
+# Images: foldbase 0.6.1, auth-service 2.10.0, org-service 0.20.1, iam-service 0.13.0 (baseworks ADR 0013, steps 1-6:
 # every foldbase token from auth, ES256 via JWKS, no FOLDBASE_JWT_SECRET; clave #235)
 # (baseworks docs/upgrade/AGENTS.md §1 and §1a, role agents and MCP sessions, #174). auth, org and iam are published for amd64 only (rebuilt 2026-11-16).
 name: clave-realm
