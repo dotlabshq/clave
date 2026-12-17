@@ -94,7 +94,7 @@
     {
       "id": "agentic",
       "name": "Agentic AI & Models",
-      "sub": "Atlas · Agent Hub · Lumen · Q"
+      "sub": "Atlas · Agent Hub · Lumen · Code Assist"
     },
     {
       "id": "core",
@@ -338,7 +338,7 @@
           ]
         },
         "Q4/support": {
-          "text": "Forge 3 cluster SRE handover; a new on-call rotation for agent workloads. 11 of 14 corrective actions from the Q3 outage (us-east-1 DNS) are closed.",
+          "text": "Forge 3 cluster SRE handover; a new on-call rotation for agent workloads. 11 of 14 corrective actions from the Q3 outage (east-1 DNS) are closed.",
           "warnings": [
             "3 corrective actions (DNS regional isolation) are slipping to Q1 2027."
           ]
@@ -404,7 +404,7 @@
         "Q1": {
           "cells": {
             "compute": {
-              "text": "next-generation GPU clusters (3 regions) come online; Forge 4 samples. Second Ohio AI campus (800 MW) energization.",
+              "text": "Next-generation GPU clusters (3 regions) come online; Forge 4 samples. Second Ohio AI campus (800 MW) energization.",
               "progress": 0,
               "risk": "plan"
             },
@@ -500,7 +500,7 @@
       },
       "unitSummaries": {
         "Q1/compute": {
-          "text": "next-generation GPU in 3 regions; Keel 5 GA; a Reserved Blocks SKU dedicated to agent workloads.",
+          "text": "Next-generation GPU in 3 regions; Keel 5 GA; a Reserved Blocks SKU dedicated to agent workloads.",
           "warnings": []
         },
         "Q1/aiinfra": {
@@ -530,7 +530,7 @@
           "warnings": []
         },
         "Q1/support": {
-          "text": "Closing us-east-1 DNS regional isolation (3 actions carried over from 2026); the SRE share of the 1,200-person hiring.",
+          "text": "Closing east-1 DNS regional isolation (3 actions carried over from 2026); the SRE share of the 1,200-person hiring.",
           "warnings": []
         },
         "Q2/aiinfra": {
@@ -658,7 +658,7 @@
       "year": "2026",
       "q": "Q4",
       "unit": "aiinfra",
-      "title": "next-generation GPU supply schedule risk",
+      "title": "Next-generation GPU supply schedule risk",
       "owner": "Priya N.",
       "type": "milestone",
       "status": "active",
@@ -983,7 +983,7 @@
       "year": "2027",
       "q": "Q1",
       "unit": "compute",
-      "title": "next-generation GPU clusters GA in 3 regions",
+      "title": "Next-generation GPU clusters GA in 3 regions",
       "owner": "Priya N.",
       "type": "milestone",
       "status": "planned",
@@ -1227,7 +1227,7 @@
       "year": "2027",
       "q": "Q1",
       "unit": "support",
-      "title": "us-east-1 DNS regional isolation (3 actions)",
+      "title": "east-1 DNS regional isolation (3 actions)",
       "owner": "Ravi P.",
       "type": "milestone",
       "status": "planned",
@@ -1433,7 +1433,7 @@
       "year": "2026",
       "q": "Q4",
       "unit": "aiinfra",
-      "title": "next-generation GPU supply news scan",
+      "title": "Next-generation GPU supply news scan",
       "owner": "Research-Agent",
       "reviewer": "Priya N.",
       "type": "ongoing",

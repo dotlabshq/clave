@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="452" viewBox="0 0 1040 452" role="img" aria-label="An agent starts a session, claims an item and reports progress. Before a risky step it asks a person, who approves in clave. The agent adds evidence and finishes; the person reviews.">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9a92"/></marker></defs>
+<defs><marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f08c5a"/></marker></defs>
+<rect width="1040" height="452" fill="#0b0b0b"/>
+<text x="16" y="30" font-family="'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#eceae0">How work moves through clave</text>
+<rect x="16" y="48" width="1008" height="124" fill="#111110" stroke="#34342f"/>
+<text x="30" y="68" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing=".05em" fill="#9a9a92">AGENT  ·  Claude Code, Codex, any MCP client</text>
+<rect x="16" y="184" width="1008" height="76" fill="#111110" stroke="#34342f"/>
+<text x="30" y="204" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing=".05em" fill="#9a9a92">CLAVE  ·  the item’s state</text>
+<rect x="16" y="272" width="1008" height="124" fill="#111110" stroke="#34342f"/>
+<text x="30" y="292" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing=".05em" fill="#9a9a92">PERSON  ·  in the clave inbox</text>
+<rect x="30" y="97.0" width="136" height="62" fill="#141412" stroke="#34342f" stroke-width="1"/>
+<text x="40" y="120.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="500" fill="#eceae0">session_start</text>
+<text x="40" y="138.0" font-family="'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#9a9a92">brief, memory,</text>
+<text x="40" y="152.0" font-family="'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#9a9a92">my open items</text>
+<rect x="172" y="97.0" width="136" height="62" fill="#141412" stroke="#34342f" stroke-width="1"/>
+<text x="182" y="120.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="500" fill="#eceae0">claim_item</text>
+<text x="182" y="138.0" font-family="'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#9a9a92">one item, on a</text>
+<text x="182" y="152.0" font-family="'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#9a9a92">lease</text>
+<rect x="314" y="97.0" width="136" height="62" fill="#141412" stroke="#34342f" stroke-width="1"/>
+<text x="324" y="120.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="500" fill="#eceae0">report_progress</text>
+<text x="324" y="138.0" font-family="'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#9a9a92">plan first, then</text>
+<text x="324" y="152.0" font-family="'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#9a9a92">every step</text>
+<rect x="456" y="97.0" width="136" height="62" fill="#2b1d16" stroke="#f08c5a" stroke-width="1.5"/>
+<text x="466" y="120.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="500" fill="#eceae0">request_approval</text>
+<text x="466" y="138.0" font-family="'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#9a9a92">prod, publish, delete:</text>
+<text x="466" y="152.0" font-family="'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#9a9a92">never without a yes</text>
+<rect x="740" y="97.0" width="136" height="62" fill="#141412" stroke="#34342f" stroke-width="1"/>
+<text x="750" y="120.0" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="500" fill="#eceae0">add_evidence</text>
+<text x="750" y="138.0" font-family="'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#9a9a92">commit, PR, test,</text>
+<text x="750" y="152.0" font-family="'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#9a9a92">then finish_item</text>
+<rect x="598" y="321.0" width="136" height="62" fill="#2b1d16" stroke="#f08c5a" stroke-width="1.5"/>
+<text x="608" y="344.0" font-family="'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#eceae0">Approve</text>
+<text x="608" y="362.0" font-family="'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#9a9a92">sees plan, risks</text>
+<text x="608" y="376.0" font-family="'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#9a9a92">and files; one click</text>
+<rect x="882" y="321.0" width="136" height="62" fill="#141412" stroke="#34342f" stroke-width="1"/>
+<text x="892" y="344.0" font-family="'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#eceae0">Review</text>
+<text x="892" y="362.0" font-family="'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#9a9a92">accept, or send it</text>
+<text x="892" y="376.0" font-family="'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#9a9a92">back with a note</text>
+<path d="M167.0,128.0 L169.0,128.0" stroke="#9a9a92" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<path d="M309.0,128.0 L311.0,128.0" stroke="#9a9a92" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<path d="M451.0,128.0 L453.0,128.0" stroke="#9a9a92" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+<path d="M537.6,160.0 L622.0,318.0" stroke="#f08c5a" stroke-width="1.5" fill="none" marker-end="url(#arrA)"/>
+<path d="M710.0,320.0 L794.4,162.0" stroke="#f08c5a" stroke-width="1.5" fill="none" marker-end="url(#arrA)"/>
+<path d="M842.0,160.0 L912.0,318.0" stroke="#9a9a92" stroke-width="1.5" fill="none" stroke-dasharray="4 4" marker-end="url(#arr)"/>
+<rect x="186.2" y="214" width="107.7" height="24" rx="12" fill="#2b1d16" stroke="#f08c5a"/>
+<text x="240.0" y="230.5" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#f08c5a">active · held</text>
+<rect x="449.1" y="214" width="169.8" height="24" rx="12" fill="#2d220b" stroke="#ffb000"/>
+<text x="534.0" y="230.5" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#ffb000">waiting · lease paused</text>
+<rect x="734.4" y="214" width="135.3" height="24" rx="12" fill="#1d261d" stroke="#8fcb8a"/>
+<text x="802.0" y="230.5" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#8fcb8a">approved · active</text>
+<rect x="902.1" y="214" width="107.7" height="24" rx="12" fill="#141412" stroke="#9a9a92"/>
+<text x="956.0" y="230.5" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#9a9a92">review → done</text>
+<text x="16" y="436" font-family="'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#9a9a92">Each step is an event in the item’s journal. Finished work rolls up into summaries on the plan map.</text>
+</svg>

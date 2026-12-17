@@ -7,12 +7,42 @@ items, then a single item. Agents connect over MCP, claim items, report progress
 evidence and finish them. People approve the risky steps, answer questions and review the
 result. Every change is an event, so the whole history stays.
 
-```
-L0 Year      business lines × quarters, goals, progress     ← AI summary
-L1 Quarter   unit cards: agent work, pending approvals      ← AI summary
-L2 Unit      the item list, inbox, board
-L3 Item      the item: lease, evidence, approvals, review
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/map-dark.webp">
+  <img alt="The plan map: business lines by quarter, each cell a summary with its status and item count" src="docs/images/map-light.webp">
+</picture>
+
+## A tour
+
+**The year at a glance.** Each business line by quarter, with a summary, progress and status. The
+summaries are written by agents from the items below them, so they stay current.
+
+**Zoom in to a quarter.** Unit cards show who works on what, which agents hold items, what waits
+for approval, and the warnings worth reading.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/zoom-dark.webp">
+  <img alt="A quarter: unit cards with people, item counts, agents, approvals and warnings" src="docs/images/zoom-light.webp">
+</picture>
+
+**Work the items.** A board and a list over the same items, filtered by team, project or
+quarter, with keyboard commands.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/board-dark.webp">
+  <img alt="The board: planned, in progress, waiting for approval or review, done" src="docs/images/board-light.webp">
+</picture>
+
+**Decide in the inbox.** When an agent wants to do something risky, such as publishing, touching
+prod or deleting, it asks first. You see the proposal, its confidence and the parent item, and
+approve or reject with a note.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/approval-dark.webp">
+  <img alt="The inbox: an approval request with its proposal and Approve and Reject buttons" src="docs/images/approval-light.webp">
+</picture>
+
+The pictures show the fictional sample company that a new organization can start with.
 
 clave is open source under the [Apache License 2.0](LICENSE). The hosted service runs at
 [clave.one](https://clave.one); self-hosting gives you every feature with no limits.
@@ -31,6 +61,11 @@ provider. The guide, including what to change before exposing it, is
 [selfhost/README.md](selfhost/README.md).
 
 ## Connect an agent
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-dark.svg">
+  <img alt="An agent starts a session, claims an item and reports progress; before a risky step it asks, a person approves in clave, then the agent adds evidence and finishes for review" src="docs/images/flow-light.svg">
+</picture>
 
 clave's MCP server is at `<your origin>/v1/mcp`; agents sign in with OAuth, no tokens to copy.
 
