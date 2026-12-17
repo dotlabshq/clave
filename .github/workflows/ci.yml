@@ -1,0 +1,65 @@
+# Every pull request and every push to main: the same checks a release needs.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: typecheck, unit tests, generated files, web build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: extractions/setup-just@v2
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r typecheck
+      # Without a realm the api's e2e files fail on purpose; they run in the e2e job.
+      - run: pnpm -F @clave/api exec vitest run --exclude "**/*.e2e.test.ts" --exclude "**/*.integration.test.ts"
+      - run: pnpm -F @clave/schema test
+      - run: pnpm -F @dotlabshq/clave test
+      - run: just docs-check
+      - run: just plugins-check
+      - run: pnpm -F @clave/web build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  e2e:
+    name: e2e against a local realm
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: extractions/setup-just@v2
+      - run: pnpm install --frozen-lockfile
+      # Throwaway secrets for this run only (infra/realm/.env is git-ignored).
+      - run: infra/realm/secrets.sh
+      - name: realm up (auth, org, iam, foldbase, a second auth for two-person tests)
+        run: |
+          set -a; . infra/realm/.env; set +a
+          docker compose --env-file infra/realm/.env -f infra/realm/docker-compose.yml --profile e2e up -d --wait
+      - name: schema against foldbase
+        run: |
+          set -a; . infra/realm/.env; set +a
+          FOLDBASE_SERVICE_URL=http://127.0.0.1:3601 AUTH_URL=http://127.0.0.1:3603/api pnpm -F @clave/schema test
+      - run: just realm-test
+      - name: realm logs on failure
+        if: failure()
+        run: docker compose --env-file infra/realm/.env -f infra/realm/docker-compose.yml --profile e2e logs --tail 200

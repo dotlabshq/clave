@@ -46,6 +46,17 @@ AGENTS.md is written for people and coding agents alike.
 
 Commits and docs are written in plain English. Short sentences, no marketing words.
 
+## Checks and releases
+
+Every pull request runs `.github/workflows/ci.yml`:
+
+- typecheck, unit tests, `just docs-check`, `just plugins-check` and the web build;
+- the API's e2e tests against a local realm started from `infra/realm`.
+
+A maintainer releases by pushing a tag `vX.Y.Z`. `.github/workflows/release.yml` then publishes
+`ghcr.io/dotlabshq/clave-api` and `clave-web` for linux/amd64 and linux/arm64, tagged `X.Y.Z`, `X.Y`
+and `latest`. `selfhost/` pins `CLAVE_VERSION` to an exact version.
+
 ## License
 
 By contributing you agree that your contribution is licensed under the
