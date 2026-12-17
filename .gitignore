@@ -1,0 +1,16 @@
+node_modules
+.env
+.env.local
+prototype/plan.json
+dist
+.next
+apps/web/generated
+apps/web/next-env.d.ts
+*.tsbuildinfo
+.flect/state.json
+.flect/config.json
+flect.local.json
+.DS_Store
+# archive/ kendi git deposu (kurtarılmış clave-api 0.1.36); ana repoya girmez
+archive/
+.env.flect

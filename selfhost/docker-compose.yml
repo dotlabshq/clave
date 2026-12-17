@@ -1,0 +1,169 @@
+# clave, self-hosted: the whole stack from published images, behind one gateway.
+#
+#   ./secrets.sh                 # writes .env with fresh secrets (once)
+#   docker compose up -d --wait
+#   open http://localhost:8080   # / goes to the panel at /app
+#
+# Services: a Traefik gateway (the one origin the browser uses), clave's api and web, and the realm
+# they sign in through: foldbase (the event store), auth (sign-in, tokens, OAuth for MCP), org
+# (organizations, members, roles) and iam (people, agents, keys).
+#
+# All data lives in one volume, foldbase-data: clave keeps its plans as events in foldbase. Back it up
+# (README.md). Self-hosted clave has no plans or limits: nothing here talks to a billing service.
+# The project is clave-selfhost, not clave: the development stack (infra/docker-compose.yml) is clave,
+# and the same name would share its volume.
+name: clave-selfhost
+services:
+  gateway:
+    image: traefik:v3.6.2
+    command:
+      - --entrypoints.web.address=:8080
+      # Trust X-Forwarded-* only from your TLS proxy (CLAVE_TRUSTED_PROXIES in .env).
+      - --entrypoints.web.forwardedheaders.trustedips=${CLAVE_TRUSTED_PROXIES:-127.0.0.1/32}
+      - --providers.file.filename=/etc/traefik/routes.yml
+      - --log.level=WARN
+    volumes: ["./traefik/routes.yml:/etc/traefik/routes.yml:ro"]
+    ports: ["${CLAVE_BIND:-127.0.0.1}:${CLAVE_PORT:-8080}:8080"]
+    depends_on: [web, api, auth, org, iam]
+    restart: unless-stopped
+
+  # The panel (/app), sign-in (/login), the docs (/docs) and the files agents read (/llms.txt, ...).
+  web:
+    image: ghcr.io/dotlabshq/clave-web:${CLAVE_VERSION:?set in .env}
+    environment:
+      DATA_MODE: live
+      API_SERVICE_URL: http://api:3002
+      AUTH_SERVICE_URL: http://auth:3000/api
+      # Account and org pages are the realm's own (/account, /org); the panel links to them.
+      REALM_PAGES: "1"
+      # Links under "Create org" and "Accept": your terms and privacy policy, if you have them.
+      LEGAL_TERMS_URL: ${LEGAL_TERMS_URL:-}
+      LEGAL_PRIVACY_URL: ${LEGAL_PRIVACY_URL:-}
+    depends_on:
+      api: { condition: service_healthy }
+      auth: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    restart: unless-stopped
+
+  # REST and MCP at /v1/mcp (the gateway strips the prefix). It writes only to foldbase.
+  api:
+    image: ghcr.io/dotlabshq/clave-api:${CLAVE_VERSION:?set in .env}
+    environment:
+      FOLDBASE_SERVICE_URL: http://foldbase:3001
+      ORG_SERVICE_URL: http://org:3000
+      IAM_SERVICE_URL: http://iam:3000
+      AUTH_URL: http://auth:3000/api
+      AUTH_JWKS_URI: http://auth:3000/api/.well-known/jwks.json
+      AUTH_ISSUER: ${CLAVE_ORIGIN:?set in .env}
+      AUTH_AUDIENCE: clave
+      CLAVE_API_AUTH_SECRET: ${CLAVE_API_AUTH_SECRET:?run ./secrets.sh}
+      # MCP sign-in through the realm's OAuth: the audience of the tokens agents get.
+      MCP_PUBLIC_URL: ${CLAVE_ORIGIN}/v1/mcp
+    depends_on: [foldbase, auth, org, iam]
+    # Ready once its definitions are in foldbase (it retries until foldbase answers).
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3002/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    restart: unless-stopped
+
+  foldbase:
+    image: ghcr.io/dotlabshq/foldbase:0.6.1
+    environment:
+      PORT: "3001"
+      DB_URL: "file:/home/nonroot/realm.db"
+      FOLDBASE_AUTH: service-jwt
+      # Every foldbase token comes from auth (ES256, its JWKS); there is no shared secret.
+      FOLDBASE_REQUIRE_JWKS: "1"
+      FOLDBASE_JWKS_URI: http://auth:3000/api/.well-known/jwks.json
+      FOLDBASE_JWT_ISSUER: ${CLAVE_ORIGIN}
+    volumes: ["foldbase-data:/home/nonroot"]
+    restart: unless-stopped
+
+  auth:
+    image: ghcr.io/dotlabshq/auth-service:2.10.0
+    platform: linux/amd64
+    environment:
+      PORT: "3000"
+      NODE_ENV: ${REALM_NODE_ENV:-development}
+      APP_PUBLIC_URL: ${CLAVE_ORIGIN}
+      AUTH_ISSUER: ${CLAVE_ORIGIN}
+      REALM_UI_NAME: clave
+      REALM_UI_HOME_URL: /app
+      AUTH_AUDIENCE: clave
+      AUTH_SIGNING_KEY: ${AUTH_SIGNING_KEY:?run ./secrets.sh}
+      AUTH_SESSION_SECRET: ${AUTH_SESSION_SECRET:?run ./secrets.sh}
+      # 1: auth's own username and password form, one account (AUTH_DEV_USER / AUTH_DEV_PASSWORD).
+      # 0: sign in through your OIDC provider (the OIDC_* settings).
+      AUTH_DEV_MODE: ${AUTH_DEV_MODE:-1}
+      AUTH_DEV_USER: ${AUTH_DEV_USER:-admin}
+      AUTH_DEV_PASSWORD: ${AUTH_DEV_PASSWORD:?run ./secrets.sh}
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_SCOPE: ${OIDC_SCOPE:-openid profile email}
+      OIDC_REDIRECT_URI: ${CLAVE_ORIGIN}/auth/oidc/callback
+      OIDC_POST_LOGOUT_URL: ${CLAVE_ORIGIN}
+      IAM_SERVICE_URL: http://iam:3000
+      ORG_SERVICE_URL: http://org:3000
+      # Each service's own client at auth; it asks auth for the tokens it needs (foldbase's, clave-api's).
+      AUTH_SERVICE_CLIENTS: clave-api:${CLAVE_API_AUTH_SECRET},iam:${IAM_AUTH_SECRET:?run ./secrets.sh},org-service:${ORG_AUTH_SECRET:?run ./secrets.sh}
+      AUTH_SERVICE_AUDIENCES: "foldbase=org-service,iam,clave-api"
+      # clave's MCP and its `agents` scope (role agents); clave-api may exchange tokens for its agents.
+      AUTH_MCP_RESOURCES: ${CLAVE_ORIGIN}/v1/mcp
+      AUTH_MCP_AGENTS_RESOURCES: ${CLAVE_ORIGIN}/v1/mcp
+      AUTH_OAUTH_EXCHANGERS: clave-api
+    restart: unless-stopped
+
+  org:
+    image: ghcr.io/dotlabshq/org-service:0.20.1
+    platform: linux/amd64
+    depends_on: [foldbase, auth]
+    environment:
+      PORT: "3000"
+      NODE_ENV: ${REALM_NODE_ENV:-development}
+      FOLDBASE_SERVICE_URL: http://foldbase:3001
+      FOLDBASE_TENANT: platform
+      AUTH_JWKS_URI: http://auth:3000/api/.well-known/jwks.json
+      AUTH_ISSUER: ${CLAVE_ORIGIN}
+      AUTH_AUDIENCE: clave
+      IAM_SERVICE_URL: http://iam:3000
+      APP_PUBLIC_URL: ${CLAVE_ORIGIN}
+      REALM_UI_NAME: clave
+      REALM_UI_HOME_URL: /app
+      ORG_APP_REGISTRARS: clave:clave-api
+      SERVICE_CALLERS: product:clave-api
+      AUTH_URL: http://auth:3000/api
+      ORG_AUTH_CLIENT_SECRET: ${ORG_AUTH_SECRET}
+    restart: unless-stopped
+
+  iam:
+    image: ghcr.io/dotlabshq/iam-service:0.13.0
+    platform: linux/amd64
+    depends_on: [foldbase, auth, org]
+    environment:
+      PORT: "3000"
+      NODE_ENV: ${REALM_NODE_ENV:-development}
+      FOLDBASE_SERVICE_URL: http://foldbase:3001
+      FOLDBASE_TENANT: platform
+      AUTH_JWKS_URI: http://auth:3000/api/.well-known/jwks.json
+      AUTH_ISSUER: ${CLAVE_ORIGIN}
+      AUTH_AUDIENCE: clave
+      # clave-api issues its agents' org-owned tokens and verifies bwt_ tokens.
+      IAM_ORG_TOKEN_ISSUERS: clave-api
+      APP_PUBLIC_URL: ${CLAVE_ORIGIN}
+      REALM_UI_NAME: clave
+      REALM_UI_HOME_URL: /app
+      ORG_SERVICE_URL: http://org:3000
+      AUTH_URL: http://auth:3000/api
+      IAM_SERVICE_CLIENT_SECRET: ${IAM_AUTH_SECRET}
+      SERVICE_CALLERS: product:clave-api
+      IAM_VERIFY_CALLERS: auth-service,clave-api
+    restart: unless-stopped
+
+volumes:
+  foldbase-data: {}

@@ -1,0 +1,164 @@
+# clave's November 2026 realm, local rehearsal (#169/#171). Not prod. Shape copied from
+# One gateway origin for the browser, the realm's pages and APIs behind it.
+#
+#   infra/realm/secrets.sh                      # writes infra/realm/.env with fresh secrets (once)
+#   just realm-up                               # foldbase, auth, org, iam, gateway
+#   just realm-api   /  just realm-web          # clave-api :3022 and clave-web :3020 from source
+#   open http://localhost:4881                  # the site; the panel is at /app
+#
+# Beside the old local realm (infra/docker-compose.yml, project "clave"), which stays as the
+# fallback: own project name, own ports, own volume. clave-api and clave-web run on the host and
+# the gateway reaches them at host.docker.internal.
+#
+# Images: foldbase 0.6.1, auth-service 2.10.0, org-service 0.18.0, iam-service 0.13.0 (baseworks ADR 0013, steps 1-6:
+# every foldbase token from auth, ES256 via JWKS, no FOLDBASE_JWT_SECRET; clave #235)
+# (baseworks docs/upgrade/AGENTS.md §1 and §1a, role agents and MCP sessions, #174). auth, org and iam are published for amd64 only (rebuilt 2026-11-16).
+name: clave-realm
+services:
+  gateway:
+    image: traefik:v3.6.2
+    command:
+      - --entrypoints.web.address=:4881
+      - --providers.file.filename=/etc/traefik/routes.yml
+      - --log.level=WARN
+    volumes: ["./traefik/routes.yml:/etc/traefik/routes.yml:ro"]
+    ports: ["127.0.0.1:4881:4881"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on: [auth, org, iam]
+    restart: unless-stopped
+
+  foldbase:
+    image: ghcr.io/dotlabshq/foldbase:0.6.1
+    environment:
+      PORT: "3001"
+      DB_URL: "file:/home/nonroot/realm.db"
+      FOLDBASE_AUTH: service-jwt
+      # ADR 0013 step 6: ES256 from auth's JWKS only; no shared HS256 secret
+      FOLDBASE_REQUIRE_JWKS: "1"
+      FOLDBASE_JWKS_URI: http://auth:3000/api/.well-known/jwks.json
+      FOLDBASE_JWT_ISSUER: ${CLAVE_ORIGIN}
+    volumes: ["foldbase-data:/home/nonroot"]
+    ports: ["127.0.0.1:3601:3001"]
+    restart: unless-stopped
+
+  auth:
+    image: ghcr.io/dotlabshq/auth-service:2.10.0
+    platform: linux/amd64
+    environment:
+      PORT: "3000"
+      NODE_ENV: development
+      APP_PUBLIC_URL: ${CLAVE_ORIGIN}
+      AUTH_ISSUER: ${CLAVE_ORIGIN}
+      REALM_UI_NAME: clave
+      REALM_UI_HOME_URL: /app
+      AUTH_AUDIENCE: clave
+      AUTH_SIGNING_KEY: ${AUTH_SIGNING_KEY:?run infra/realm/secrets.sh}
+      AUTH_SESSION_SECRET: ${AUTH_SESSION_SECRET:?run infra/realm/secrets.sh}
+      AUTH_DEV_MODE: "1"
+      AUTH_DEV_USER: ${AUTH_DEV_USER:-admin}
+      AUTH_DEV_PASSWORD: ${AUTH_DEV_PASSWORD:?run infra/realm/secrets.sh}
+      OIDC_REDIRECT_URI: ${CLAVE_ORIGIN}/auth/oidc/callback
+      OIDC_POST_LOGOUT_URL: ${CLAVE_ORIGIN}
+      IAM_SERVICE_URL: http://iam:3000
+      ORG_SERVICE_URL: http://org:3000
+      AUTH_SERVICE_CLIENTS: clave-api:${CLAVE_API_AUTH_SECRET:?run infra/realm/secrets.sh},iam:${IAM_AUTH_SECRET:?run infra/realm/secrets.sh},org-service:${ORG_AUTH_SECRET:?run infra/realm/secrets.sh}
+      # ADR 0013: auth-minted aud=foldbase tokens for these clients (org, iam, clave-api)
+      AUTH_SERVICE_AUDIENCES: "foldbase=org-service,iam,clave-api;clave-api=org-service"
+      AUTH_MCP_RESOURCES: ${CLAVE_ORIGIN}/v1/mcp
+      # clave's tools take `as` (role agents, #174): its MCP offers the `agents` scope.
+      # AUTH_MCP_AGENTS_RESOURCES= (empty) turns it off, to rehearse a grant made before it was offered.
+      AUTH_MCP_AGENTS_RESOURCES: ${AUTH_MCP_AGENTS_RESOURCES-${CLAVE_ORIGIN}/v1/mcp}
+      AUTH_OAUTH_EXCHANGERS: clave-api
+    ports: ["127.0.0.1:3603:3000"]
+    restart: unless-stopped
+
+  # Second dev user (ayse) for two-person e2e tests (#174): same keys and issuer, so its tokens are the realm's.
+  auth2:
+    image: ghcr.io/dotlabshq/auth-service:2.10.0
+    platform: linux/amd64
+    profiles: [e2e]
+    depends_on: [iam]
+    environment:
+      PORT: "3000"
+      NODE_ENV: development
+      APP_PUBLIC_URL: ${CLAVE_ORIGIN}
+      AUTH_ISSUER: ${CLAVE_ORIGIN}
+      REALM_UI_NAME: clave
+      REALM_UI_HOME_URL: /app
+      AUTH_AUDIENCE: clave
+      AUTH_SIGNING_KEY: ${AUTH_SIGNING_KEY:?run infra/realm/secrets.sh}
+      AUTH_SESSION_SECRET: ${AUTH_SESSION_SECRET:?run infra/realm/secrets.sh}
+      AUTH_DEV_MODE: "1"
+      AUTH_DEV_USER: ayse
+      AUTH_DEV_PASSWORD: ayse-local-test
+      OIDC_REDIRECT_URI: ${CLAVE_ORIGIN}/auth/oidc/callback
+      OIDC_POST_LOGOUT_URL: ${CLAVE_ORIGIN}
+      IAM_SERVICE_URL: http://iam:3000
+      ORG_SERVICE_URL: http://org:3000
+      AUTH_SERVICE_CLIENTS: clave-api:${CLAVE_API_AUTH_SECRET:?run infra/realm/secrets.sh},iam:${IAM_AUTH_SECRET:?run infra/realm/secrets.sh},org-service:${ORG_AUTH_SECRET:?run infra/realm/secrets.sh}
+      # ADR 0013: auth-minted aud=foldbase tokens for these clients (org, iam, clave-api)
+      AUTH_SERVICE_AUDIENCES: "foldbase=org-service,iam,clave-api;clave-api=org-service"
+      AUTH_MCP_RESOURCES: ${CLAVE_ORIGIN}/v1/mcp
+      # clave's tools take `as` (role agents, #174): its MCP offers the `agents` scope.
+      # AUTH_MCP_AGENTS_RESOURCES= (empty) turns it off, to rehearse a grant made before it was offered.
+      AUTH_MCP_AGENTS_RESOURCES: ${AUTH_MCP_AGENTS_RESOURCES-${CLAVE_ORIGIN}/v1/mcp}
+      AUTH_OAUTH_EXCHANGERS: clave-api
+    ports: ["127.0.0.1:3613:3000"]
+    restart: unless-stopped
+
+  org:
+    image: ghcr.io/dotlabshq/org-service:0.20.1
+    platform: linux/amd64
+    depends_on: [foldbase, auth]
+    environment:
+      PORT: "3000"
+      NODE_ENV: development
+      FOLDBASE_SERVICE_URL: http://foldbase:3001
+      FOLDBASE_TENANT: platform
+      AUTH_JWKS_URI: http://auth:3000/api/.well-known/jwks.json
+      AUTH_ISSUER: ${CLAVE_ORIGIN}
+      AUTH_AUDIENCE: clave
+      IAM_SERVICE_URL: http://iam:3000
+      APP_PUBLIC_URL: ${CLAVE_ORIGIN}
+      REALM_UI_NAME: clave
+      REALM_UI_HOME_URL: /app
+      ORG_APP_REGISTRARS: clave:clave-api
+      SERVICE_CALLERS: product:clave-api
+      AUTH_URL: http://auth:3000/api
+      ORG_AUTH_CLIENT_SECRET: ${ORG_AUTH_SECRET}
+      # Plan limitleri (#287): org davet, üye, rol ve yeni org'dan önce clave-api'ye sorar. Boş: sormaz (testler).
+      # Denemek için: ADMISSION_URL=http://host.docker.internal:3022/admission just realm-up, ve `just realm-api`.
+      ADMISSION_URL: ${ADMISSION_URL:-}
+      ADMISSION_AUDIENCE: clave-api
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:3606:3000"]
+    restart: unless-stopped
+
+  iam:
+    image: ghcr.io/dotlabshq/iam-service:0.13.0
+    platform: linux/amd64
+    depends_on: [foldbase, auth, org]
+    environment:
+      PORT: "3000"
+      NODE_ENV: development
+      FOLDBASE_SERVICE_URL: http://foldbase:3001
+      FOLDBASE_TENANT: platform
+      AUTH_JWKS_URI: http://auth:3000/api/.well-known/jwks.json
+      AUTH_ISSUER: ${CLAVE_ORIGIN}
+      AUTH_AUDIENCE: clave
+      # clave-api issues its agents' org-owned tokens (agents.ts) and verifies bwt_ (principal.ts).
+      IAM_ORG_TOKEN_ISSUERS: clave-api
+      APP_PUBLIC_URL: ${CLAVE_ORIGIN}
+      REALM_UI_NAME: clave
+      REALM_UI_HOME_URL: /app
+      ORG_SERVICE_URL: http://org:3000
+      AUTH_URL: http://auth:3000/api
+      IAM_SERVICE_CLIENT_SECRET: ${IAM_AUTH_SECRET}
+      SERVICE_CALLERS: product:clave-api
+      # token.verify: auth, and clave-api for bwt_ tokens (principal.ts); an explicit list iam enforces now
+      IAM_VERIFY_CALLERS: auth-service,clave-api
+    ports: ["127.0.0.1:3607:3000"]
+    restart: unless-stopped
+
+volumes:
+  foldbase-data: {}

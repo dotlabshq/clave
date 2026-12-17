@@ -1,0 +1,24 @@
+{
+  "name": "clave",
+  "version": "0.1.0",
+  "description": "Read and track project work in Clave through its OAuth MCP server.",
+  "author": {
+    "name": "dotlabs",
+    "url": "https://clave.one"
+  },
+  "homepage": "https://clave.one",
+  "interface": {
+    "displayName": "Clave",
+    "shortDescription": "Plan and track project work",
+    "longDescription": "See what is open in your Clave project, claim work, report progress, and hand completed work to a reviewer.",
+    "developerName": "dotlabs",
+    "category": "Productivity",
+    "defaultPrompt": "Use Clave to summarize open work for this repository.",
+    "privacyPolicyURL": "https://clave.one/privacy",
+    "termsOfServiceURL": "https://clave.one/terms"
+  },
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "repository": "https://github.com/dotlabshq/clave",
+  "license": "Apache-2.0"
+}

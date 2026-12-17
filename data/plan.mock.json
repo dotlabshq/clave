@@ -1,0 +1,1928 @@
+{
+  "generatedAt": "2026-10-23T09:14:00-07:00",
+  "commit": "7c21d4b",
+  "today": "2026-10-23",
+  "units": {
+    "compute": {
+      "name": "Compute & Chips",
+      "people": [
+        "Priya N.",
+        "Marcus L."
+      ]
+    },
+    "aiinfra": {
+      "name": "AI Infrastructure",
+      "people": [
+        "Tomás V.",
+        "Yuki S.",
+        "Priya N."
+      ]
+    },
+    "atlas": {
+      "name": "Atlas & Agents",
+      "people": [
+        "Elena R.",
+        "Daniel O."
+      ]
+    },
+    "data": {
+      "name": "Data & Storage",
+      "people": [
+        "Ravi P.",
+        "Marcus L."
+      ]
+    },
+    "security": {
+      "name": "Security & Compliance",
+      "people": [
+        "Fatma K.",
+        "Daniel O."
+      ]
+    },
+    "sales": {
+      "name": "Sales & Partners",
+      "people": [
+        "Jonas W.",
+        "Elena R."
+      ]
+    },
+    "finance": {
+      "name": "Finance & Capex",
+      "people": [
+        "Aisha B.",
+        "Jonas W."
+      ]
+    },
+    "support": {
+      "name": "Support & SRE",
+      "people": [
+        "Yuki S.",
+        "Ravi P."
+      ]
+    }
+  },
+  "people": [
+    "Priya N.",
+    "Marcus L.",
+    "Tomás V.",
+    "Yuki S.",
+    "Elena R.",
+    "Daniel O.",
+    "Ravi P.",
+    "Fatma K.",
+    "Jonas W.",
+    "Aisha B.",
+    "Compute-Agent",
+    "AIInfra-Agent",
+    "Atlas-Agent",
+    "Data-Agent",
+    "Security-Agent",
+    "Sales-Agent",
+    "Finance-Agent",
+    "Support-Agent",
+    "UI-Agent",
+    "Research-Agent",
+    "Ledger-Agent",
+    "Summarizer"
+  ],
+  "lines": [
+    {
+      "id": "compute",
+      "name": "Compute & AI Infrastructure",
+      "sub": "Compute · Forge chips · GPU clusters · energy"
+    },
+    {
+      "id": "agentic",
+      "name": "Agentic AI & Models",
+      "sub": "Atlas · Agent Hub · Lumen · Q"
+    },
+    {
+      "id": "core",
+      "name": "Core Cloud",
+      "sub": "Vault · Tide · networking · regions · sovereign cloud"
+    },
+    {
+      "id": "org",
+      "name": "Company",
+      "sub": "revenue · capex · margin · people"
+    }
+  ],
+  "projects": [
+    {
+      "id": "p6-kumeleri",
+      "name": "G7 clusters",
+      "sub": "G7 capacity rollout",
+      "line": "compute",
+      "repo": null
+    },
+    {
+      "id": "atlas-agents",
+      "name": "Atlas Agents",
+      "sub": "Managed agent runtime",
+      "line": "agentic",
+      "repo": null
+    },
+    {
+      "id": "veri-golu",
+      "name": "Data lake",
+      "sub": "Analytics and event archive",
+      "line": "core",
+      "repo": null
+    },
+    {
+      "id": "guvenlik-merkezi",
+      "name": "Security hub",
+      "sub": "Findings and compliance dashboard",
+      "line": "core",
+      "repo": null
+    }
+  ],
+  "years": {
+    "2026": {
+      "goals": [
+        {
+          "id": "gpu-2x",
+          "line": "compute",
+          "title": "2× AI compute capacity: Forge 3 GA, 1.2 GW of new AI data centers",
+          "progress": 72
+        },
+        {
+          "id": "agenthub-ga",
+          "line": "agentic",
+          "title": "Agent Hub GA; 10,000 enterprise production agent workloads",
+          "progress": 58
+        },
+        {
+          "id": "lumen2",
+          "line": "agentic",
+          "title": "Lumen 2 model family; Atlas revenue grows 80%",
+          "progress": 61
+        },
+        {
+          "id": "regions-3",
+          "line": "core",
+          "title": "3 new regions open (Taiwan, Saudi Arabia, Chile)",
+          "progress": 67
+        },
+        {
+          "id": "energy-5gw",
+          "line": "compute",
+          "title": "5 GW clean energy PPAs (SMR + renewables) signed",
+          "progress": 44
+        },
+        {
+          "id": "capex-125",
+          "line": "org",
+          "title": "Capex within the $1.25B envelope, free cash flow stays positive",
+          "progress": 55
+        }
+      ],
+      "summary": {
+        "delta": [
+          "This week: Forge 3 rack production shipments started; Q4 capacity target is on track.",
+          "Taiwan region slipped 2 weeks (local energy permit); Chile moved to Q1 2027.",
+          "3 major banks moved from pilot to production on Agent Hub; 58% toward the 10K target."
+        ],
+        "warnings": [
+          {
+            "level": "bad",
+            "text": "The regions-3 goal will miss in 2026: the Chile region moved to Q1 2027, so 2 regions will open instead of 3."
+          },
+          {
+            "level": "warn",
+            "text": "energy-5gw is at 44%: SMR deals deliver in 2028+; actual 2026 capacity comes only from renewables."
+          },
+          {
+            "level": "warn",
+            "text": "Priya N. owns 7 milestones across compute and aiinfra in Q4; the Forge 3 and G7 clusters sit with the same person."
+          },
+          {
+            "level": "warn",
+            "text": "Only 2 items in finance under the capex-125 goal in Q4; overrun risk is not being tracked."
+          }
+        ]
+      },
+      "quarters": {
+        "Q1": {
+          "cells": {
+            "compute": {
+              "text": "Forge 2 clusters reached 500K chips; G7 GPU instances GA in 4 regions.",
+              "progress": 100,
+              "risk": "ok"
+            },
+            "agentic": {
+              "text": "Agent Hub preview opened to 2,000 organizations; Lumen 1.5 multimodal models released.",
+              "progress": 100,
+              "risk": "ok"
+            },
+            "core": {
+              "text": "Vault Tables and Tide SQL GA; Mexico region capacity 2×.",
+              "progress": 100,
+              "risk": "ok"
+            },
+            "org": {
+              "text": "2026 capex plan announced at $1.25B; AI revenue at a $0.2B annual run rate.",
+              "progress": 100,
+              "risk": "ok"
+            }
+          }
+        },
+        "Q2": {
+          "cells": {
+            "compute": {
+              "text": "First 1 GW AI campus (Northfield) energized; Forge 3 samples in test clusters.",
+              "progress": 100,
+              "risk": "ok"
+            },
+            "agentic": {
+              "text": "Agent Hub Runtime and Memory GA; agent-to-agent protocol support in Atlas.",
+              "progress": 100,
+              "risk": "ok"
+            },
+            "core": {
+              "text": "Saudi Arabia region opened. European Sovereign Cloud architecture completed.",
+              "progress": 100,
+              "risk": "ok"
+            },
+            "org": {
+              "text": "Q2 cloud revenue +21% y/y; AI inference workloads are 18% of total compute.",
+              "progress": 100,
+              "risk": "ok"
+            }
+          }
+        },
+        "Q3": {
+          "cells": {
+            "compute": {
+              "text": "Forge 3 limited GA; a GPU supply delay pushed two clusters to Q4. 1.4 GW of PPAs signed.",
+              "progress": 100,
+              "risk": "warn"
+            },
+            "agentic": {
+              "text": "Lumen 2 Pro and Lite released; 4,100 production workloads on Agent Hub. Code Assist agent mode GA.",
+              "progress": 100,
+              "risk": "ok"
+            },
+            "core": {
+              "text": "Taiwan region stuck on its energy permit. Tide Serverless v3 GA.",
+              "progress": 100,
+              "risk": "warn"
+            },
+            "org": {
+              "text": "Capex $0.91B in the first 9 months; year-end forecast $1.28B, 2% over the envelope.",
+              "progress": 100,
+              "risk": "warn"
+            }
+          }
+        },
+        "Q4": {
+          "cells": {
+            "compute": {
+              "text": "Forge 3 generally available; 2 delayed G7 clusters come online in November. SMR deal at signing stage.",
+              "progress": 48,
+              "risk": "warn"
+            },
+            "agentic": {
+              "text": "Agent Hub at 5,800 production workloads, target 10K. Lumen 2 Ultra in December; agent-marketplace preview.",
+              "progress": 42,
+              "risk": "warn"
+            },
+            "core": {
+              "text": "Taiwan region opens in November; Chile postponed to Q1 2027. EU Sovereign Cloud preview.",
+              "progress": 38,
+              "risk": "bad"
+            },
+            "org": {
+              "text": "2027 capex envelope ($1.55B) and the AI GPU investment decision go to the November board meeting.",
+              "progress": 25,
+              "risk": "warn"
+            }
+          }
+        }
+      },
+      "unitSummaries": {
+        "Q4/compute": {
+          "text": "Post-GA Forge 3 pricing and Reserved Blocks expansion; 2 delayed G7 clusters in November. Compute Keel 5 instances in limited preview.",
+          "warnings": [
+            "Priya N. is on both Keel 5 and Reserved Blocks items; this clashes with her Forge 3 items in aiinfra."
+          ]
+        },
+        "Q4/aiinfra": {
+          "text": "Northfield phase 2 (600 MW) under construction; Forge 3 rack shipments at 2,000 chips a week. SMR PPA (nuclear partner, 320 MW) ready to sign. 2027 GPU investment proposal in preparation.",
+          "warnings": [
+            "GPU supply: next-generation GPU deliveries may slip to Q1 2027; the 2027 capacity plan depends on them."
+          ]
+        },
+        "Q4/atlas": {
+          "text": "Agent Hub Gateway and Identity GA; agent-marketplace in private preview with 40 partners. Lumen 2 Ultra in its final training run, December release. Agent evaluation (eval) service in beta.",
+          "warnings": [
+            "The 10K production agent target needs 4,200 new workloads in November-December; the current pace is 1,500/month."
+          ]
+        },
+        "Q4/data": {
+          "text": "Vault Vectors GA, Tide SQL multi-region. Data services ready for the Taiwan region. Zero-ETL: 6 new sources.",
+          "warnings": []
+        },
+        "Q4/security": {
+          "text": "Separate IAM and KMS for the EU Sovereign Cloud; a new authorization model for agent identities (Agent Hub Identity). FedRAMP High renewal in December.",
+          "warnings": []
+        },
+        "Q4/sales": {
+          "text": "Northwind Summit (Dec 1-5) announcement package: Forge 3, Lumen 2 Ultra, agent-marketplace. 12 large enterprise agent deals in contracting; AI ISV partner program wave 2.",
+          "warnings": []
+        },
+        "Q4/finance": {
+          "text": "$1.55B 2027 capex envelope proposal; 3 scenarios for the AI GPU/ASIC mix. 2026 closing forecast $1.28B.",
+          "warnings": [
+            "No corrective item has been entered for the capex-125 overrun ($0.03B)."
+          ]
+        },
+        "Q4/support": {
+          "text": "Forge 3 cluster SRE handover; a new on-call rotation for agent workloads. 11 of 14 corrective actions from the Q3 outage (us-east-1 DNS) are closed.",
+          "warnings": [
+            "3 corrective actions (DNS regional isolation) are slipping to Q1 2027."
+          ]
+        }
+      }
+    },
+    "2027": {
+      "goals": [
+        {
+          "id": "ai-3x",
+          "line": "compute",
+          "title": "3× AI compute capacity: Forge 4 GA, 4 GW of additional AI data centers, mixed GPU+ASIC fleet",
+          "progress": 0
+        },
+        {
+          "id": "agent-100k",
+          "line": "agentic",
+          "title": "Agentic platform: 100,000 production agents, agent-marketplace GA, per-agent revenue model",
+          "progress": 0
+        },
+        {
+          "id": "token-cost",
+          "line": "agentic",
+          "title": "Inference cost per token drops 60% (Forge 4 + Lumen 3 distillation)",
+          "progress": 0
+        },
+        {
+          "id": "sovereign",
+          "line": "core",
+          "title": "EU Sovereign Cloud GA; Chile and New Zealand regions open",
+          "progress": 0
+        },
+        {
+          "id": "energy-10gw",
+          "line": "compute",
+          "title": "10 GW of contracted clean energy; construction starts on the first SMR site",
+          "progress": 0
+        },
+        {
+          "id": "margin-38",
+          "line": "org",
+          "title": "Operating margin 38%+; AI revenue run rate $0.6B; capex within $1.55B",
+          "progress": 0
+        }
+      ],
+      "summary": {
+        "delta": [
+          "The 2027 plan awaits November board approval; goals are drafts.",
+          "The AI GPU investment decision (ai-3x) depends on GPU supply in Q4 2026."
+        ],
+        "warnings": [
+          {
+            "level": "warn",
+            "text": "The ai-3x goal assumes 4 GW of additional capacity even though the 2026 energy goal is stuck at 44%; energy is the most critical dependency."
+          },
+          {
+            "level": "warn",
+            "text": "No items entered yet for Q3 and Q4 2027; goal level only."
+          }
+        ]
+      },
+      "quarters": {
+        "Q1": {
+          "cells": {
+            "compute": {
+              "text": "next-generation GPU clusters (3 regions) come online; Forge 4 samples. Second Ohio AI campus (800 MW) energization.",
+              "progress": 0,
+              "risk": "plan"
+            },
+            "agentic": {
+              "text": "Agent-marketplace GA; Agent Hub multi-agent orchestration. Lumen 3 pre-training starts on Forge 3.",
+              "progress": 0,
+              "risk": "plan"
+            },
+            "core": {
+              "text": "Chile region opens. EU Sovereign Cloud GA (Brandenburg). Tide multi-region writes GA.",
+              "progress": 0,
+              "risk": "plan"
+            },
+            "org": {
+              "text": "2027 capex of $1.55B in effect. Hiring of 1,200 AI infrastructure and SRE staff begins.",
+              "progress": 0,
+              "risk": "plan"
+            }
+          }
+        },
+        "Q2": {
+          "cells": {
+            "compute": {
+              "text": "Forge 4 limited GA; mixed GPU/ASIC fleet at 40% ASIC. Construction permit for the first SMR site.",
+              "progress": 0,
+              "risk": "plan"
+            },
+            "agentic": {
+              "text": "Lumen 3 release; per-agent consumption pricing. Q Business autonomous workflows GA.",
+              "progress": 0,
+              "risk": "plan"
+            },
+            "core": {
+              "text": "New Zealand region. Agent-native access layer (MCP) for Vault GA.",
+              "progress": 0,
+              "risk": "plan"
+            },
+            "org": {
+              "text": "Half year: $0.45B AI revenue run-rate target; margin check.",
+              "progress": 0,
+              "risk": "plan"
+            }
+          }
+        },
+        "Q3": {
+          "cells": {
+            "compute": {
+              "text": "Forge 4 GA; 2 GW of additional capacity energized (6 GW contracted cumulatively).",
+              "progress": 0,
+              "risk": "plan"
+            },
+            "agentic": {
+              "text": "Interim target toward 100K production agents: 70K. Agent security and audit package (for compliance).",
+              "progress": 0,
+              "risk": "plan"
+            },
+            "core": {
+              "text": "Sovereign cloud second country (France) preview.",
+              "progress": 0,
+              "risk": "plan"
+            },
+            "org": {
+              "text": "2028 planning; energy portfolio review.",
+              "progress": 0,
+              "risk": "plan"
+            }
+          }
+        },
+        "Q4": {
+          "cells": {
+            "compute": {
+              "text": "Northwind Summit 2027: Forge5 announcement; closing out the 10 GW contract target.",
+              "progress": 0,
+              "risk": "plan"
+            },
+            "agentic": {
+              "text": "100K agent target review; verifying the 60% inference cost reduction.",
+              "progress": 0,
+              "risk": "plan"
+            },
+            "core": {
+              "text": "40 regions at year end; sovereign cloud revenue report.",
+              "progress": 0,
+              "risk": "plan"
+            },
+            "org": {
+              "text": "Closing out the 38% margin target; 2028 capex envelope.",
+              "progress": 0,
+              "risk": "plan"
+            }
+          }
+        }
+      },
+      "unitSummaries": {
+        "Q1/compute": {
+          "text": "next-generation GPU in 3 regions; Keel 5 GA; a Reserved Blocks SKU dedicated to agent workloads.",
+          "warnings": []
+        },
+        "Q1/aiinfra": {
+          "text": "Second Ohio campus energization; Forge 4 sample cluster; first-quarter results of the GPU/ASIC mix plan.",
+          "warnings": [
+            "If next-generation GPU delivery slips past Q4 2026, the Q1 capacity target falls 30% short."
+          ]
+        },
+        "Q1/atlas": {
+          "text": "Agent-marketplace GA (40 partners, 200 agents); multi-agent orchestration; start of Lumen 3 pre-training.",
+          "warnings": []
+        },
+        "Q1/data": {
+          "text": "Chile region data services; Tide multi-region writes GA.",
+          "warnings": []
+        },
+        "Q1/security": {
+          "text": "Separate operations team and audit for EU Sovereign Cloud GA; agent identity authorization model v2.",
+          "warnings": []
+        },
+        "Q1/sales": {
+          "text": "Agent-marketplace partner launch; target of 30 enterprise agent deals.",
+          "warnings": []
+        },
+        "Q1/finance": {
+          "text": "Monthly capex tracking; GPU vs ASIC unit cost report.",
+          "warnings": []
+        },
+        "Q1/support": {
+          "text": "Closing us-east-1 DNS regional isolation (3 actions carried over from 2026); the SRE share of the 1,200-person hiring.",
+          "warnings": []
+        },
+        "Q2/aiinfra": {
+          "text": "Forge 4 limited GA; SMR site construction permit.",
+          "warnings": []
+        },
+        "Q2/atlas": {
+          "text": "Lumen 3 release; per-agent consumption pricing.",
+          "warnings": []
+        }
+      }
+    }
+  },
+  "items": [
+    {
+      "id": "c-401",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "compute",
+      "title": "Bring 2 delayed G7 clusters online",
+      "owner": "Priya N.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "gpu-2x",
+      "evidence": "../requests/1142.md",
+      "desc": "us-east-2 and eu-central-1; hardware on site, customer access in the second week of November.",
+      "project": "p6-kumeleri"
+    },
+    {
+      "id": "c-402",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "compute",
+      "title": "Reserved Blocks: 1-26 week reservations for Forge 3",
+      "owner": "Priya N.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "gpu-2x",
+      "evidence": "",
+      "desc": "Price sheet and quota model; announced at Northwind Summit.",
+      "project": "p6-kumeleri"
+    },
+    {
+      "id": "c-403",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "compute",
+      "title": "Keel 5 limited preview",
+      "owner": "Marcus L.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "",
+      "evidence": "",
+      "desc": "20 selected customers; GA in Q1 2027.",
+      "project": "p6-kumeleri"
+    },
+    {
+      "id": "c-404",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "compute",
+      "title": "Compute fleet patching and capacity management",
+      "owner": "Marcus L.",
+      "type": "ongoing",
+      "status": "active",
+      "goal": "",
+      "evidence": "",
+      "desc": "",
+      "project": "p6-kumeleri"
+    },
+    {
+      "id": "i-401",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "aiinfra",
+      "title": "Forge 3 rack shipments (2,000 chips a week)",
+      "owner": "Tomás V.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "gpu-2x",
+      "evidence": "../requests/1150.md",
+      "desc": "Year-end target: 24K chips installed."
+    },
+    {
+      "id": "i-402",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "aiinfra",
+      "title": "Northfield AI campus phase 2 (600 MW) construction",
+      "owner": "Yuki S.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "gpu-2x",
+      "evidence": "",
+      "desc": "Energization in Q2 2027."
+    },
+    {
+      "id": "i-403",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "aiinfra",
+      "title": "Sign SMR PPA (nuclear partner, 320 MW)",
+      "owner": "Tomás V.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "energy-5gw",
+      "evidence": "",
+      "desc": "First delivery in 2029; it does not count toward the 2026 target, the contract does."
+    },
+    {
+      "id": "i-404",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "aiinfra",
+      "title": "2027 AI GPU/ASIC investment proposal",
+      "owner": "Priya N.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "capex-125",
+      "evidence": "../decisions/2027-ai-capex.md",
+      "desc": "3 scenarios: 30%/40%/50% ASIC share. November board meeting."
+    },
+    {
+      "id": "i-405",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "aiinfra",
+      "title": "next-generation GPU supply schedule risk",
+      "owner": "Priya N.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "gpu-2x",
+      "evidence": "",
+      "desc": "Supplier delivery may slip to Q1 2027; negotiating an alternative allocation."
+    },
+    {
+      "id": "b-401",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "atlas",
+      "title": "Agent Hub Gateway + Identity GA",
+      "owner": "Elena R.",
+      "type": "milestone",
+      "status": "done",
+      "goal": "agenthub-ga",
+      "evidence": "../requests/1131.md",
+      "desc": "GA on October 9; 3 banks moved to production.",
+      "project": "atlas-agents"
+    },
+    {
+      "id": "b-402",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "atlas",
+      "title": "Agent-marketplace private preview (40 partners)",
+      "owner": "Daniel O.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "agenthub-ga",
+      "evidence": "",
+      "desc": "Announced at Northwind Summit; GA in Q1 2027.",
+      "project": "atlas-agents"
+    },
+    {
+      "id": "b-403",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "atlas",
+      "title": "Lumen 2 Ultra final training run and release",
+      "owner": "Elena R.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "lumen2",
+      "evidence": "",
+      "desc": "December release; trained on Forge 2.",
+      "project": "atlas-agents"
+    },
+    {
+      "id": "b-404",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "atlas",
+      "title": "Agent evaluation (eval) service beta",
+      "owner": "Daniel O.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "agenthub-ga",
+      "evidence": "",
+      "desc": "Task success rate, cost and safety tests in one dashboard.",
+      "project": "atlas-agents"
+    },
+    {
+      "id": "b-405",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "atlas",
+      "title": "Production agent workload campaign (target +4,200)",
+      "owner": "Elena R.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "agenthub-ga",
+      "evidence": "",
+      "desc": "Current pace 1,500/month; joint campaign with sales.",
+      "project": "atlas-agents"
+    },
+    {
+      "id": "d-401",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "data",
+      "title": "Vault Vectors GA",
+      "owner": "Ravi P.",
+      "type": "milestone",
+      "status": "done",
+      "goal": "lumen2",
+      "evidence": "",
+      "desc": "",
+      "project": "veri-golu"
+    },
+    {
+      "id": "d-402",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "data",
+      "title": "Tide SQL multi-region",
+      "owner": "Marcus L.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "regions-3",
+      "evidence": "",
+      "desc": "",
+      "project": "veri-golu"
+    },
+    {
+      "id": "d-403",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "data",
+      "title": "Taiwan region data services readiness",
+      "owner": "Ravi P.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "regions-3",
+      "evidence": "",
+      "desc": "Region opens in November.",
+      "project": "veri-golu"
+    },
+    {
+      "id": "d-404",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "data",
+      "title": "Zero-ETL: 6 new sources",
+      "owner": "Ravi P.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "",
+      "evidence": "",
+      "desc": "",
+      "project": "veri-golu"
+    },
+    {
+      "id": "s-401",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "security",
+      "title": "EU Sovereign Cloud: separate IAM and KMS",
+      "owner": "Fatma K.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "regions-3",
+      "evidence": "",
+      "desc": "Preview in December.",
+      "project": "guvenlik-merkezi"
+    },
+    {
+      "id": "s-402",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "security",
+      "title": "Agent identity authorization model (Agent Hub Identity)",
+      "owner": "Daniel O.",
+      "type": "milestone",
+      "status": "done",
+      "goal": "agenthub-ga",
+      "evidence": "",
+      "desc": "",
+      "project": "guvenlik-merkezi"
+    },
+    {
+      "id": "s-403",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "security",
+      "title": "FedRAMP High renewal",
+      "owner": "Fatma K.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "",
+      "evidence": "",
+      "desc": "December audit.",
+      "project": "guvenlik-merkezi"
+    },
+    {
+      "id": "s-404",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "security",
+      "title": "Security incident response",
+      "owner": "Fatma K.",
+      "type": "ongoing",
+      "status": "active",
+      "goal": "",
+      "evidence": "",
+      "desc": "",
+      "project": "guvenlik-merkezi"
+    },
+    {
+      "id": "t-401",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "sales",
+      "title": "Northwind Summit announcement package (Dec 1-5)",
+      "owner": "Jonas W.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "lumen2",
+      "evidence": "",
+      "desc": "Forge 3, Lumen 2 Ultra, agent-marketplace."
+    },
+    {
+      "id": "t-402",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "sales",
+      "title": "12 enterprise agent deals",
+      "owner": "Jonas W.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "agenthub-ga",
+      "evidence": "",
+      "desc": "7 signed."
+    },
+    {
+      "id": "t-403",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "sales",
+      "title": "AI ISV partner program wave 2",
+      "owner": "Elena R.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "agenthub-ga",
+      "evidence": "",
+      "desc": ""
+    },
+    {
+      "id": "t-404",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "sales",
+      "title": "Enterprise account management",
+      "owner": "Jonas W.",
+      "type": "ongoing",
+      "status": "active",
+      "goal": "",
+      "evidence": "",
+      "desc": ""
+    },
+    {
+      "id": "f-401",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "finance",
+      "title": "2027 capex envelope proposal ($1.55B)",
+      "owner": "Aisha B.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "capex-125",
+      "evidence": "../decisions/2027-capex.md",
+      "desc": "November board meeting; AI share 70%."
+    },
+    {
+      "id": "f-402",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "finance",
+      "title": "2026 capex closing forecast ($1.28B)",
+      "owner": "Aisha B.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "capex-125",
+      "evidence": "",
+      "desc": "$0.03B over the envelope; no corrective decision."
+    },
+    {
+      "id": "p-401",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "support",
+      "title": "Forge 3 cluster SRE handover",
+      "owner": "Yuki S.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "gpu-2x",
+      "evidence": "",
+      "desc": ""
+    },
+    {
+      "id": "p-402",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "support",
+      "title": "us-east-1 outage corrective actions (14)",
+      "owner": "Ravi P.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "",
+      "evidence": "../postmortems/2026-09-useast1.md",
+      "desc": "11 closed; 3 DNS isolation actions in Q1 2027."
+    },
+    {
+      "id": "p-403",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "support",
+      "title": "On-call rotation for agent workloads",
+      "owner": "Yuki S.",
+      "type": "milestone",
+      "status": "done",
+      "goal": "agenthub-ga",
+      "evidence": "",
+      "desc": ""
+    },
+    {
+      "id": "p-404",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "support",
+      "title": "Enterprise support operations",
+      "owner": "Yuki S.",
+      "type": "ongoing",
+      "status": "active",
+      "goal": "",
+      "evidence": "",
+      "desc": ""
+    },
+    {
+      "id": "c-701",
+      "year": "2027",
+      "q": "Q1",
+      "unit": "compute",
+      "title": "next-generation GPU clusters GA in 3 regions",
+      "owner": "Priya N.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "ai-3x",
+      "evidence": "",
+      "desc": "",
+      "project": "p6-kumeleri"
+    },
+    {
+      "id": "c-702",
+      "year": "2027",
+      "q": "Q1",
+      "unit": "compute",
+      "title": "Keel 5 GA",
+      "owner": "Marcus L.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "",
+      "evidence": "",
+      "desc": "",
+      "project": "p6-kumeleri"
+    },
+    {
+      "id": "c-703",
+      "year": "2027",
+      "q": "Q1",
+      "unit": "compute",
+      "title": "Reserved Blocks SKU for agent workloads",
+      "owner": "Priya N.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "agent-100k",
+      "evidence": "",
+      "desc": "",
+      "project": "p6-kumeleri"
+    },
+    {
+      "id": "i-701",
+      "year": "2027",
+      "q": "Q1",
+      "unit": "aiinfra",
+      "title": "Second Ohio AI campus (800 MW) energization",
+      "owner": "Yuki S.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "ai-3x",
+      "evidence": "",
+      "desc": ""
+    },
+    {
+      "id": "i-702",
+      "year": "2027",
+      "q": "Q1",
+      "unit": "aiinfra",
+      "title": "Forge 4 sample cluster",
+      "owner": "Tomás V.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "ai-3x",
+      "evidence": "",
+      "desc": ""
+    },
+    {
+      "id": "i-703",
+      "year": "2027",
+      "q": "Q1",
+      "unit": "aiinfra",
+      "title": "Mixed GPU/ASIC fleet first-quarter report",
+      "owner": "Priya N.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "token-cost",
+      "evidence": "",
+      "desc": ""
+    },
+    {
+      "id": "i-704",
+      "year": "2027",
+      "q": "Q1",
+      "unit": "aiinfra",
+      "title": "New PPAs (1.5 GW, renewables)",
+      "owner": "Tomás V.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "energy-10gw",
+      "evidence": "",
+      "desc": ""
+    },
+    {
+      "id": "b-701",
+      "year": "2027",
+      "q": "Q1",
+      "unit": "atlas",
+      "title": "Agent-marketplace GA",
+      "owner": "Daniel O.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "agent-100k",
+      "evidence": "",
+      "desc": "40 partners, 200 agents.",
+      "project": "atlas-agents"
+    },
+    {
+      "id": "b-702",
+      "year": "2027",
+      "q": "Q1",
+      "unit": "atlas",
+      "title": "Agent Hub multi-agent orchestration",
+      "owner": "Elena R.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "agent-100k",
+      "evidence": "",
+      "desc": "",
+      "project": "atlas-agents"
+    },
+    {
+      "id": "b-703",
+      "year": "2027",
+      "q": "Q1",
+      "unit": "atlas",
+      "title": "Start Lumen 3 pre-training (Forge 3)",
+      "owner": "Elena R.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "token-cost",
+      "evidence": "",
+      "desc": "",
+      "project": "atlas-agents"
+    },
+    {
+      "id": "d-701",
+      "year": "2027",
+      "q": "Q1",
+      "unit": "data",
+      "title": "Chile region data services",
+      "owner": "Ravi P.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "sovereign",
+      "evidence": "",
+      "desc": "",
+      "project": "veri-golu"
+    },
+    {
+      "id": "d-702",
+      "year": "2027",
+      "q": "Q1",
+      "unit": "data",
+      "title": "Tide multi-region writes GA",
+      "owner": "Marcus L.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "",
+      "evidence": "",
+      "desc": "",
+      "project": "veri-golu"
+    },
+    {
+      "id": "s-701",
+      "year": "2027",
+      "q": "Q1",
+      "unit": "security",
+      "title": "EU Sovereign Cloud GA: separate operations and audit",
+      "owner": "Fatma K.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "sovereign",
+      "evidence": "",
+      "desc": "",
+      "project": "guvenlik-merkezi"
+    },
+    {
+      "id": "s-702",
+      "year": "2027",
+      "q": "Q1",
+      "unit": "security",
+      "title": "Agent identity authorization model v2",
+      "owner": "Daniel O.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "agent-100k",
+      "evidence": "",
+      "desc": "",
+      "project": "guvenlik-merkezi"
+    },
+    {
+      "id": "t-701",
+      "year": "2027",
+      "q": "Q1",
+      "unit": "sales",
+      "title": "Agent-marketplace partner launch",
+      "owner": "Jonas W.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "agent-100k",
+      "evidence": "",
+      "desc": ""
+    },
+    {
+      "id": "t-702",
+      "year": "2027",
+      "q": "Q1",
+      "unit": "sales",
+      "title": "30 enterprise agent deals",
+      "owner": "Jonas W.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "agent-100k",
+      "evidence": "",
+      "desc": ""
+    },
+    {
+      "id": "f-701",
+      "year": "2027",
+      "q": "Q1",
+      "unit": "finance",
+      "title": "Monthly capex tracking dashboard",
+      "owner": "Aisha B.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "margin-38",
+      "evidence": "",
+      "desc": ""
+    },
+    {
+      "id": "f-702",
+      "year": "2027",
+      "q": "Q1",
+      "unit": "finance",
+      "title": "GPU vs ASIC unit cost report",
+      "owner": "Aisha B.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "token-cost",
+      "evidence": "",
+      "desc": ""
+    },
+    {
+      "id": "p-701",
+      "year": "2027",
+      "q": "Q1",
+      "unit": "support",
+      "title": "us-east-1 DNS regional isolation (3 actions)",
+      "owner": "Ravi P.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "",
+      "evidence": "",
+      "desc": ""
+    },
+    {
+      "id": "p-702",
+      "year": "2027",
+      "q": "Q1",
+      "unit": "support",
+      "title": "SRE hiring (400 people)",
+      "owner": "Yuki S.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "margin-38",
+      "evidence": "",
+      "desc": ""
+    },
+    {
+      "id": "i-721",
+      "year": "2027",
+      "q": "Q2",
+      "unit": "aiinfra",
+      "title": "Forge 4 limited GA",
+      "owner": "Tomás V.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "ai-3x",
+      "evidence": "",
+      "desc": ""
+    },
+    {
+      "id": "i-722",
+      "year": "2027",
+      "q": "Q2",
+      "unit": "aiinfra",
+      "title": "First SMR site construction permit",
+      "owner": "Tomás V.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "energy-10gw",
+      "evidence": "",
+      "desc": ""
+    },
+    {
+      "id": "b-721",
+      "year": "2027",
+      "q": "Q2",
+      "unit": "atlas",
+      "title": "Lumen 3 release",
+      "owner": "Elena R.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "token-cost",
+      "evidence": "",
+      "desc": "",
+      "project": "atlas-agents"
+    },
+    {
+      "id": "b-722",
+      "year": "2027",
+      "q": "Q2",
+      "unit": "atlas",
+      "title": "Per-agent consumption pricing",
+      "owner": "Daniel O.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "agent-100k",
+      "evidence": "",
+      "desc": "",
+      "project": "atlas-agents"
+    },
+    {
+      "id": "d-721",
+      "year": "2027",
+      "q": "Q2",
+      "unit": "data",
+      "title": "Vault agent-native access layer (MCP) GA",
+      "owner": "Ravi P.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "agent-100k",
+      "evidence": "",
+      "desc": "",
+      "project": "veri-golu"
+    },
+    {
+      "id": "d-722",
+      "year": "2027",
+      "q": "Q2",
+      "unit": "data",
+      "title": "New Zealand region",
+      "owner": "Marcus L.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "sovereign",
+      "evidence": "",
+      "desc": "",
+      "project": "veri-golu"
+    },
+    {
+      "id": "i-731",
+      "year": "2027",
+      "q": "Q3",
+      "unit": "aiinfra",
+      "title": "Forge 4 GA; 2 GW of additional capacity",
+      "owner": "Tomás V.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "ai-3x",
+      "evidence": "",
+      "desc": ""
+    },
+    {
+      "id": "b-741",
+      "year": "2027",
+      "q": "Q4",
+      "unit": "atlas",
+      "title": "100K agent target review",
+      "owner": "Elena R.",
+      "type": "milestone",
+      "status": "planned",
+      "goal": "agent-100k",
+      "evidence": "",
+      "desc": "",
+      "project": "atlas-agents"
+    },
+    {
+      "id": "b-406",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "atlas",
+      "title": "Marketplace listing screen (console)",
+      "owner": "UI-Agent",
+      "reviewer": "Elena R.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "agenthub-ga",
+      "evidence": "PR #4821",
+      "desc": "Partner listing and filter screen for the agent-marketplace preview.",
+      "agent": {
+        "state": "running",
+        "progress": 62,
+        "run": "run_9f3a",
+        "log": [
+          "Read the Figma spec",
+          "3 components built, 2 to go",
+          "Tests: 14/16 passed"
+        ]
+      },
+      "pri": 2,
+      "journal": [
+        {
+          "who": "Elena R.",
+          "what": "assigned to UI-Agent, reviewer: Elena R.",
+          "when": "2d ago"
+        },
+        {
+          "who": "UI-Agent",
+          "what": "claimed it, run_9f3a started",
+          "when": "2d ago"
+        }
+      ],
+      "project": "atlas-agents"
+    },
+    {
+      "id": "b-407",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "atlas",
+      "title": "Agent eval service: competitor comparison report",
+      "owner": "Research-Agent",
+      "reviewer": "Daniel O.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "agenthub-ga",
+      "evidence": "../research/eval-compare.md",
+      "desc": "Eval approaches of 5 competitors; strengths/weaknesses table.",
+      "agent": {
+        "state": "review",
+        "progress": 100,
+        "run": "run_8c11",
+        "log": [
+          "Web scan: 41 sources",
+          "Wrote a 6-page report",
+          "Sent to reviewer: Daniel O."
+        ]
+      },
+      "pri": 1,
+      "journal": [
+        {
+          "who": "Research-Agent",
+          "what": "report done, awaiting review",
+          "when": "yesterday"
+        }
+      ],
+      "project": "atlas-agents"
+    },
+    {
+      "id": "i-406",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "aiinfra",
+      "title": "next-generation GPU supply news scan",
+      "owner": "Research-Agent",
+      "reviewer": "Priya N.",
+      "type": "ongoing",
+      "status": "active",
+      "goal": "gpu-2x",
+      "evidence": "",
+      "desc": "Daily: supplier, export and delivery news; the digest is linked to i-405.",
+      "agent": {
+        "state": "running",
+        "progress": 40,
+        "run": "run_a204",
+        "log": [
+          "12 stories today, 2 relevant",
+          "Drafting the digest"
+        ]
+      },
+      "pri": 1
+    },
+    {
+      "id": "c-405",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "compute",
+      "title": "Reserved Blocks price sheet draft",
+      "owner": "Compute-Agent",
+      "reviewer": "Priya N.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "gpu-2x",
+      "evidence": "../pricing/cb-trn3-draft.xlsx",
+      "desc": "1-26 week block prices for Forge 3; competitor- and cost-based.",
+      "agent": {
+        "state": "waiting_approval",
+        "progress": 90,
+        "run": "run_b771",
+        "log": [
+          "Pulled cost data (sql)",
+          "Generated 3 scenarios",
+          "Class B: publishing prices requires approval"
+        ]
+      },
+      "pri": 3,
+      "journal": [
+        {
+          "who": "Compute-Agent",
+          "what": "opened an approval request → Priya N.",
+          "when": "1h ago"
+        }
+      ],
+      "project": "p6-kumeleri"
+    },
+    {
+      "id": "c-405a",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "compute",
+      "title": "Approval: add the Reserved Blocks price sheet to the Northwind Summit package",
+      "owner": "Priya N.",
+      "type": "approval",
+      "status": "active",
+      "goal": "gpu-2x",
+      "evidence": "",
+      "desc": "Compute-Agent generated 3 scenarios; scenario B (middle) is recommended. If approved, the draft is added to the sales package.",
+      "approvalOf": "c-405",
+      "pri": 3,
+      "cls": "B",
+      "why": "Price to be published externally; confidence 0.64"
+    },
+    {
+      "id": "f-403",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "finance",
+      "title": "October monthly capex reconciliation",
+      "owner": "Ledger-Agent",
+      "reviewer": "Aisha B.",
+      "type": "ongoing",
+      "status": "active",
+      "goal": "capex-125",
+      "evidence": "../ledger/2026-10-capex.beancount",
+      "desc": "Matches bank/ERP records against the capex plan; reports variances.",
+      "agent": {
+        "state": "waiting_approval",
+        "progress": 95,
+        "run": "run_c902",
+        "log": [
+          "Matched 1,284 records",
+          "Variance: 3 line items, $41M in total",
+          "Class A: closing the books requires approval"
+        ]
+      },
+      "pri": 2
+    },
+    {
+      "id": "f-403a",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "finance",
+      "title": "Approval: October capex reconciliation report and closing the books",
+      "owner": "Aisha B.",
+      "type": "approval",
+      "status": "active",
+      "goal": "capex-125",
+      "evidence": "",
+      "desc": "The 3 variance items are annotated. Once approved, Ledger-Agent posts the closing entry.",
+      "approvalOf": "f-403",
+      "pri": 2,
+      "cls": "A",
+      "why": "Destructive: closing the books cannot be undone"
+    },
+    {
+      "id": "s-405",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "security",
+      "title": "Automated FedRAMP evidence folder collection",
+      "owner": "Security-Agent",
+      "reviewer": "Fatma K.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "",
+      "evidence": "",
+      "desc": "Maps 212 evidence files to their controls and moves them into the audit folder.",
+      "agent": {
+        "state": "waiting_approval",
+        "progress": 80,
+        "run": "run_d330",
+        "log": [
+          "Mapped 212 files, 9 unclear",
+          "Class A: moving files into a shared folder requires approval"
+        ]
+      },
+      "pri": 2,
+      "project": "guvenlik-merkezi"
+    },
+    {
+      "id": "s-405a",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "security",
+      "title": "Approval: move 203 evidence files into the audit folder",
+      "owner": "Fatma K.",
+      "type": "approval",
+      "status": "active",
+      "goal": "",
+      "evidence": "",
+      "desc": "The 9 unclear files are listed separately and await a human decision.",
+      "approvalOf": "s-405",
+      "pri": 2,
+      "cls": "A",
+      "why": "Moves files; opens auditor access"
+    },
+    {
+      "id": "p-405",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "support",
+      "title": "us-east-1 corrective actions weekly status",
+      "owner": "Support-Agent",
+      "reviewer": "Yuki S.",
+      "type": "ongoing",
+      "status": "active",
+      "goal": "",
+      "evidence": "",
+      "desc": "Collects status from the owners of the 14 actions and updates p-402.",
+      "agent": {
+        "state": "running",
+        "progress": 30,
+        "run": "run_e015",
+        "log": [
+          "11 owners replied",
+          "3 actions overdue"
+        ]
+      },
+      "pri": 1
+    },
+    {
+      "id": "t-405",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "sales",
+      "title": "Northwind Summit lead list enrichment",
+      "owner": "Sales-Agent",
+      "reviewer": "Jonas W.",
+      "type": "milestone",
+      "status": "active",
+      "goal": "agenthub-ga",
+      "evidence": "",
+      "desc": "Scores the 340 CRM records by industry and agent maturity.",
+      "agent": {
+        "state": "running",
+        "progress": 55,
+        "run": "run_f488",
+        "log": [
+          "Read 340 records",
+          "Scoring 55%"
+        ]
+      },
+      "pri": 1
+    },
+    {
+      "id": "a-405",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "finance",
+      "title": "Weekly bank statement → ledger",
+      "owner": "Ledger-Agent",
+      "reviewer": "Aisha B.",
+      "type": "ongoing",
+      "status": "done",
+      "goal": "",
+      "evidence": "../ledger/2026-w42.beancount",
+      "desc": "Every Monday; closes automatically when there is no variance.",
+      "agent": {
+        "state": "done",
+        "progress": 100,
+        "run": "run_g112",
+        "log": [
+          "W42: 96 records, no variance",
+          "Closed automatically (Class C)"
+        ]
+      },
+      "pri": 0
+    },
+    {
+      "id": "z-401",
+      "year": "2026",
+      "q": "Q4",
+      "unit": "support",
+      "title": "Plan summaries (weekly)",
+      "owner": "Summarizer",
+      "reviewer": "",
+      "type": "ongoing",
+      "status": "active",
+      "goal": "",
+      "evidence": "plan.json",
+      "desc": "Re-summarizes stale nodes.",
+      "agent": {
+        "state": "claimed",
+        "progress": 0,
+        "run": "run_h001",
+        "log": [
+          "Next run: Fri 17:00"
+        ]
+      },
+      "pri": 0
+    }
+  ],
+  "agents": {
+    "Compute-Agent": {
+      "unit": "compute",
+      "kind": "unit",
+      "tools": [
+        "sql",
+        "docs"
+      ],
+      "hb": "12s ago"
+    },
+    "AIInfra-Agent": {
+      "unit": "aiinfra",
+      "kind": "unit",
+      "tools": [
+        "sql",
+        "docs",
+        "web"
+      ],
+      "hb": "40s ago"
+    },
+    "Atlas-Agent": {
+      "unit": "atlas",
+      "kind": "unit",
+      "tools": [
+        "sql",
+        "docs"
+      ],
+      "hb": "8s ago"
+    },
+    "Data-Agent": {
+      "unit": "data",
+      "kind": "unit",
+      "tools": [
+        "sql"
+      ],
+      "hb": "3m ago"
+    },
+    "Security-Agent": {
+      "unit": "security",
+      "kind": "unit",
+      "tools": [
+        "sql",
+        "docs",
+        "fs"
+      ],
+      "hb": "20s ago"
+    },
+    "Sales-Agent": {
+      "unit": "sales",
+      "kind": "unit",
+      "tools": [
+        "crm",
+        "docs"
+      ],
+      "hb": "1m ago"
+    },
+    "Finance-Agent": {
+      "unit": "finance",
+      "kind": "unit",
+      "tools": [
+        "sql",
+        "sheets"
+      ],
+      "hb": "15s ago"
+    },
+    "Support-Agent": {
+      "unit": "support",
+      "kind": "unit",
+      "tools": [
+        "tickets",
+        "sql"
+      ],
+      "hb": "5s ago"
+    },
+    "UI-Agent": {
+      "unit": "*",
+      "kind": "worker",
+      "tools": [
+        "repo",
+        "browser"
+      ],
+      "hb": "6s ago",
+      "desc": "Shared UI development agent used by all teams"
+    },
+    "Research-Agent": {
+      "unit": "*",
+      "kind": "research",
+      "tools": [
+        "web",
+        "docs",
+        "sql"
+      ],
+      "hb": "25s ago",
+      "desc": "Shared research agent; produces reports, makes no decisions"
+    },
+    "Ledger-Agent": {
+      "unit": "finance",
+      "kind": "periodic",
+      "tools": [
+        "sql",
+        "sheets",
+        "bank-api"
+      ],
+      "hb": "2m ago",
+      "desc": "Recurring finance and accounting work; every output goes to a human for approval"
+    },
+    "Summarizer": {
+      "unit": "*",
+      "kind": "periodic",
+      "tools": [
+        "sql"
+      ],
+      "hb": "18m ago",
+      "desc": "Produces plan summaries, read-only"
+    }
+  },
+  "leads": {
+    "compute": "Priya N.",
+    "aiinfra": "Tomás V.",
+    "atlas": "Elena R.",
+    "data": "Ravi P.",
+    "security": "Fatma K.",
+    "sales": "Jonas W.",
+    "finance": "Aisha B.",
+    "support": "Yuki S."
+  },
+  "loops": [
+    {
+      "id": "L1",
+      "name": "Weekly plan summary",
+      "trigger": "Schedule · Fri 17:00",
+      "agent": "Summarizer",
+      "scope": "all teams, read-only",
+      "status": "active",
+      "runs": [
+        {
+          "when": "16 Oct 17:00",
+          "r": "ok",
+          "note": "Summarized 23 stale nodes, 3 warnings"
+        },
+        {
+          "when": "9 Oct 17:00",
+          "r": "ok",
+          "note": "18 nodes"
+        },
+        {
+          "when": "2 Oct 17:00",
+          "r": "warn",
+          "note": "Skipped 1 node: no evidence file"
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "name": "Suggest a goal for items landing in triage",
+      "trigger": "Event · item opened without a goal",
+      "agent": "unit agent",
+      "scope": "team of the new item",
+      "status": "active",
+      "runs": [
+        {
+          "when": "today 09:12",
+          "r": "ok",
+          "note": "Suggestion for s-405: — (no goal found, left to a human)"
+        },
+        {
+          "when": "yesterday 15:40",
+          "r": "ok",
+          "note": "d-404 → suggested lumen2, Ravi P. accepted"
+        }
+      ]
+    },
+    {
+      "id": "L3",
+      "name": "PR merge → fill in the evidence field",
+      "trigger": "Event · GitHub PR merged",
+      "agent": "UI-Agent",
+      "scope": "atlas, compute",
+      "status": "active",
+      "runs": [
+        {
+          "when": "yesterday 11:05",
+          "r": "ok",
+          "note": "PR #4819 → b-401 evidence"
+        },
+        {
+          "when": "20 Oct",
+          "r": "ok",
+          "note": "PR #4802 → d-401"
+        }
+      ]
+    },
+    {
+      "id": "L4",
+      "name": "Monday bank statement",
+      "trigger": "Schedule · Mon 07:00",
+      "agent": "Ledger-Agent",
+      "scope": "finance; Class A outputs go to approval",
+      "status": "active",
+      "runs": [
+        {
+          "when": "20 Oct 07:00",
+          "r": "ok",
+          "note": "W42 no variance, closed automatically"
+        },
+        {
+          "when": "13 Oct 07:00",
+          "r": "warn",
+          "note": "W41: 2 variances → approved by Aisha B."
+        }
+      ]
+    },
+    {
+      "id": "L5",
+      "name": "Daily supply news scan",
+      "trigger": "Schedule · daily 06:00",
+      "agent": "Research-Agent",
+      "scope": "aiinfra; web access",
+      "status": "active",
+      "runs": [
+        {
+          "when": "today 06:00",
+          "r": "ok",
+          "note": "12 stories, 2 relevant → i-406"
+        }
+      ]
+    },
+    {
+      "id": "L6",
+      "name": "Month-end capex reconciliation",
+      "trigger": "Schedule · 1st of the month",
+      "agent": "Ledger-Agent",
+      "scope": "finance; closing the books goes to approval",
+      "status": "waiting_approval",
+      "runs": [
+        {
+          "when": "1 Oct",
+          "r": "warn",
+          "note": "October: 3 variances → f-403a awaiting approval"
+        }
+      ]
+    }
+  ]
+}

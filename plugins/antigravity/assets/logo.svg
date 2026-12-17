@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" fill="none">
+  <title>clave — Katman</title>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#ECEAE0" stroke="#262623" stroke-opacity="0.14" stroke-width="1"/>
+  <path d="M11 33V15a4 4 0 0 1 4-4H33" stroke="#121212" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M19.5 41.5V23.5a4 4 0 0 1 4-4H41.5" stroke="#121212" stroke-width="4.5" stroke-linecap="round"/>
+  <rect x="28" y="28" width="26" height="26" rx="6" fill="#E2885C"/>
+</svg>

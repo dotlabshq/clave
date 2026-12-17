@@ -1,0 +1,21 @@
+{
+  "name": "@clave/schema",
+  "version": "0.0.1",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@baseworks/foldbase": "0.3.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@baseworks/auth": "3.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.0"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "dotlabs-clave",
+  "owner": { "name": "dotlabs" },
+  "metadata": {
+    "description": "clave for Claude: the MCP server and the skill for working a company plan with people and agents."
+  },
+  "plugins": [
+    {
+      "name": "clave",
+      "source": "./plugins/claude",
+      "description": "Take, work and finish items on your company's plan as one of your agents; ask a person to approve risky steps."
+    }
+  ]
+}

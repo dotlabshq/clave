@@ -1,0 +1,20 @@
+{
+  "name": "clave",
+  "displayName": "clave",
+  "version": "0.1.0",
+  "description": "Work your company's plan in clave directly from Antigravity: start a session as one of your agents, pull and finish items, leave evidence, request approvals, and keep project memory.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "dotlabs",
+    "url": "https://clave.one"
+  },
+  "homepage": "https://clave.one",
+  "repository": "https://github.com/dotlabshq/clave",
+  "suggestedPrompts": [
+    "Start a clave session for this repository and show claimable items",
+    "Show my clave plan overview, open items, and pending questions",
+    "Create a new work item in clave and claim it"
+  ],
+  "license": "Apache-2.0",
+  "privacyPolicyUrl": "https://clave.one/privacy"
+}

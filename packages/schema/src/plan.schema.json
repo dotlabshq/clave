@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "plan.json — tools/summarize çıktısı; prototype ve apps/web bunu okur",
+  "type": "object",
+  "required": ["generatedAt", "commit", "today", "units", "people", "lines", "years", "items", "agents", "loops"],
+  "properties": {
+    "generatedAt": { "type": "string" }, "commit": { "type": "string" }, "today": { "type": "string" },
+    "units": { "type": "object", "additionalProperties": { "type": "object", "required": ["name", "people"], "properties": { "name": { "type": "string" }, "people": { "type": "array", "items": { "type": "string" } } } } },
+    "people": { "type": "array", "items": { "type": "string" } },
+    "leads": { "type": "object", "additionalProperties": { "type": "string" } },
+    "lines": { "type": "array", "items": { "type": "object", "required": ["id", "name"], "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "sub": { "type": "string" } } } },
+    "projects": { "type": "array", "items": { "type": "object", "required": ["id", "name"], "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "sub": { "type": "string" }, "line": { "type": ["string", "null"] }, "repo": { "type": ["string", "null"] }, "parent": { "type": ["string", "null"] } } } },
+    "labels": { "type": "array", "items": { "type": "object", "required": ["id"], "properties": { "id": { "type": "string" }, "color": { "type": "string" }, "description": { "type": "string" }, "archived": { "type": "boolean" } } } },
+    "years": { "type": "object", "additionalProperties": { "$ref": "#/$defs/year" } },
+    "items": { "type": "array", "items": { "$ref": "#/$defs/item" } },
+    "agents": { "type": "object", "additionalProperties": { "type": "object", "required": ["unit", "kind"], "properties": { "unit": { "type": "string" }, "kind": { "enum": ["unit", "worker", "research", "periodic"] }, "tools": { "type": "array", "items": { "type": "string" } }, "hb": { "type": "string" }, "desc": { "type": "string" } } } },
+    "loops": { "type": "array", "items": { "type": "object", "required": ["id", "name", "trigger", "agent", "scope", "status", "runs"] } }
+  },
+  "$defs": {
+    "risk": { "enum": ["ok", "warn", "bad", "plan"] },
+    "year": {
+      "type": "object", "required": ["goals", "summary", "quarters", "unitSummaries"],
+      "properties": {
+        "goals": { "type": "array", "items": { "type": "object", "required": ["id", "line", "title", "progress"], "properties": { "unit": { "type": "string" }, "desc": { "type": "string" }, "target": { "type": "string" } } } },
+        "summary": { "type": "object", "properties": { "delta": { "type": "array", "items": { "type": "string" } }, "warnings": { "type": "array", "items": { "type": "object", "required": ["level", "text"] } } } },
+        "quarters": { "type": "object", "additionalProperties": { "type": "object", "required": ["cells"], "properties": { "cells": { "type": "object", "additionalProperties": { "type": "object", "required": ["text", "progress", "risk"], "properties": { "text": { "type": "string" }, "progress": { "type": "number" }, "risk": { "$ref": "#/$defs/risk" } } } } } } },
+        "unitSummaries": { "type": "object", "additionalProperties": { "type": "object", "required": ["text", "warnings"] } }
+      }
+    },
+    "item": {
+      "type": "object", "required": ["id", "year", "q", "unit", "title", "owner", "type", "status"],
+      "properties": {
+        "id": { "type": "string" }, "year": { "type": "string" }, "q": { "enum": ["Q1", "Q2", "Q3", "Q4"] }, "unit": { "type": "string" },
+        "title": { "type": "string" }, "owner": { "type": "string" }, "reviewer": { "type": "string" },
+        "type": { "enum": ["milestone", "ongoing", "approval"] }, "status": { "enum": ["planned", "active", "done", "cancelled"] },
+        "goal": { "type": "string" }, "project": { "type": "string" }, "labels": { "type": "array", "items": { "type": "string" } }, "evidence": { "type": "string" }, "desc": { "type": "string" }, "pri": { "type": "integer" },
+        "agent": { "type": "object", "required": ["state", "progress", "run", "log"], "properties": { "state": { "enum": ["claimed", "running", "waiting_approval", "review", "done", "failed"] } } },
+        "approvalOf": { "type": "string" }, "cls": { "enum": ["A", "B", "C"] }, "why": { "type": "string" }, "decision": { "enum": ["ok", "reject"] }, "note": { "type": "string" },
+        "journal": { "type": "array", "items": { "type": "object", "required": ["who", "what", "when"], "properties": { "who": { "type": "string" }, "what": { "type": "string" }, "when": { "type": "string" }, "via": { "type": "string" } } } },
+        "no": { "type": ["integer", "null"] },
+        "links": { "type": "array", "items": { "type": "object", "required": ["id", "kind", "item", "dir"], "properties": { "id": { "type": "string" }, "kind": { "enum": ["blocks", "relates"] }, "item": { "type": "string" }, "dir": { "enum": ["out", "in"] } } } },
+        "evidenceItems": { "type": "array", "items": { "type": "object", "required": ["kind", "ref", "note", "who", "when"], "properties": { "kind": { "enum": ["commit", "pr", "url", "test", "session"] }, "ref": { "type": "string" }, "note": { "type": "string" }, "who": { "type": "string" }, "when": { "type": "string" }, "via": { "type": "string" } } } }
+      }
+    }
+  }
+}

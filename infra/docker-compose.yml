@@ -1,0 +1,103 @@
+# Yerel clave realm'i: foldbase + auth-service + org-service + iam-service (prod'daki Flect grubunun aynı imajları).
+# Web Next.js dev sunucusunda çalışır (`just web`, :3000) ve /v1/auth'u buraya yönlendirir;
+# böylece oturum cookie'si localhost:3000'de kalır (prod'da aynı origin'i Traefik sağlar).
+#
+#   just dev-secrets   # .env.local'e yerel secret'ları bir kez üretir
+#   just infra         # bu dosyayı arka planda kaldırır
+#
+# Portlar baseworks'ün yerel realm'iyle çakışmaz (o: foldbase 3400, auth 3003, org 3006, iam 3007).
+name: clave
+services:
+  foldbase:
+    image: ghcr.io/dotlabshq/foldbase:0.5.1
+    environment:
+      PORT: "3001"
+      # İmaj distroless nonroot (65532): volume, imajda o kullanıcıya ait olan $HOME'a bağlanır
+      # (yeni bir alt dizin root sahipli oluşur ve yazılamaz).
+      DB_URL: "file:/home/nonroot/clave.db"
+      FOLDBASE_AUTH: service-jwt
+      FOLDBASE_JWT_SECRET: ${FOLDBASE_JWT_SECRET:?just dev-secrets}
+    volumes: [ "foldbase-data:/home/nonroot" ]
+    ports: [ "3401:3001" ]
+
+  auth:
+    image: ghcr.io/dotlabshq/auth-service:1.0.2
+    environment:
+      PORT: "3000"
+      NODE_ENV: development
+      # Tarayıcının gördüğü origin: Next.js dev sunucusu. OIDC/dev-login yönlendirmeleri buradan türer.
+      APP_PUBLIC_URL: http://localhost:3000
+      AUTH_AUDIENCE: clave
+      AUTH_SIGNING_KEY: ${AUTH_SIGNING_KEY:?just dev-secrets}
+      AUTH_SESSION_SECRET: ${AUTH_SESSION_SECRET:?just dev-secrets}
+      # Yerelde IdP yok: kullanıcı adı/şifre formu. Üretimde kapalı, OIDC sağlayıcısı (OIDC_*).
+      AUTH_DEV_MODE: "1"
+      AUTH_DEV_USER: ${AUTH_DEV_USER:-admin}
+      AUTH_DEV_PASSWORD: ${AUTH_DEV_PASSWORD:?just dev-secrets}
+      # CACHE binding'i yok → auth bellek içi KV'ye düşer (tek instance için doğru).
+      # Girişte iam /sync: token'daki sub iam'ın kullanıcı id'si olur (dev/OIDC subject değil). Eski id'yle
+      # açılmış üyelikler için tek seferlik geçiş: apps/api/src/migrate-user-ids.ts.
+      IAM_SERVICE_URL: http://iam:3000
+      # clave-api'nin kendi kimliği (iam'a agent token bastırmak için): POST /service-token.
+      AUTH_SERVICE_CLIENTS: clave-api:${CLAVE_API_AUTH_SECRET:?just dev-secrets}
+    ports: [ "3103:3000" ]
+
+  # Org'lar, üyelikler, roller ve PDP (/authz/role). clave realm'inin token'larını doğrular, bu yüzden
+  # Flect platformunun org-service'i değil, grubun kendi org-service'i. Veri: aynı foldbase, tenant `platform`.
+  org:
+    image: ghcr.io/dotlabshq/org-service:0.8.2
+    # İmajlarda health check yok: başlamış olmaları yeter. org açılışta foldbase'e tanım kaydeder,
+    # foldbase henüz dinlemiyorsa düşer ve yeniden dener.
+    depends_on: [ foldbase, auth ]
+    restart: on-failure
+    environment:
+      PORT: "3000"
+      NODE_ENV: development
+      FOLDBASE_SERVICE_URL: http://foldbase:3001
+      FOLDBASE_TOKEN: ${ORG_FOLDBASE_TOKEN:?just dev-secrets}
+      FOLDBASE_TENANT: platform
+      AUTH_JWKS_URI: http://auth:3000/.well-known/jwks.json
+      AUTH_ISSUER: http://localhost:3000
+      AUTH_AUDIENCE: clave
+      # Üye listelerinde ad/e-posta ve davet edilenin e-postası iam'dan (kullanıcının kendi token'ıyla).
+      IAM_SERVICE_URL: http://iam:3000
+    ports: [ "3106:3000" ]
+
+  # Kişiler (OIDC kimliği → kullanıcı id'si) ve API token'ları (bwt_: agent, cli). Org'a ait token'ı
+  # yalnız IAM_ORG_TOKEN_ISSUERS'taki servis basar: clave-api. Veri: aynı foldbase, tenant `platform`.
+  iam:
+    image: ghcr.io/dotlabshq/iam-service:0.4.2
+    depends_on: [ foldbase, auth ]
+    restart: on-failure
+    environment:
+      PORT: "3000"
+      NODE_ENV: development
+      FOLDBASE_SERVICE_URL: http://foldbase:3001
+      FOLDBASE_TOKEN: ${IAM_FOLDBASE_TOKEN:?just dev-secrets}
+      FOLDBASE_TENANT: platform
+      AUTH_JWKS_URI: http://auth:3000/.well-known/jwks.json
+      AUTH_ISSUER: http://localhost:3000
+      AUTH_AUDIENCE: clave
+      IAM_ORG_TOKEN_ISSUERS: clave-api
+    ports: [ "3107:3000" ]
+
+  # Yalnız e2e (`just infra-e2e`): aynı realm'de ikinci bir dev kullanıcısı (ayse), davet akışını iki
+  # kişiyle denemek için. Aynı imza anahtarı, aynı iam: token'ı org-service ve clave-api kabul eder.
+  auth2:
+    image: ghcr.io/dotlabshq/auth-service:1.0.2
+    profiles: [ e2e ]
+    depends_on: [ iam ]
+    environment:
+      PORT: "3000"
+      NODE_ENV: development
+      APP_PUBLIC_URL: http://localhost:3000
+      AUTH_AUDIENCE: clave
+      AUTH_SIGNING_KEY: ${AUTH_SIGNING_KEY:?just dev-secrets}
+      AUTH_SESSION_SECRET: ${AUTH_SESSION_SECRET:?just dev-secrets}
+      AUTH_DEV_MODE: "1"
+      AUTH_DEV_USER: ayse
+      AUTH_DEV_PASSWORD: ayse-local-test
+      IAM_SERVICE_URL: http://iam:3000
+    ports: [ "3113:3000" ]
+
+volumes: { foldbase-data: {} }

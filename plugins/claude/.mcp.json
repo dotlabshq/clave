@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "clave": {
+      "type": "http",
+      "url": "${CLAVE_URL:-https://clave.one}/v1/mcp"
+    }
+  }
+}

@@ -1,0 +1,358 @@
+{
+  "forbidden": {
+    "status": 403,
+    "meaning": "Your role or account kind may not do this (for example a viewer writing, an agent opening the inbox, a human claiming)."
+  },
+  "not_found": {
+    "status": 404,
+    "meaning": "The item, request, link or setup record does not exist (or the ref matched nothing)."
+  },
+  "ambiguous_ref": {
+    "status": 409,
+    "meaning": "An id prefix matched more than one item. Use a longer prefix, the full wi-… id or #number."
+  },
+  "invalid_ref": {
+    "status": 400,
+    "meaning": "ref is missing or too long (evidence)."
+  },
+  "conflict": {
+    "status": 409,
+    "meaning": "The record changed under you (a concurrent claim, edit or newer summary). Re-read and retry."
+  },
+  "closed": {
+    "status": 409,
+    "meaning": "The item is done or cancelled."
+  },
+  "waiting": {
+    "status": 409,
+    "meaning": "The item is waiting for a person (approval, answer or review). Nothing moves until they respond."
+  },
+  "not_holder": {
+    "status": 409,
+    "meaning": "You do not hold the claim on this item. Claim it first."
+  },
+  "wrong_state": {
+    "status": 409,
+    "meaning": "This transition is not allowed from the item's current flow state."
+  },
+  "owned": {
+    "status": 409,
+    "meaning": "The item is assigned to someone else, so you cannot claim it."
+  },
+  "claimed": {
+    "status": 409,
+    "meaning": "The item is already claimed (by you or another agent) and the lease is live."
+  },
+  "busy": {
+    "status": 409,
+    "meaning": "The item is in review or waiting for approval and cannot be claimed."
+  },
+  "lease_expired": {
+    "status": 409,
+    "meaning": "Your lease ran out. Claim the item again."
+  },
+  "invalid_lease": {
+    "status": 400,
+    "meaning": "lease_sec must be an integer between 1 and 3600."
+  },
+  "invalid_result": {
+    "status": 400,
+    "meaning": "result must be done|failed (finish) or accept|back (review)."
+  },
+  "no_reviewer": {
+    "status": 409,
+    "meaning": "The item has no reviewer and its unit has no lead, so there is nobody to review the work."
+  },
+  "not_in_review": {
+    "status": 409,
+    "meaning": "The item is not waiting for review."
+  },
+  "invalid_note": {
+    "status": 400,
+    "meaning": "A note is required here (sending a review back, rejecting an approval)."
+  },
+  "invalid_pct": {
+    "status": 400,
+    "meaning": "pct must be between 0 and 100."
+  },
+  "invalid_confidence": {
+    "status": 400,
+    "meaning": "confidence must be between 0 and 1."
+  },
+  "decided": {
+    "status": 409,
+    "meaning": "The request was already decided or answered."
+  },
+  "is_question": {
+    "status": 400,
+    "meaning": "That request is a question. Use answer, not decide."
+  },
+  "is_approval": {
+    "status": 400,
+    "meaning": "That request is an approval. Use decide, not answer."
+  },
+  "invalid_decision": {
+    "status": 400,
+    "meaning": "decision must be ok or reject."
+  },
+  "invalid_status": {
+    "status": 400,
+    "meaning": "status must be one of planned, active, done, cancelled."
+  },
+  "invalid_type": {
+    "status": 400,
+    "meaning": "type must be milestone or ongoing."
+  },
+  "invalid_fy": {
+    "status": 400,
+    "meaning": "The year is not in the org's calendar (add it with add_year), or is malformed."
+  },
+  "invalid_period": {
+    "status": 400,
+    "meaning": "The quarter is not a period of that year."
+  },
+  "invalid_unit": {
+    "status": 400,
+    "meaning": "No such (live) unit key."
+  },
+  "invalid_line": {
+    "status": 400,
+    "meaning": "No such (live) business line key."
+  },
+  "invalid_goal": {
+    "status": 400,
+    "meaning": "No such (live) goal for that year."
+  },
+  "invalid_project": {
+    "status": 400,
+    "meaning": "No such (live) project key."
+  },
+  "invalid_title": {
+    "status": 400,
+    "meaning": "title is missing or too long."
+  },
+  "invalid_name": {
+    "status": 400,
+    "meaning": "name is missing, too short or too long."
+  },
+  "invalid_items": {
+    "status": 400,
+    "meaning": "items must be a list of 1–50 items."
+  },
+  "invalid_kind": {
+    "status": 400,
+    "meaning": "kind is not one of the allowed values."
+  },
+  "invalid_text": {
+    "status": 400,
+    "meaning": "text is missing or too long."
+  },
+  "invalid_via": {
+    "status": 400,
+    "meaning": "via must be 1–60 characters."
+  },
+  "invalid_options": {
+    "status": 400,
+    "meaning": "Conflicting options (for example an org cannot be both empty and filled with the sample plan)."
+  },
+  "invalid_to": {
+    "status": 400,
+    "meaning": "to is required: a person or agent."
+  },
+  "unknown_person": {
+    "status": 400,
+    "meaning": "No member or agent of the org matches that name, email or id."
+  },
+  "ambiguous_person": {
+    "status": 409,
+    "meaning": "Several members share that name. Use the email or id."
+  },
+  "self_link": {
+    "status": 400,
+    "meaning": "An item cannot be linked to itself."
+  },
+  "exists": {
+    "status": 409,
+    "meaning": "It already exists (the same link, year or key)."
+  },
+  "not_yours": {
+    "status": 403,
+    "meaning": "The agent belongs to someone else; only owners and admins manage other people's agents."
+  },
+  "evidence_limit": {
+    "status": 409,
+    "meaning": "An item holds at most 20 evidence entries."
+  },
+  "has_open_items": {
+    "status": 409,
+    "meaning": "The record still has open items. For a unit, pass move_to; otherwise close or move them first."
+  },
+  "has_dependents": {
+    "status": 409,
+    "meaning": "A business line still has goals or projects attached."
+  },
+  "archived": {
+    "status": 409,
+    "meaning": "The record is archived. Restore it first."
+  },
+  "not_archived": {
+    "status": 409,
+    "meaning": "The record is not archived."
+  },
+  "invalid_node": {
+    "status": 400,
+    "meaning": "No such summary node (a node needs items under it)."
+  },
+  "invalid_inputs_seq": {
+    "status": 400,
+    "meaning": "inputs_seq must be the value you just read from list_stale_summaries."
+  },
+  "invalid_field": {
+    "status": 400,
+    "meaning": "progress and risk are only valid on L0 cells."
+  },
+  "invalid_progress": {
+    "status": 400,
+    "meaning": "progress must be between 0 and 100."
+  },
+  "invalid_risk": {
+    "status": 400,
+    "meaning": "risk must be ok, warn, bad or plan."
+  },
+  "invalid_warnings": {
+    "status": 400,
+    "meaning": "warnings must be at most 10 entries, each with level warn or bad."
+  },
+  "invalid_backup": {
+    "status": 400,
+    "meaning": "The file is not a valid clave backup."
+  },
+  "org_not_empty": {
+    "status": 409,
+    "meaning": "Restore only works into an org with no events."
+  },
+  "same_person": {
+    "status": 400,
+    "meaning": "from and to are the same person."
+  },
+  "from_is_member": {
+    "status": 400,
+    "meaning": "from is a current member; only ids that no longer resolve can be merged."
+  },
+  "invalid_email": {
+    "status": 400,
+    "meaning": "Not a valid email address."
+  },
+  "invalid_role": {
+    "status": 400,
+    "meaning": "role must be owner, admin, member or viewer."
+  },
+  "last_owner": {
+    "status": 409,
+    "meaning": "The last owner of an org cannot be removed or demoted."
+  },
+  "unavailable": {
+    "status": 503,
+    "meaning": "A dependency (identity, org or storage service) is not configured or not reachable. Token issuance answers 409 when iam is not configured."
+  },
+  "upstream_error": {
+    "status": 502,
+    "meaning": "An upstream service returned an error."
+  },
+  "invalid_members": {
+    "status": 400,
+    "meaning": "members must be at most 200 names of up to 60 characters."
+  },
+  "sample_unavailable": {
+    "status": 400,
+    "meaning": "The sample plan is only available on demo deployments."
+  },
+  "invalid_parent": {
+    "status": 400,
+    "meaning": "The parent project does not exist, is archived, is itself a sub-project, is the project itself, or the project has sub-projects (projects nest one level deep)."
+  },
+  "parent_archived": {
+    "status": 409,
+    "meaning": "A sub-project cannot be restored while its parent project is archived; restore the parent first."
+  },
+  "unknown_label": {
+    "status": 400,
+    "meaning": "No such label in the registry; define it first (define_label, POST /labels)."
+  },
+  "label_scope_conflict": {
+    "status": 400,
+    "meaning": "Two labels of the same scope in one request (e.g. kind::bug and kind::incident); an item carries one label per scope."
+  },
+  "too_many_labels": {
+    "status": 400,
+    "meaning": "An item can carry at most 20 labels."
+  },
+  "invalid_key": {
+    "status": 400,
+    "meaning": "A label key is lowercase parts of a–z, 0–9 and -, joined by :: (kind::bug), at most 60 characters."
+  },
+  "invalid_color": {
+    "status": 400,
+    "meaning": "A color looks like #a1b2c3."
+  },
+  "frozen": {
+    "status": 409,
+    "meaning": "The item's project (or its parent) is frozen: Class A requests wait until the freeze is lifted. whoami lists active freezes."
+  },
+  "invalid_freeze": {
+    "status": 400,
+    "meaning": "freeze.until must be a future time in epoch milliseconds."
+  },
+  "invalid_memory": {
+    "status": 400,
+    "meaning": "memory.write must be members, agents or leads."
+  },
+  "invalid_reason": {
+    "status": 400,
+    "meaning": "A reason is required here (e.g. when turning a freeze on), up to 200 characters."
+  },
+  "not_a_target": {
+    "status": 403,
+    "meaning": "The person or agent is not in the project's ask or handoff targets (Project settings)."
+  },
+  "secret_like": {
+    "status": 400,
+    "meaning": "The text looks like it contains a secret (token, private key, cloud key or password); memory and briefs are readable by the whole org."
+  },
+  "invalid_supersedes": {
+    "status": 400,
+    "meaning": "supersedes must be a live (active or proposed) memory entry of the same project."
+  },
+  "not_proposed": {
+    "status": 409,
+    "meaning": "Only a proposed rule can be accepted."
+  },
+  "invalid_since": {
+    "status": 400,
+    "meaning": "since must be a cursor from session_start or my_updates (a non-negative integer)."
+  },
+  "invalid_body": {
+    "status": 400,
+    "meaning": "The request body is missing a required field or has the wrong shape."
+  },
+  "limit_reached": {
+    "status": 402,
+    "meaning": "A hosted deployment's plan limit: the new invitation, member, role or org would go past it. message says which limit and where to upgrade; nothing that exists is cut off. Self-hosted clave has no limits."
+  },
+  "agent_pending_approval": {
+    "status": 403,
+    "meaning": "The agent waits for an owner or admin to approve it on the organization's Agents page (agent policy member or agent)."
+  },
+  "agent_suspended": {
+    "status": 403,
+    "meaning": "An owner or admin suspended this agent in the organization."
+  },
+  "held_by_other_session": {
+    "status": 409,
+    "meaning": "Another window working as the same agent holds the item; continue there, or wait until that session ends."
+  },
+  "agent_required": {
+    "status": 403,
+    "meaning": "Only an agent (a session started with as) can do this."
+  }
+}

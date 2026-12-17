@@ -1,0 +1,44 @@
+/* Kurulum sihirbazı (/app/welcome). Ayrı dosya: panelin app.css/settings.css'i başka bir oturumda değişiyor. */
+.wz{max-width:880px;margin:32px auto 64px;padding:0 16px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;align-items:start}
+.wz-steps{list-style:none;margin:0;padding:0;display:grid;gap:4px;position:sticky;top:24px}
+.wz-steps li{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;color:var(--muted);font-size:13px}
+.wz-steps li[aria-current="step"]{background:var(--surface);color:var(--fg)}
+.wz-steps li.done{color:var(--fg)}
+.wz-dot{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font:500 11px/1 var(--mono);flex:none}
+.wz-steps li[aria-current="step"] .wz-dot{border-color:var(--accent);color:var(--accent)}
+.wz-steps li.done .wz-dot{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.wz-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:28px 28px 20px}
+.wz-card h1{font-size:22px;margin:0 0 8px;color:var(--fg)}
+.wz-card p{color:var(--muted);line-height:1.55;margin:0 0 14px}
+.wz-card .wz-lead{color:var(--fg);font-size:15px}
+.wz-opt{font:400 11px/1 var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 8px;vertical-align:middle;margin-left:6px}
+.wz-why{border-left:2px solid var(--accent);background:var(--bg);padding:10px 14px;border-radius:0 8px 8px 0;color:var(--muted);font-size:13px;line-height:1.55;margin:4px 0 18px}
+.wz-why-label{display:block;font:500 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.wz-items,.wz-list{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px}
+.wz-items li,.wz-list li{display:flex;gap:10px;align-items:baseline;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px;color:var(--fg)}
+.wz-items li span,.wz-list li span{color:var(--muted);font-size:12px}
+.wz-empty{font-size:13px;font-style:italic}
+.wz-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.wz-chip-form{display:inline}
+.wz-chip{font:inherit;font-size:13px;color:var(--fg);background:transparent;border:1px dashed var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+.wz-chip:hover{border-color:var(--accent);color:var(--accent)}
+.wz-form{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;align-items:end;padding-top:14px;border-top:1px solid var(--line)}
+.wz-form label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+.wz-form label.wide{grid-column:1/-1}
+.wz-form input,.wz-form select{font:inherit;font-size:14px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.wz-form input:focus,.wz-form select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.wz-form .app-btn{justify-self:start}
+.wz-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wz-tile{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-decoration:none;color:var(--fg);font-size:14px}
+.wz-tile span{color:var(--muted);font-size:12px;line-height:1.45}
+.wz-tile:hover{border-color:var(--accent)}
+.wz-msg{padding:8px 12px;border-radius:8px;font-size:13px;margin:0 0 14px!important}
+.wz-msg.ok{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--fg)!important}
+.wz-msg.err{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--fg)!important}
+.wz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+.wz-nav-end{display:flex;align-items:center;gap:16px}
+.wz-nav a.app-btn{text-decoration:none;color:var(--on-accent)}
+.wz-back,.wz-skip{color:var(--muted);font-size:13px;text-decoration:none}
+.wz-back:hover,.wz-skip:hover{color:var(--fg)}
+.wz-disabled{opacity:.45;cursor:not-allowed}
+@media (max-width:760px){.wz{grid-template-columns:1fr}.wz-steps{position:static;grid-auto-flow:column;overflow-x:auto}.wz-steps li span:last-child{display:none}.wz-form,.wz-cards{grid-template-columns:1fr}}

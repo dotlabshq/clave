@@ -1,0 +1,74 @@
+// Kabul (ROADMAP M1): mock → seed → foldbase → /plan.json, mock'la aynı plan.
+// Gerçek foldbase'e karşı (just infra); FOLDBASE_* yoksa atlanır. Her koşu kendi tenant'ında.
+// Bilerek farklı olanlar: iş id'leri (wi-/ap- öneki), journal (olaylardan türetilir),
+// zamana bağlı alanlar (generatedAt, today, commit, agent hb).
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { foldbaseFromEnv } from './foldbase'
+import { buildPlan } from './plan'
+import { seed } from './seed'
+
+const ready = !!(process.env.FOLDBASE_SERVICE_URL && process.env.CLAVE_API_AUTH_SECRET)
+const stamp = Date.now()
+const mock = JSON.parse(readFileSync(fileURLToPath(new URL('../../../data/plan.mock.json', import.meta.url)), 'utf8'))
+
+describe.skipIf(!ready)('plan.json read model\'den (gerçek foldbase)', () => {
+  const source = foldbaseFromEnv()
+  const fb = () => source(`api-test-${stamp}`)
+  let plan: Awaited<ReturnType<typeof buildPlan>>
+
+  beforeAll(async () => {
+    const r = await seed(mock, fb())
+    expect(r.skipped).toBe(false)
+    plan = await buildPlan(fb())
+  }, 60_000)
+
+  it('ikinci seed hiçbir şey yazmaz (olay günlüğü yalnız eklemeli)', async () => {
+    expect(await seed(mock, fb())).toEqual({ skipped: true, events: 0 })
+  })
+
+  it('org yapısı aynı', () => {
+    expect(plan.units).toEqual(mock.units)
+    expect(plan.leads).toEqual(mock.leads)
+    expect(plan.lines).toEqual(mock.lines)
+    const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'tr')
+    expect(plan.projects).toEqual([...mock.projects].sort(byName))
+    expect(plan.people).toEqual(mock.people)
+  })
+
+  it('yıllar aynı: hedefler, özetler, çeyrek hücreleri, birim özetleri', () => {
+    expect(plan.years).toEqual(mock.years)
+  })
+
+  it('agent\'lar aynı (heartbeat seed anına göre)', () => {
+    const strip = (a: Record<string, { hb?: string }>) =>
+      Object.fromEntries(Object.entries(a).map(([k, { hb, ...v }]) => [k, v]))
+    expect(strip(plan.agents)).toEqual(strip(mock.agents))
+    for (const a of Object.values(plan.agents)) expect(a.hb).toMatch(/ ago$/)
+  })
+
+  it('işler aynı ve aynı sırada; onaylar üst işlerine bağlı', () => {
+    const idOf = (i: { id: string; type: string }) => (i.type === 'approval' ? `ap-${i.id}` : `wi-${i.id}`)
+    const expected = mock.items.map(({ journal, ...i }: Record<string, unknown> & { id: string; type: string; approvalOf?: string }) => ({
+      ...i,
+      id: idOf(i),
+      ...(i.approvalOf ? { approvalOf: `wi-${i.approvalOf}` } : {}),
+      ...(i.agent ? { agent: { ...(i.agent as object), run: `run-${String((i.agent as { run: string }).run).replace(/^run[_-]/, '')}` } } : {}),
+    }))
+    const actual = plan.items.map(({ journal, ...i }) => i)
+    expect(actual).toEqual(expected.map((i: Record<string, unknown>) => expect.objectContaining(i)))
+    expect(actual).toHaveLength(mock.items.length)
+  })
+
+  it('iş günlüğü stream geçmişinden', () => {
+    const b406 = plan.items.find((i) => i.id === 'wi-b-406')!
+    expect((b406.journal as Array<{ what: string }>).map((j) => j.what)).toEqual([
+      'created', 'assigned to UI-Agent, reviewer: Elena R.', 'set status to "in progress"', 'claimed, run-9f3a started', 'progress 62%',
+    ])
+  })
+
+  it('döngüler aynı, çalışma zamanları dahil', () => {
+    expect(plan.loops).toEqual(mock.loops)
+  })
+})

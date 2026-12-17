@@ -1,0 +1,7 @@
+clave
+Copyright 2026 dotlabs
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The command-line tool in tools/cli is published separately on npm as @dotlabshq/clave under the
+MIT license (tools/cli/package.json).

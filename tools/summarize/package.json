@@ -1,0 +1,4 @@
+{ "name": "@clave/summarize", "version": "0.0.1", "private": true, "type": "module",
+  "bin": { "clave-summarize": "src/cli.mjs" },
+  "scripts": { "build:mock": "node src/cli.mjs --mock ../../data/plan.mock.json --out ../../prototype/plan.json", "typecheck": "node --check src/cli.mjs" },
+  "dependencies": { "@anthropic-ai/sdk": "^0.30.0", "@clave/schema": "workspace:*" } }

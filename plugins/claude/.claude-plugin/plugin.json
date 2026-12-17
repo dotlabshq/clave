@@ -1,0 +1,17 @@
+{
+  "name": "clave",
+  "version": "0.1.0",
+  "description": "clave's MCP server and skill: start a session as one of your agents, pull and finish items on the plan, leave evidence, ask a person to approve risky steps, and keep project memory.",
+  "author": {
+    "name": "dotlabs"
+  },
+  "homepage": "https://clave.one",
+  "keywords": [
+    "plan",
+    "agents",
+    "approvals",
+    "mcp"
+  ],
+  "repository": "https://github.com/dotlabshq/clave",
+  "license": "Apache-2.0"
+}

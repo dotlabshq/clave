@@ -1,0 +1,104 @@
+# clave realm gateway (local rehearsal): one origin, the same prefixes as selfhost/.
+#
+#   /auth/*      auth-service pages, prefix replaced with /ui   (/login, /cli, /logout, ...)
+#   /org/*       org-service pages, prefix replaced with /ui    (/choose, /new, /<ref>/members, ...)
+#   /account/*   iam-service pages, prefix replaced with /ui    (profile, /tokens, /agents, /keys)
+#   /v1/auth/*   auth-service API, prefix replaced with /api
+#   /v1/org/*    org-service API, prefix replaced with /api
+#   /v1/iam/*    iam-service API, prefix replaced with /api
+#   /v1/mcp      clave-api's MCP endpoint (host :3022), prefix stripped, as on Flect
+#   /.well-known/oauth-authorization-server   auth's OAuth metadata (issuer = this origin)
+#   /.well-known/oauth-protected-resource/v1/mcp   clave-api's MCP resource metadata (RFC 9728), path kept
+#   /*           clave-web (host :3020): site, /login, /app
+#
+# Nothing maps a service's /_ (internal routes).
+http:
+  routers:
+    auth-pages:
+      rule: PathPrefix(`/auth`)
+      priority: 105
+      service: auth
+      middlewares: [strip-auth, to-ui]
+    org-pages:
+      rule: PathPrefix(`/org`)
+      priority: 104
+      service: org
+      middlewares: [strip-org, to-ui]
+    account-pages:
+      rule: PathPrefix(`/account`)
+      priority: 108
+      service: iam
+      middlewares: [strip-account, to-ui]
+    auth-api:
+      rule: PathPrefix(`/v1/auth`)
+      priority: 108
+      service: auth
+      middlewares: [strip-v1-auth, to-api]
+    org-api:
+      rule: PathPrefix(`/v1/org`)
+      priority: 107
+      service: org
+      middlewares: [strip-v1-org, to-api]
+    iam-api:
+      rule: PathPrefix(`/v1/iam`)
+      priority: 107
+      service: iam
+      middlewares: [strip-v1-iam, to-api]
+    mcp:
+      rule: PathPrefix(`/v1/mcp`)
+      priority: 110
+      service: api
+      middlewares: [strip-v1-mcp]
+    # RFC 9728 metadata of clave's MCP (@baseworks/mcp serves it at mcp.metadata_path on clave-api, #174).
+    mcp-resource-metadata:
+      rule: Path(`/.well-known/oauth-protected-resource/v1/mcp`)
+      priority: 140
+      service: api
+    oauth-as-metadata:
+      rule: Path(`/.well-known/oauth-authorization-server`)
+      priority: 140
+      service: auth
+      middlewares: [to-auth-as-metadata]
+    web:
+      rule: PathPrefix(`/`)
+      priority: 1
+      service: web
+
+  middlewares:
+    to-auth-as-metadata:
+      replacePath: { path: "/api/.well-known/oauth-authorization-server" }
+    strip-auth:
+      stripPrefix: { prefixes: ["/auth"] }
+    strip-v1-auth:
+      stripPrefix: { prefixes: ["/v1/auth"] }
+    strip-org:
+      stripPrefix: { prefixes: ["/org"] }
+    strip-v1-org:
+      stripPrefix: { prefixes: ["/v1/org"] }
+    strip-account:
+      stripPrefix: { prefixes: ["/account"] }
+    strip-v1-iam:
+      stripPrefix: { prefixes: ["/v1/iam"] }
+    strip-v1-mcp:
+      stripPrefix: { prefixes: ["/v1/mcp"] }
+    to-ui:
+      addPrefix: { prefix: "/ui" }
+    to-api:
+      addPrefix: { prefix: "/api" }
+
+  services:
+    auth:
+      loadBalancer:
+        servers: [{ url: "http://auth:3000" }]
+    org:
+      loadBalancer:
+        servers: [{ url: "http://org:3000" }]
+    iam:
+      loadBalancer:
+        servers: [{ url: "http://iam:3000" }]
+    api:
+      loadBalancer:
+        servers: [{ url: "http://host.docker.internal:3022" }]
+    web:
+      loadBalancer:
+        servers: [{ url: "http://host.docker.internal:3020" }]

@@ -1,0 +1,9 @@
+**/node_modules
+**/.next
+**/.DS_Store
+apps/web/generated
+archive
+.flect
+.env
+.env.*
+!.env.example

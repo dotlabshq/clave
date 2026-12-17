@@ -1,0 +1,36 @@
+{
+  "name": "@clave/api",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "seed": "tsx src/seed-cli.ts",
+    "build": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/main.js --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\"",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@baseworks/auth": "3.1.0",
+    "@baseworks/extensions": "0.1.0",
+    "@baseworks/foldbase": "0.3.0",
+    "@baseworks/iam": "1.11.2",
+    "@baseworks/mcp": "0.3.2",
+    "@baseworks/org": "2.10.0",
+    "@clave/schema": "workspace:*",
+    "@hono/node-server": "^1.19.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "hono": "^4.6.0",
+    "jose": "^6.2.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.0",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.0"
+  }
+}

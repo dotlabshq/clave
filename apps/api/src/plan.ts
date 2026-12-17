@@ -1,0 +1,272 @@
+// plan.json = read model'ler + olay geçmişi → packages/schema/src/plan.schema.json sözleşmesi.
+// Prototip ve web bu sözleşmeyi okur; değişikliği ADR ister (AGENTS.md kural 6).
+//
+// - Durum read model'lerden (clave_*), geçmiş (iş günlüğü, agent log'u, döngü çalışmaları) tek bir
+//   olay okumasından türetilir: ayrı journal yoktur (DESIGN §6).
+// - Sözleşmenin Türkçe enum'ları yalnız burada üretilir; olaylar İngilizcedir.
+// - Dönem: sözleşme henüz `year` + `q` bekler (ADR-0005'in sözleşme adımı ayrı). period "2026/Q4" →
+//   year "2026", q "Q4". Varsayılan takvim dışı anahtarlar sözleşmeye sığmaz; o işler atlanır.
+import type { FoldBase, StoredEvent } from '@baseworks/foldbase'
+import { TYPE_FROM_EVENT, defaultPeriods, parsePeriodRef, agentIdOfStream } from '@clave/schema'
+import { ago, todayIso, when } from './format'
+import { goalProgress } from './goal-progress'
+import { requestOut } from './approvals'
+import { allowed as allowedOf, type Actor } from './domain/workflow'
+import { makeResolver, type Resolver } from './people-refs'
+import { liveLinks } from './links'
+import { effectiveSettings, isFrozen, settingsFromRows } from './project-settings'
+
+const LIMIT = 10_000 // foldbase üst sınırı; plan ölçeğinde yeter, büyüyünce sayfalama
+
+// Sözleşme değerleri İngilizce (ADR-0011): durum, agent türü ve döngü durumu olaydakiyle aynı; tip `periodic` → `ongoing`.
+// Günlük satırları Türkçe metin olarak kalır; durumun Türkçe etiketi yalnız orada.
+const STATUS_LABEL: Record<string, string> = { planned: 'planned', active: 'in progress', done: 'done', cancelled: 'cancelled' }
+const RUN_RESULT: Record<string, string> = { ok: 'ok', warn: 'warn', fail: 'bad' }
+const QUARTERS = new Set(defaultPeriods('2000').map((p) => p.key))
+
+type Row = Record<string, unknown> & { id: string }
+const str = (v: unknown) => (typeof v === 'string' ? v : '')
+const json = <T>(v: unknown, fallback: T): T => {
+  if (typeof v !== 'string' || v === '') return fallback
+  try { return JSON.parse(v) as T } catch { return fallback }
+}
+// Aktör ve kişi alanları görünen adla (ADR-0010 faz 3): `user:<id>` üye adına, agent adı olduğu gibi, eski ad metni olduğu gibi.
+export const who = (actor: string, people: Resolver) => actor.startsWith('user:') ? people.display(actor) : actor.replace(/^agent:/, '')
+const viaOut = (e: StoredEvent) => { const v = str((e.payload as { via?: unknown }).via); return v ? { via: v } : {} }
+// Geri yüklenen olayın asıl zamanı metadata'da (ADR-0009); foldbase recordedAt'i ekleme anıdır.
+export const recordedAt = (e: StoredEvent) => Number(e.metadata?.recordedAt ?? e.recordedAt)
+// ADR-0008: arşivdeki kayıt plan.json'da kalır (kapalı işler adını gösterir); eklemeli alan, yalnız arşivdeyse.
+const arch = (r: Row) => (Number(r.archived ?? 0) === 1 ? { archived: true } : {})
+
+/** İş stream'indeki bir olayın günlük satırı; günlükte görünmeyen olaylar için null. */
+export function journalLine(e: StoredEvent, people: Resolver): string | null {
+  const p = e.payload as Record<string, unknown>
+  const name = (v: unknown) => people.display(str(v))
+  switch (e.type) {
+    case 'WorkItemCreated': return 'created'
+    case 'WorkItemAssigned': return `assigned to ${name(p.owner)}${p.reviewer ? `, reviewer: ${name(p.reviewer)}` : ''}`
+    case 'WorkItemClaimed': return `${p.auto ? 'lease had expired, claimed again' : 'claimed'}, ${str(p.runId)} started`
+    case 'WorkItemProgressed': return `progress ${Math.round(Number(p.pct))}%${p.note ? `: ${str(p.note)}` : ''}`
+    case 'WorkItemProgressNoted': return `progress ${Math.round(Number(p.pct))}% (while waiting)${p.note ? `: ${str(p.note)}` : ''}`
+    case 'WorkItemStatusChanged': return `set status to "${STATUS_LABEL[str(p.status)] ?? str(p.status)}"`
+    case 'WorkItemApprovalRequested': return `asked for approval (Class ${str(p.cls)}): ${str(p.why)}`
+    case 'WorkItemInputRequested': return `asked a question: ${str(p.question)}`
+    case 'WorkItemResumed': return `resumed${p.note ? `: ${str(p.note)}` : ''}`
+    case 'WorkItemReviewRequested': return `asked for review: ${name(p.reviewer)}`
+    case 'WorkItemReviewAccepted': return 'accepted the review'
+    case 'WorkItemReviewSentBack': return `sent back: ${str(p.note)}`
+    case 'WorkItemReturnedToHuman': return `returned to ${name(p.to)}: ${str(p.reason)}`
+    case 'WorkItemReleased': return `released by ${name(p.by)}${p.reason ? `: ${str(p.reason)}` : ''}`
+    case 'WorkItemHandedOff': return `handed off to ${name(p.to)}${p.note ? `: ${str(p.note)}` : ''}`
+    case 'WorkItemEdited': return 'edited'
+    case 'WorkItemPeriodChanged': return `moved to period ${str(p.period)}`
+    case 'WorkItemLabelsSet': return (p.labels as string[]).length ? `labels: ${(p.labels as string[]).join(', ')}` : 'removed all labels'
+    case 'WorkItemLeaseExpired': return 'lease expired'
+    case 'WorkItemUnitChanged': return `unit ${str(p.from)} was archived, moved to unit ${str(p.unit)}`
+    // Faz 4: yorum ve yapılı kanıt günlükte; kanıtın yapılı hali ayrıca `evidenceItems`.
+    case 'WorkItemCommented': return `comment: ${str(p.text)}`
+    case 'WorkItemNumbered': return `got number #${Number(p.no)}`
+    case 'WorkItemEvidenceAdded': return `added evidence (${str(p.kind)}): ${str(p.ref)}${p.note ? ` — ${str(p.note)}` : ''}`
+    default: return null
+  }
+}
+
+export async function buildPlan(fb: FoldBase, now = Date.now(), people: Resolver = makeResolver([])) {
+  const q = (name: string, sort?: string[]) =>
+    fb.query<Row>(name, { limit: LIMIT, ...(sort ? { sort } : {}) }).then((r) => r.rows)
+  const [calendar, units, lines, projects, labels, goals, agents, heartbeats, items, approvals, summaries, loops, events, links] = await Promise.all([
+    q('clave_calendar'), q('clave_units'), q('clave_lines', ['sort_order']), q('clave_projects'), q('clave_labels'), q('clave_goals'), q('clave_agents'),
+    q('clave_agent_heartbeats'), q('clave_work_items'), q('clave_approvals'), q('clave_summaries'), q('clave_loops'),
+    fb.readAll({ fromGlobalSeq: 0, limit: LIMIT }),
+    liveLinks(fb),
+  ])
+
+  const settings = settingsFromRows(projects)
+  const freezeOf = (key: string) => {
+    const f = effectiveSettings(settings, key).freeze
+    return isFrozen(f, now) ? { freeze: { reason: f.reason, until: f.until } } : {}
+  }
+  const byStream = new Map<string, StoredEvent[]>()
+  for (const e of events) (byStream.get(e.streamId) ?? byStream.set(e.streamId, []).get(e.streamId)!).push(e)
+  const firstSeq = (id: string) => byStream.get(id)?.[0]?.globalSeq ?? Number.MAX_SAFE_INTEGER
+  const lastSeq = events.at(-1)?.globalSeq ?? 0
+  // Sorgu satırları anahtara göre gelir; plan oluşma sırasını izler (kişi, hedef, agent listeleri).
+  const bySeq = (rows: Row[]) => rows.sort((a, b) => firstSeq(a.id) - firstSeq(b.id))
+  for (const rows of [units, goals, agents, loops]) bySeq(rows)
+
+  // Kişi adları: olay aktörleri ve kişi alanlarındaki `user:<id>` referansları iam'dan (üye listesi yoksa).
+  await people.ensure([
+    ...events.map((e) => e.actor),
+    ...items.flatMap((r) => [str(r.owner), str(r.reviewer)]), ...approvals.map((a) => str(a.assignee)), ...units.map((u) => str(u.lead)),
+  ])
+
+  // ── iş listesi: work item'lar ve onaylar, oluşma sırasıyla (prototipin #numaraları bu sırayı izler)
+  const itemById = new Map(items.map((r) => [r.id, r]))
+  const planItems: Array<Record<string, unknown> & { _seq: number }> = []
+  for (const r of items) {
+    const period = parsePeriodRef(str(r.period))
+    if (!period || !QUARTERS.has(period.key)) continue
+    const agentState = str(r.agent_state)
+    const run = str(r.run_id)
+    const stream = byStream.get(r.id) ?? []
+    // `via` (faz 4): adımın geldiği yüz; olayda varsa günlük satırı da taşır (eklemeli alan).
+    const journal = stream
+      .map((e) => ({ e, what: journalLine(e, people) }))
+      .filter((x) => x.what)
+      .map(({ e, what }) => ({ who: who(e.actor, people), what, when: ago(recordedAt(e), now), ...viaOut(e) }))
+    // Yapılı kanıt (faz 4): `evidence` metni olduğu gibi kalır (ADR'nin `evidence[]`i burada `evidenceItems`).
+    const evidenceItems = stream.filter((e) => e.type === 'WorkItemEvidenceAdded').map((e) => {
+      const p = e.payload as { kind: string; ref: string; note?: string }
+      return { kind: p.kind, ref: p.ref, note: str(p.note), who: who(e.actor, people), when: ago(recordedAt(e), now), ...viaOut(e) }
+    })
+    planItems.push({
+      _seq: firstSeq(r.id),
+      id: r.id, no: r.item_no == null ? null : Number(r.item_no), year: period.fy, q: period.key, unit: str(r.unit), title: str(r.title), owner: people.display(str(r.owner)),
+      // Bağlar (faz 5): dir out = bu iş `from`, in = bu iş `to`; `blocks` + in + açık karşı iş = çekilemez.
+      links: links.filter((l) => l.from === r.id || l.to === r.id).map((l) => ({ id: l.id, kind: l.kind, item: l.from === r.id ? l.to : l.from, dir: l.from === r.id ? 'out' : 'in' })),
+      ...(r.reviewer != null ? { reviewer: people.display(str(r.reviewer)) } : {}),
+      type: TYPE_FROM_EVENT[str(r.type)] ?? 'milestone', status: str(r.status) || 'planned',
+      goal: str(r.goal), evidence: str(r.evidence), desc: str(r.description), pri: Number(r.pri ?? 1),
+      ...(r.project ? { project: str(r.project) } : {}),
+      labels: json<string[]>(r.labels, []),   // ADR-0012
+      ...(agentState ? {
+        agent: {
+          state: agentState, progress: Math.round(Number(r.pct ?? 0)), run,
+          log: (byStream.get(run) ?? []).filter((e) => e.type === 'RunCheckpoint').map((e) => str((e.payload as { step?: unknown }).step)),
+        },
+      } : {}),
+      journal, evidenceItems,
+    })
+  }
+  for (const a of approvals) {
+    const parent = itemById.get(str(a.parent))
+    const period = parent && parsePeriodRef(str(parent.period))
+    if (!parent || !period || !QUARTERS.has(period.key)) continue
+    const decision = str(a.decision)
+    planItems.push({
+      _seq: firstSeq(a.id),
+      id: a.id, year: period.fy, q: period.key, unit: str(parent.unit), title: str(a.title), owner: people.display(str(a.assignee)),
+      type: 'approval', status: decision ? 'done' : 'active', goal: str(parent.goal), evidence: '',
+      desc: str(a.description), pri: Number(a.pri ?? 3), approvalOf: parent.id, cls: str(a.cls), why: str(a.why),
+      // ADR-0010: istek türü (onay/soru); web soruya cevap kutusu çizer. Sahte iş olarak kalması pano işine kadar.
+      kind: str(a.kind) || 'approval',
+      ...(decision ? { decision: decision === 'ok' ? 'ok' : 'reject', note: str(a.note), ...(str(a.answer) ? { answer: str(a.answer) } : {}) } : {}),
+    })
+  }
+  planItems.sort((x, y) => x._seq - y._seq)
+
+  // ── yıllar: takvim, hedefler + özet düğümleri (fy/<fy>, fy/<fy>/line/<l>/p/<q>, fy/<fy>/p/<q>/unit/<u>)
+  const node = new Map(summaries.map((s) => [str(s.node), s]))
+  // Takvimdeki yıllar da (yeni org: yıl tanımlı, henüz hedef ve iş yok).
+  const fys = [...new Set([
+    ...calendar.map((c) => str(c.fy)), ...planItems.map((i) => String(i.year)), ...goals.map((g) => str(g.fiscal_year)),
+  ])].filter(Boolean).sort()
+  const years: Record<string, unknown> = {}
+  for (const fy of fys) {
+    const yearNode = node.get(`fy/${fy}`)
+    const quarters: Record<string, unknown> = {}
+    const unitSummaries: Record<string, unknown> = {}
+    for (const { key } of defaultPeriods(fy)) {
+      const cells: Record<string, unknown> = {}
+      for (const l of lines) {
+        const s = node.get(`fy/${fy}/line/${str(l.slug)}/p/${key}`)
+        if (s) cells[str(l.slug)] = { text: str(s.text), progress: Number(s.progress ?? 0), risk: str(s.risk) || 'plan' }
+      }
+      quarters[key] = { cells }
+      for (const u of units) {
+        const s = node.get(`fy/${fy}/p/${key}/unit/${str(u.slug)}`)
+        if (s) unitSummaries[`${key}/${str(u.slug)}`] = {
+          text: str(s.text), warnings: json<Array<{ text: string }>>(s.warnings, []).map((w) => w.text),
+        }
+      }
+    }
+    years[fy] = {
+      goals: goals.filter((g) => str(g.fiscal_year) === fy)
+        .map((g) => ({
+          id: str(g.slug), line: str(g.line), title: str(g.title), progress: goalProgress(g, items),
+          ...(str(g.unit) ? { unit: str(g.unit) } : {}), ...(str(g.description) ? { desc: str(g.description) } : {}), ...(str(g.target) ? { target: str(g.target) } : {}),
+          ...arch(g),
+        })),
+      summary: { delta: json<string[]>(yearNode?.delta, []), warnings: json<unknown[]>(yearNode?.warnings, []) },
+      quarters, unitSummaries,
+    }
+  }
+
+  // ── org yapısı, agent'lar, döngüler
+  const hb = new Map(heartbeats.map((h) => [str(h.agent), Number(h.last_heartbeat)]))
+  // Anahtar agent'ın kimliği (`ad` ya da `ad@handle`); sahibi kişinin referansı.
+  const agentMap = Object.fromEntries(agents.filter((a) => !a.removed_at && str(a.state) !== 'removed').map((a) => [agentIdOfStream(a.id), {
+    unit: str(a.unit), kind: str(a.kind), tools: json<string[]>(a.tools, []),
+    ...(str(a.owner) ? { owner: str(a.owner), handle: str(a.handle) } : {}),
+    ...(hb.has(agentIdOfStream(a.id)) ? { hb: ago(hb.get(agentIdOfStream(a.id))!, now) } : {}),
+    ...(a.description ? { desc: str(a.description) } : {}),
+  }]))
+  const members = units.flatMap((u) => json<string[]>(u.members, []))
+  // Seçilebilir kişiler: kurulumdaki adlar, agent'lar ve org üyeleri (adıyla); API adı referansa çözer.
+  const peopleList = [...new Set([...members, ...Object.keys(agentMap), ...people.people.filter((x) => x.kind === 'human').map((x) => x.name || x.email || '')])].filter(Boolean)
+  const loopList = loops.map((l) => ({
+      id: l.id.replace(/^loop-/, ''), name: str(l.name), trigger: str(l.trigger_label), agent: str(l.agent),
+      scope: str(l.scope), status: str(l.status),
+      runs: (byStream.get(l.id) ?? []).filter((e) => e.type === 'LoopRan').reverse().map((e) => {
+        const p = e.payload as { at: number; result: string; note: string }
+        return { when: when(p.at, now), r: RUN_RESULT[p.result] ?? p.result, note: p.note }
+      }),
+    }))
+
+  return {
+    generatedAt: new Date(now).toISOString(),
+    commit: `seq ${lastSeq}`,
+    today: todayIso(now),
+    units: Object.fromEntries(units.map((u) => [str(u.slug), { name: str(u.name), people: json<string[]>(u.members, []), ...arch(u) }])),
+    people: peopleList,
+    leads: Object.fromEntries(units.map((u) => [str(u.slug), people.display(str(u.lead))])),
+    lines: lines.map((l) => ({ id: str(l.slug), name: str(l.name), sub: str(l.sub), ...arch(l) })),
+    // ADR-0006: eklemeli alan. parent (ADR-0012) yalnız sub-project'te; freeze (ADR-0013) yalnız etkin freeze'de (parent'tan da).
+    projects: projects.map((p) => ({
+      id: str(p.slug), name: str(p.name), sub: str(p.sub), line: str(p.line) || null, repo: str(p.repo) || null,
+      ...(p.parent ? { parent: str(p.parent) } : {}), ...freezeOf(str(p.slug)), ...arch(p),
+    }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'tr')),
+    // ADR-0012: scoped label registry; eklemeli alan.
+    labels: labels.map((l) => ({ id: str(l.slug), color: str(l.color), description: str(l.description), ...arch(l) })).sort((a, b) => a.id.localeCompare(b.id)),
+    years,
+    items: planItems.map(({ _seq, ...i }) => i),
+    // ADR-0010: istekler (onay + soru) ayrı liste; eklemeli alan, prototip okumaz. Sahte "onay" işleri faz 2'de kalkar.
+    requests: approvals.map((a) => ({ seq: firstSeq(a.id), ...requestOut(a) })).sort((x, y) => x.seq - y.seq).map(({ seq: _s, ...r }) => r),
+    agents: agentMap,
+    loops: loopList,
+  }
+}
+
+type Plan = Awaited<ReturnType<typeof buildPlan>>
+
+// Tutan agent = sahip: lease'li durumlar ve insan beklenen durumlar (claim korunur, #64).
+const HELD = new Set(['claimed', 'running', 'waiting_approval', 'waiting_input'])
+
+/** Her işe aktörün yapabileceği geçişler (`allowed`, ADR-0010): UI ve MCP düğmeleri yalnız bundan çizilir. */
+export function planForActor(plan: Plan, actor: Actor): Plan {
+  return {
+    ...plan,
+    items: plan.items.map((i) => {
+      if (i.type === 'approval') return { ...i, allowed: [] as string[] }
+      const agent = (i as { agent?: { state: string } }).agent
+      const state = agent?.state ?? null
+      const flow = {
+        status: String(i.status), agentState: state, owner: String(i.owner) || null,
+        reviewer: (i as { reviewer?: string }).reviewer ?? null, lead: plan.leads[String(i.unit)] ?? null,
+        claimedBy: state && HELD.has(state) ? String(i.owner) || null : null,
+      }
+      return { ...i, allowed: allowedOf(actor, flow) as string[] }
+    }),
+  }
+}
+
+/**
+ * Rolün göreceği plan. `viewer` (yatırımcı) yalnız L0/L1 ve hedefleri görür: özetler, hedefler,
+ * org yapısı ve projeler (depo yolu olmadan); iş, onay, agent ve döngü yok (ROADMAP M3 kabulü). Diğer roller (owner/admin/member)
+ * bütün planı görür; kullanıcı başına iş görünürlüğü kimlikler iam'a bağlanınca policy'lerle gelecek.
+ */
+export function planForRole(plan: Plan, role: string): Plan {
+  if (role !== 'viewer') return plan
+  return { ...plan, people: [], items: [], agents: {}, loops: [], projects: plan.projects.map((p) => ({ ...p, repo: null })) }
+}

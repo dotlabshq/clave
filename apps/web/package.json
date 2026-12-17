@@ -1,0 +1,27 @@
+{
+  "name": "@clave/web",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-prototype.mjs",
+    "predev": "node scripts/sync-prototype.mjs",
+    "dev": "next dev --port ${PORT:-3000}",
+    "prebuild": "node scripts/sync-prototype.mjs",
+    "build": "next build",
+    "start": "next start --port ${PORT:-3000}",
+    "typecheck": "node scripts/sync-prototype.mjs && tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "^15.5.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "typescript": "^5.9.3"
+  }
+}

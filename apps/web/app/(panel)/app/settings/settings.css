@@ -1,0 +1,40 @@
+/* Ayarlar: solda bölümler, sağda içerik. Telefonda bölümler üstte yatay. Token'lar prototipten. */
+.settings{max-width:1080px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left,0px)) 64px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;align-items:start}
+.settings-side{position:sticky;top:16px;display:flex;flex-direction:column;gap:6px}
+.settings-back{font-size:13px;color:var(--muted);text-decoration:none;margin-bottom:8px}
+.settings-back:hover{color:var(--fg)}
+.settings-org{font-size:12px;color:var(--muted);padding:0 10px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.settings-nav{display:flex;flex-direction:column;gap:2px}
+.settings-nav a,.settings-nav span{padding:7px 10px;border-radius:6px;font-size:14px;color:var(--fg);text-decoration:none;display:flex;justify-content:space-between;align-items:baseline;gap:8px;white-space:nowrap}
+.settings-nav a:hover{background:var(--surface)}
+.settings-nav a[aria-current]{background:var(--accent-soft);font-weight:500}
+.settings-nav span{color:var(--muted);cursor:default}
+.settings-nav em{font-style:normal;font-size:11px;font-family:var(--mono)}
+.settings-group{display:flex;flex-direction:column;gap:2px}
+.settings-group+.settings-group{margin-top:14px}
+.settings-group-head{padding:4px 10px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.settings-out{color:var(--muted);font-size:12px}
+.settings-main{min-width:0}
+.settings-head{margin-bottom:4px}
+.settings-head h1{font-size:20px;margin:0 0 6px}
+.settings-head p{margin:0;color:var(--muted);font-size:13px;max-width:62ch}
+.settings-page{display:flex;flex-direction:column;gap:20px}
+.settings-dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 24px;margin:0;padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:14px}
+.settings-dl dt{color:var(--muted)}
+.settings-dl dd{margin:0;overflow-wrap:anywhere}
+.settings-dl code{font-family:var(--mono);font-size:13px}
+.settings-section{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.settings-section h2{font-size:15px;margin:0}
+.settings-section p{margin:0;color:var(--muted);font-size:13px;max-width:62ch}
+.settings-section a.app-btn{color:var(--on-accent);text-decoration:none}
+.settings-empty h1{font-size:20px;margin:0 0 8px}
+.settings-empty p{color:var(--muted);margin:0}
+@media (max-width:760px){
+  .settings{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:12px}
+  .settings-side{position:static;min-width:0}
+  .settings-org{display:none}
+  .settings-nav{flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+  .settings-group{flex-direction:row;gap:4px}
+  .settings-group+.settings-group{margin-top:0}
+  .settings-group-head{display:none}
+}

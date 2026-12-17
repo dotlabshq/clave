@@ -1,0 +1,62 @@
+/* Ayarlar › Plan. Token'lar prototipten (--bg, --surface, --line, --muted, --accent ...). */
+.setup{display:flex;flex-direction:column;gap:20px}
+.setup-msg{margin:0;padding:8px 12px;border-radius:6px;font-size:13px}
+.setup-msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.setup-msg.err{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.setup-sec{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:10px;scroll-margin-top:16px}
+.setup-sec h2{font-size:15px;margin:0}
+.setup-sec h3{font-size:13px;margin:4px 0 0;font-family:var(--mono);color:var(--muted)}
+.setup-hint{margin:0;font-size:12px;color:var(--muted)}
+.setup-empty{margin:0;font-size:13px;color:var(--muted)}
+.setup-year{display:flex;flex-direction:column;gap:6px}
+.setup-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.setup-list li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;min-width:0}
+.setup-list li:last-child{border-bottom:0}
+.setup-list b{font-weight:500}
+.setup-meta{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.setup-list code{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:auto}
+.setup-list details{flex-basis:100%}
+.setup-list summary{cursor:pointer;font-size:12px;color:var(--accent);width:max-content}
+.setup-list details .setup-form{margin-top:8px}
+.setup-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;padding-top:4px}
+.setup-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);flex:1 1 160px;min-width:0}
+.setup-form label.wide{flex:2 1 260px}
+.setup-form input,.setup-form select{font:inherit;font-size:13px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;min-width:0}
+.setup-form input:focus,.setup-form select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.setup-form .app-btn{padding:7px 14px;font-size:13px}
+/* Kişiler (settings/people) */
+.setup-count{font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:400;margin-left:4px}
+.setup-role{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:auto}
+.setup-inline{margin-left:auto}
+.setup-link{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-size:12px;cursor:pointer}
+.setup-link:hover{text-decoration:underline}
+.setup-danger{background:none;border:1px solid var(--line);border-radius:6px;padding:6px 12px;color:var(--bad);font:inherit;font-size:12px;cursor:pointer}
+.setup-danger:hover{border-color:var(--bad)}
+.setup-danger:disabled{opacity:.5;cursor:not-allowed;border-color:var(--line)}
+.setup-arch-form{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px;align-items:center}
+.setup-arch-form .setup-meta{flex:1 1 220px}
+.setup-archived summary{cursor:pointer;font-size:12px;color:var(--muted);width:max-content}
+.setup-archived .setup-list{margin-top:6px}
+.setup-archived .setup-list li{opacity:.75}
+/* Agent'lar ve token'lar (settings/agents, settings/tokens, components/TokenIssuer.tsx) */
+.agent-name{font-family:var(--mono);font-size:14px}
+.setup-meta code{font-family:var(--mono);font-size:11px}
+.token-issuer{display:flex;flex-direction:column;gap:10px}
+.token-secret{border:1px solid var(--accent);border-radius:8px;padding:12px;background:var(--accent-soft);display:flex;flex-direction:column;gap:8px;font-size:13px}
+.token-secret p{margin:0}
+.token-row{display:flex;gap:8px;align-items:center;min-width:0}
+.token-row code{flex:1;min-width:0;overflow-wrap:anywhere;font-family:var(--mono);font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+.token-row .app-btn{padding:7px 14px;font-size:13px}
+.token-use{color:var(--muted);font-size:12px}
+.token-secret pre{margin:0;font-family:var(--mono);font-size:11px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow-x:auto;white-space:pre}
+.settings-head code{font-family:var(--mono);font-size:12px}
+.setup-list li.setup-sub{padding-left:20px}
+.setup-label{font-family:var(--mono);font-size:12px;font-weight:500;border:1px solid var(--line);border-radius:9px;padding:0 8px}
+.setup-frozen{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--bad);border:1px solid var(--bad);border-radius:9px;padding:0 7px;vertical-align:2px}
+.setup-check{flex-direction:row!important;align-items:center;gap:8px}
+.setup-brief{white-space:pre-wrap;margin:0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font:inherit;font-size:13px;max-width:72ch;width:100%;box-sizing:border-box}
+.setup-kind{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:9px;padding:0 7px;color:var(--muted)}
+.setup-kind.k-rule{color:var(--accent);border-color:var(--accent)}
+.setup-kind.k-gotcha{color:var(--bad);border-color:var(--bad)}
+.setup-memtext{flex-basis:100%;font-size:13px}
+.setup-inline form{display:inline;margin-right:10px}
