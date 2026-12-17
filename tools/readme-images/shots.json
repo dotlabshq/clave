@@ -1,0 +1,6 @@
+[
+ {"name":"map","url":"http://localhost:4881/app","js":"document.querySelectorAll('nextjs-portal').forEach(e=>e.remove()); 'ok'"},
+ {"name":"zoom","url":"http://localhost:4881/app","js":"document.querySelectorAll('nextjs-portal').forEach(e=>e.remove()); document.querySelector('.cell[data-q=Q4]').click(); 'ok'","after":1500},
+ {"name":"board","url":"http://localhost:4881/app","js":"document.querySelectorAll('nextjs-portal').forEach(e=>e.remove()); document.querySelector('[data-v=board]').click(); 'ok'","after":1500},
+ {"name":"approval","url":"http://localhost:4881/app?item=ap-c-405a&view=inbox","js":"document.querySelectorAll('nextjs-portal').forEach(e=>e.remove()); 'ok'","after":1500}
+]
