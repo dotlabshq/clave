@@ -25,7 +25,7 @@ import { seed, type Mock } from './seed'
 import { agentRoutes, myTokenRoutes, readWorker, startAgentSession, type SessionStart } from './agents'
 import { backupRoutes } from './backup'
 import { actorCtx, approvalRoutes } from './approvals'
-import { isUserRef, makeResolver, peopleOf, type Resolver } from './people-refs'
+import { emailOf, isUserRef, makeResolver, peopleOf, type Resolver } from './people-refs'
 import { currentWorker, withOrigin } from './origin'
 import { readSetup } from './setup'
 import { claimRoutes, expireLeases } from './claims'
@@ -190,7 +190,8 @@ export function createApp(fb: FoldBaseSource, opts: AppOptions) {
       caller: async () => {
         const w = c.get('who')
         if (w.kind !== 'user') return null
-        const email = (c.get('auth') as { email?: string } | undefined)?.email
+        // Realm token'ında e-posta yok: org'un üye listesinden, orada yoksa iam'dan (faturalama onsuz sipariş alamaz, #287).
+        const email = await emailOf(c.get('people'), w.userId)
         return { user_id: w.userId, ...(email ? { email } : {}) }
       },
     }

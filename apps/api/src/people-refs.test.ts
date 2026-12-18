@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { makeResolver, peopleOf } from './people-refs'
+import { emailOf, makeResolver, peopleOf } from './people-refs'
 import { Invalid } from './setup'
 
 const members = [
@@ -43,5 +43,19 @@ describe('kişi referansları (ADR-0010 faz 3)', () => {
     const twin = { id: 'm3', org_id: 'o', user_id: 'u-2', role: 'member', created_at: 0, updated_at: 0, name: 'Ada L', email: 'x@y' }
     const dup = makeResolver(peopleOf([...(members as unknown as object[]), twin] as never, []))
     expect(code(() => dup.resolve('Ada L'))).toBe('ambiguous_person')
+  })
+})
+
+describe('emailOf: eklentiye giden e-posta (faturalama, #287)', () => {
+  const iam = async (ids: string[]) => ids.filter((id) => id === 'u-iam').map((id) => ({ id, email: 'iam@example.com', name: null }))
+  const people = async () => makeResolver(peopleOf(members, []), [], iam)
+  it('üye listesinden; orada yoksa iam\'dan; ikisinde de yoksa yok', async () => {
+    expect(await emailOf(people, 'u-ada')).toBe('ada@example.com')
+    expect(await emailOf(people, 'u-iam')).toBe('iam@example.com')
+    expect(await emailOf(people, 'u-none')).toBeUndefined()
+  })
+  it('org bağlamı yoksa ya da kişiler okunamazsa undefined, hata değil', async () => {
+    expect(await emailOf(undefined, 'u-ada')).toBeUndefined()
+    expect(await emailOf(async () => { throw new Error('down') }, 'u-ada')).toBeUndefined()
   })
 })

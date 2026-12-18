@@ -61,6 +61,19 @@ export async function resolvePerson(people: Resolver, text: string, field: strin
   }
 }
 
+/** Kişinin e-postası: org'un üye listesinden, orada yoksa iam'dan. Okunamazsa undefined; çağıran onsuz devam eder. */
+export async function emailOf(people: (() => Promise<Resolver>) | undefined, userId: string): Promise<string | undefined> {
+  if (!people) return undefined
+  try {
+    const ref = `user:${userId}`, r = await people()
+    await r.ensure([ref])
+    return r.people.find((p) => p.ref === ref)?.email || undefined
+  } catch (e) {
+    console.warn(`clave-api: could not read the caller's email (${(e as Error).name})`)
+    return undefined
+  }
+}
+
 /** Çözülemeyen `user:<id>` için görünen ad: iam'da olmayan (ör. kimlik sıfırlaması öncesi) hesap. */
 export const unknownName = (ref: string) => `person ${ref.slice(5, 13)}`
 

@@ -3,6 +3,18 @@
 Versions of the clave-api and clave-web images (`ghcr.io/dotlabshq/clave-api`, `clave-web`); both
 move together. The command line tool (`@dotlabshq/clave`) and the plugins have their own versions.
 
+## 0.19.2
+
+### Fixed
+
+- Extensions: `caller()` returns the person's email again. The sign-in token carries none, so it was
+  always missing; it now comes from the org's member list, or from iam-service when it is not there.
+  Without an extension nothing changes.
+
+### Upgrading
+
+No settings or data change.
+
 ## 0.19.1
 
 ### Fixed
