@@ -1,6 +1,6 @@
 // Worker listesi (ADR-0015): görünürlük, aynı adlı pencereler ve kalabalık org (15 kişi, 150 pencere).
 import { describe, expect, it } from 'vitest'
-import { clientName, workersOf, type Held, type SessionRow, type WorkersInput } from './workers'
+import { clientName, teamOf, workersOf, type Held, type SessionRow, type WorkersInput } from './workers'
 
 const ses = (person: string, n: number, o: Partial<SessionRow> = {}): SessionRow => ({ person, agent: `claude@${person}`, worker: `wk-${person}-${n}`, project: 'clave', client: 'claude-code', topic: `konu ${n}`, startedAt: 1, lastSeen: 2, ...o })
 const held = (person: string, n: number, item: string, o: Partial<Held> = {}): Held => ({ item, agent: `claude@${person}`, unit: 'x', waiting: false, person, worker: `wk-${person}-${n}`, project: 'clave', client: 'claude-code', ...o })
@@ -41,4 +41,23 @@ describe('workersOf', () => {
   })
 
   it('istemcinin bağlantı numarası düşer', () => { expect([clientName('claude-code-2'), clientName('codex')]).toEqual(['claude-code', 'codex']) })
+})
+
+describe('teamOf', () => {
+  const teams = [
+    { key: 'finance', name: 'finance', people: ['user:1', 'Ada'] },
+    { key: 'software-development', name: 'Software', people: ['user:1'] },
+    { key: 'platform', name: 'platform', people: ['user:2'] },
+  ]
+  it('profildeki takım önce gelir', () => expect(teamOf('software@ada', 'platform', ['user:1'], teams)).toBe('platform'))
+  it('profil boş ya da takımı artık yoksa ad eşleşir: anahtar ya da takımın adı', () => {
+    expect(teamOf('software@ada', '', ['user:1'], teams)).toBe('software-development')
+    expect(teamOf('software@ada', 'software', ['user:1'], teams)).toBe('software-development')
+    expect(teamOf('software', '', [], teams)).toBe('software-development')
+  })
+  it('ad da eşleşmezse kişinin takımı, yalnız tek takımı varsa', () => {
+    expect(teamOf('codex@mehmet', '', ['user:2'], teams)).toBe('platform')
+    expect(teamOf('codex@ada', '', ['user:1'], teams)).toBe('')
+    expect(teamOf('codex@kim', '', [], teams)).toBe('')
+  })
 })

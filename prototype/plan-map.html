@@ -982,7 +982,18 @@ function renderLoops(){
     <div class="lr">${l.runs.map(r=>`<span class="run r-${r.r}" title="${esc(r.note)}"></span>`).join("")}<span class="muted mono" style="font-size:11px">last: ${esc(l.runs[0].when)}</span></div></button>`).join("")}</div>`;
   renderDetail();
 }
+/* Dar ekranda (tek sütun) ayrıntı listenin altındadır: başka bir iş açılınca ona, kapanınca işin satırına kaydırılır.
+   Canlı yenilemede açık iş aynı kalır, sayfa yerinden oynamaz. */
+let detailOf=null;
+function followDetail(){
+  if(detailOf===iss.open)return;detailOf=iss.open;
+  if(!matchMedia("(max-width:900px)").matches)return;
+  queueMicrotask(()=>{const d=$("#iss-detail");
+    if(!d.hidden)scrollBy(0,d.getBoundingClientRect().top-($(".top")?.getBoundingClientRect().bottom??0)-8);   /* üst çubuk yapışık */
+    else $("#iss-list .sel")?.scrollIntoView({block:"center"})});
+}
 function renderDetail(){
+  followDetail();
   const d=$("#iss-detail");
   const lp=PLAN.loops.find(l=>l.id===iss.open);
   if(lp){d.hidden=false;$("#issues").classList.add("has-detail");
@@ -1090,7 +1101,7 @@ document.addEventListener("click",e=>{
   const v=e.target.closest("#views button");if(v){setView(v.dataset.v);return}
   if(iss.view==="map")return;
   const bt=e.target.closest("[data-board]");if(bt){iss.boardAll=!iss.boardAll;renderIssues();return}
-  const wk=e.target.closest("[data-wk]");if(wk){iss.sel=iss.open=wk.dataset.wk;renderIssues();return}
+  const wk=e.target.closest("[data-wk]");if(wk){detailOf=null;iss.sel=iss.open=wk.dataset.wk;renderIssues();return}
   const wm=e.target.closest("[data-wm]");if(wm){const k=wm.dataset.wm;wkOpen.has(k)?wkOpen.delete(k):wkOpen.add(k);renderIssues();return}
   const sb=e.target.closest("#iss-side button[data-f]");if(sb){iss.filter={kind:sb.dataset.f,goal:sb.dataset.g,person:sb.dataset.pn,project:sb.dataset.p};if(sb.dataset.f==="loops")iss.open=null;renderIssues();return}
   if(e.target.closest("[data-clear]")){iss.search="";renderIssues();return}
@@ -1103,7 +1114,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-copen]")){iss.cancOpen=!iss.cancOpen;renderIssues();return}
   const dt=e.target.closest("[data-dep]");if(dt){iss.dep=dt.dataset.dep;iss.depPage=0;depCells.clear();renderIssues();return}
   if(e.target.closest("[data-dep-fs]")){const d=$("#dep");if(d)(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen?.());return}
-  const r=e.target.closest(".irow,.kcard,.drow");if(r){iss.sel=r.dataset.id;iss.open=r.dataset.id;renderIssues();return}
+  const r=e.target.closest(".irow,.kcard,.drow");if(r){detailOf=null;iss.sel=r.dataset.id;iss.open=r.dataset.id;renderIssues();return}
   if(e.target.closest("[data-close]")){iss.open=null;renderDetail();}
 });
 document.addEventListener("change",e=>{if(e.target.matches("[data-csw]"))toggleCancelled()});

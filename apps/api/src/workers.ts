@@ -21,13 +21,28 @@ export interface WorkersInput {
   mine: (person: string) => boolean
   manager: boolean
   display: (person: string) => string
-  /** Agent'ın plandaki birimi; yoksa kişinin birimi; o da yoksa boş. */
+  /** `teamOf`: agent'ın takımı, yoksa boş. */
   unitOf: (agent: string, person: string) => string
   ago: (t: number) => string
 }
 
 /** Doğrulanmış istemci adının görünen hali için sayı eki düşer: kişinin ikinci bağlantısı `claude-code-2` de Claude Code'dur. */
 export const clientName = (c: string) => c.replace(/-\d+$/, '')
+
+export interface Team { key: string; name: string; people: string[] }
+/**
+ * Agent'ın takımı. Profilindeki birim; yoksa ya da arşivliyse adı bir takımın anahtarı ya da adı olan (profil yalnız ilk
+ * kayıtta eşleşir, takım sonradan açılmış ya da adı değişmiş olabilir); yoksa kişinin takımı, yalnız tek takımı varsa.
+ * `teams` arşivlenmemiş birimlerdir.
+ */
+export function teamOf(agent: string, profile: string, names: string[], teams: Team[]): string {
+  if (teams.some((t) => t.key === profile)) return profile
+  const name = parseAgentId(agent).name.trim().toLowerCase()
+  const named = teams.find((t) => t.key === name) ?? teams.find((t) => t.name.trim().toLowerCase() === name)
+  if (named) return named.key
+  const own = teams.filter((t) => t.people.some((p) => names.includes(p)))
+  return own.length === 1 ? own[0]!.key : ''
+}
 
 export function workersOf(o: WorkersInput): WorkerOut[] {
   const last = new Map<string, SessionRow>()

@@ -14,7 +14,7 @@ import { requestOut } from './approvals'
 import { allowed as allowedOf, type Actor } from './domain/workflow'
 import { makeResolver, type Resolver } from './people-refs'
 import { liveLinks } from './links'
-import { clientName, workersOf, type Held } from './workers'
+import { clientName, teamOf, workersOf, type Held } from './workers'
 import type { LiveSession } from './agents'
 import { effectiveSettings, isFrozen, settingsFromRows } from './project-settings'
 
@@ -244,19 +244,14 @@ export async function buildPlan(fb: FoldBase, now = Date.now(), people: Resolver
   const members = units.flatMap((u) => json<string[]>(u.members, []))
   // Seçilebilir kişiler: kurulumdaki adlar, agent'lar ve org üyeleri (adıyla); API adı referansa çözer.
   const peopleList = [...new Set([...members, ...Object.keys(agentMap), ...people.people.filter((x) => x.kind === 'human').map((x) => x.name || x.email || '')])].filter(Boolean)
-  // Agent'ın birimi profilinden; yoksa (codex@mehmet hiçbir takım adıyla eşleşmez) kişinin birimi: lideri ya da üyesi olduğu.
-  const personUnit = (person: string) => {
-    const names = new Set(people.aliases(person))
-    return str(units.find((u) => !Number(u.archived ?? 0) && [str(u.lead), ...json<string[]>(u.members, [])].some((n) => names.has(n)))?.slug)
-  }
-  const profileUnit = (agent: string) => { const u = agentMap[agent]?.unit ?? ''; return units.some((x) => str(x.slug) === u) ? u : '' }
+  const teams = units.filter((u) => !Number(u.archived ?? 0)).map((u) => ({ key: str(u.slug), name: str(u.name), people: [str(u.lead), ...json<string[]>(u.members, [])] }))
   const open = viewer?.live ? await Promise.all(sessions.filter((s) => str(s.worker)).map(async (s) => ({
     person: str(s.person), agent: str(s.agent), worker: str(s.worker), project: str(s.project), client: str(s.client), topic: str(s.topic),
     startedAt: Number(s.started_at), lastSeen: (await viewer.live!(s.id.replace(/^ses-/, '')))?.last_seen ?? null,
   }))) : []
   const workers = workersOf({
     held, sessions: open, mine, manager: !!viewer?.manager, display: (p) => people.display(p),
-    unitOf: (agent, person) => profileUnit(agent) || (person ? personUnit(person) : ''), ago: (t) => ago(t, now),
+    unitOf: (agent, person) => teamOf(agent, agentMap[agent]?.unit ?? '', person ? people.aliases(person) : [], teams), ago: (t) => ago(t, now),
   })
   const loopList = loops.map((l) => ({
       id: l.id.replace(/^loop-/, ''), name: str(l.name), trigger: str(l.trigger_label), agent: str(l.agent),

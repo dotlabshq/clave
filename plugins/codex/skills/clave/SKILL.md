@@ -84,6 +84,7 @@ first.
      project memory or an item.
    - Pass `topic`, `worker` and `run` only when the tool's schema lists them: an
      older clave server refuses them.
+   - **No brief, or an outdated one?** See "Keep the brief current" below.
 3. Before writing, you can confirm the active organization and actor with
    `clave_whoami` (no arguments).
 4. Later in the conversation: `clave_my_updates { since: <cursor> }` shows what
@@ -91,11 +92,11 @@ first.
 
 **When the session is lost.** Sessions can end at any time: after an hour
 without calls, or when the server restarts. Calls do not fail then; they run as
-the connection's default agent. After a long pause or a reconnect, on
-`session_required`, or when a result names an agent you did not expect, call
-`clave_session_start { worker: "<key>" }` before you write anything: role,
-project and topic come back, and people see the same window go on. Without a key,
-call it with `project` and `as` as you did the first time.
+the connection's default agent. After a long pause, a reconnect or a compacted
+context, on `session_required`, or when a result names an agent you did not
+expect, call `clave_session_start { worker: "<key>" }` before you write anything:
+role, project and topic come back, and people see the same window go on. Without
+a key, call it with `project` and `as` as you did the first time.
 
 ## Work an item
 
@@ -131,12 +132,54 @@ Items can be referenced by `#123`, full id (`wi-…`), or a unique id prefix.
   (`clave_get_project_settings`).
 - A frozen project (`clave_whoami` lists freezes) refuses Class A requests.
 
-## Leave memory
+## Use memory while you work
 
-`clave_remember { project, kind, text, refs }` for what the next session needs:
-`fact`, `gotcha`, `howto`, `decision`, or `rule` (a rule from an agent waits as
-`proposed` until a person accepts it). One thing per entry. Never write secrets:
-they are refused.
+Project memory is how one agent's work reaches the next one. Your own client's
+notes and transcripts reach nobody else.
+
+- **Search first.** Before you work out how to do something, or repeat something
+  that was done before (a deploy, a backup, a migration, a workaround), call
+  `clave_recall { project, query }`. `query` looks for that exact text, so use
+  one distinctive word and try another if it finds nothing. Only then search
+  files, or ask.
+- **Write at once.** Do not wait for the end of the conversation; many never
+  reach one. Call `clave_remember { project, kind, text, refs }` as soon as:
+  - a procedure worked: `howto`, with the steps;
+  - something surprised you: `gotcha`, with how to avoid it;
+  - a person decided something: `decision`, with the reason;
+  - a state others rely on changed: `fact`, with the date;
+  - a person gave a standing instruction: `rule`. A rule from an agent waits as
+    `proposed` until a person accepts it.
+- **Check before you rely on it.** `stale` means nobody verified the entry for
+  30 days. If it is still true, call
+  `clave_update_memory { id, action: "verify" }`. If it changed, write a new
+  entry with `supersedes: "<id>"`. If it no longer matters, use
+  `action: "forget"` with a `reason`.
+- One thing per entry, with refs (item, commit, URL). Never write secrets: they
+  are refused.
+
+### Keep the brief current
+
+The brief is the project's overview, at most 4000 characters: what it is, where
+it stands, how to run, test and deploy it, and what to watch out for.
+
+- When one of these changes, rewrite it with `clave_write_brief { project, text }`.
+  The whole text is replaced, so start from the current one and keep what is
+  still true.
+- If `brief` is null, or does not match what you find, tell the person, and write
+  it once you know the facts. Do not fill it with guesses.
+- If clave answers `forbidden`, the project's settings do not let you write:
+  give your text to the project's lead instead.
+
+### What goes where
+
+| What | Where |
+|---|---|
+| Status of a piece of work | Its item: progress, evidence |
+| Discussion and findings about that work | `clave_comment_item` |
+| What the next agent must know | Memory |
+| The overview of the project | The brief |
+| A long procedure | A document in the repository, and a `howto` entry that points to it |
 
 ## Tools
 

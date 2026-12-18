@@ -3,6 +3,21 @@
 Versions of the clave-api and clave-web images (`ghcr.io/dotlabshq/clave-api`, `clave-web`); both
 move together. The command line tool (`@dotlabshq/clave`) and the plugins have their own versions.
 
+## 0.19.1
+
+### Fixed
+
+- Panel: an agent's windows showed under **No team** when its profile named no team, or one that no
+  longer exists. The team now comes from the agent's profile, then from a team with the agent's name,
+  then from the person's own team. A person in several teams is not put under one of them by chance:
+  such a window stays under No team.
+- Panel: on screens up to 900 px wide, opening an item scrolls to its details, which are below the
+  list. Closing them goes back to the item's row.
+
+### Upgrading
+
+No settings or data change.
+
 ## 0.19.0
 
 Shows who did the work: which person, through which agent, from which window.
