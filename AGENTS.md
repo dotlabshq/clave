@@ -1,3 +1,5 @@
+<!-- modus 0.1 -->
+
 # AGENTS.md
 
 House rules for anyone changing this repository: people and coding agents (Claude Code, Codex,
@@ -12,29 +14,55 @@ summarizer beside it (`tools/summarize`). People and agents work the same items.
 
 ## Rules that do not change
 
-1. **The event log is the source of truth.** No mutable state anywhere: every change is an
+1. @must **The event log is the source of truth.** No mutable state anywhere: every change is an
    event in foldbase. Read models (`clave_*` projections) can be dropped and rebuilt. Do not add
    a "cache" table to the api; add an event first (`docs/DESIGN.md`).
-2. **Domain rules live in `apps/api/src/domain`.** foldbase's fold rules are only
+2. @must **Domain rules live in `apps/api/src/domain`.** foldbase's fold rules are only
    upsert/inc/delete; a rule such as "a rejected approval returns the item to a person" belongs
    in the workflow table (`domain/workflow.ts`), not in a fold.
-3. **An agent is an account.** Every event has an `actor`; an agent never writes as a person.
-4. **Approval classes are fixed:** Class A (irreversible: deletes, external publishing, money)
-   and Class B (confidence < 0.7) need a person; Class C closes on its own. The thresholds live in
-   `packages/schema/src/escalation.ts` and nowhere else.
-5. **Summaries come from the summarizer, not from people.** The texts of the inner levels (L0,
-   L1) are written only as `SummaryWritten` events by an agent.
-6. **plan.json is a contract.** `packages/schema/src/plan.schema.json` must not change without
+3. @never **Write an agent's event as a person.** An agent is an account: every event has an
+   `actor`, and what an agent does through the api is written as `agent:<name>`.
+   - watch: `apps/api/src/principal.ts`
+   - pin: dae3cae7fdfd
+4. @must **Approval classes are fixed:** Class A (irreversible: deletes, external publishing, money,
+   closing a ledger, production configuration) and Class B (confidence < 0.7) need a person; for
+   Class C no request opens and the agent goes on. Code takes the threshold and the Class A actions
+   from `packages/schema/src/escalation.ts`.
+   - watch: `packages/schema/src/escalation.ts`, `apps/api/src/approvals.ts`
+   - pin: 6a6c6021dbcb
+5. @must **Summaries come from agents, not from people.** The texts of the inner levels (L1, L0 and
+   the year) are written only as `SummaryWritten` events by an agent.
+   - watch: `apps/api/src/summaries.ts`
+   - pin: 151fdb9d051a
+6. @must **plan.json is a contract.** `packages/schema/src/plan.schema.json` must not change without
    `prototype/plan-map.html` and `apps/web` still working. A schema change needs an ADR.
+   - watch: `packages/schema/src/plan.schema.json`
+   - pin: 93b9a21eaadb
 7. **No real data in the repository.** `data/plan.mock.json` is fictional.
-8. **MCP tools hold no rules.** A tool calls the REST route with the same token. A new capability
+8. @must **MCP tools hold no rules.** A tool calls the REST route with the same token. A new capability
    is a REST route first, then a tool.
+   - watch: `apps/api/src/mcp.ts`
+   - pin: 428237ea362c
 9. **The realm is not re-implemented here.** People, invitations, roles, agents and keys belong to
    the baseworks services (auth, org, iam); clave calls them through `@baseworks/org`,
    `@baseworks/iam` and `@baseworks/auth` and adds no rules on top.
-10. **Billing and plan limits are not in this repository.** clave-api loads extensions
+10. @never **Put billing or plan limits in this repository.** clave-api loads extensions
     (`APP_EXTENSIONS`, `apps/api/src/extensions.ts`); a hosted deployment adds billing that way.
     A change an extension needs goes here as a generic extension point, never as billing logic.
+    - watch: `apps/api/src/extensions.ts`
+    - pin: ecb8bf13951f
+11. @decided **An agent's claim is a lease:** 15 minutes by default, one hour at most. An expired
+    lease is dropped when a request reads the items, not by a timer.
+    - source: docs/adr/0007-claim-lease.md
+    - because: A sweeper inside the api does not know which organizations have items, starts over at
+      every restart and writes twice with several replicas.
+    - until: A scheduler can call the same function.
+    - watch: `apps/api/src/domain/claim.ts`, `apps/api/src/lease.ts`
+    - pin: 514e7083bc63
+12. @fact clave-api refuses to start when it is given `FOLDBASE_JWT_SECRET` or `JWT_SECRET`.
+    - source: apps/api/src/main.ts
+    - watch: `apps/api/src/main.ts`
+    - pin: 037caf8ecd4a
 
 ## Layout
 
@@ -86,6 +114,20 @@ Add a command here and to the `justfile` together.
   `docs/DESIGN.md` and go on.
 - Never commit secrets: `.env`, `.env.local`, `selfhost/.env`, `infra/realm/.env` and `bwt_`
   tokens stay out of the repository.
+
+## Modus
+
+Files that start with `<!-- modus 0.1 -->`, such as this one, hold statements that name the files
+they depend on ([Modus](https://github.com/dotlabshq/modus)).
+
+- Before a work plan: `modus query --type must,never,decided` and
+  `modus query --watching <files to change>`. Put the result in the plan.
+- After a change: `modus stale`. Read each listed statement against the code, correct it if it is
+  wrong, then `modus confirm FILE:LINE`.
+- Before a push: `modus validate && modus stale --fail` must be clean.
+- Never confirm a statement you did not read; never edit `pin` by hand.
+- If `modus` is not found, try `~/.local/bin/modus`.
+- Do not rewrite a `@must`, `@never` or `@decided`. Ask first.
 
 ## Do not
 
