@@ -60,3 +60,6 @@
 .setup-kind.k-gotcha{color:var(--bad);border-color:var(--bad)}
 .setup-memtext{flex-basis:100%;font-size:13px}
 .setup-inline form{display:inline;margin-right:10px}
+/* Sayısal ölçü (ADR-0016): üç alan tek satırda, çerçevesiz bir grup. */
+.setup-form fieldset.setup-measure{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;border:0;border-top:1px dashed var(--line);margin:4px 0 0;padding:8px 0 0;min-width:0}
+.setup-form fieldset.setup-measure legend{font-size:12px;color:var(--fg);padding:0 6px 0 0;float:left;width:100%;margin-bottom:2px}

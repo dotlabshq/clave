@@ -3,6 +3,43 @@
 Versions of the clave-api and clave-web images (`ghcr.io/dotlabshq/clave-api`, `clave-web`); both
 move together. The command line tool (`@dotlabshq/clave`) and the plugins have their own versions.
 
+## 0.20.0
+
+A new look for the panel's Board, System and Map, and goals you can measure with a number.
+
+### Added
+
+- Goals can carry a numeric measure: a unit, a start value and a target value
+  ([ADR-0016](docs/adr/0016-goal-measure-capacity-events.md)). `clave_measure_goal` and
+  `POST /goals/:fy/:key/measurements` record a measurement; owners, admins, the lead of the goal's
+  unit and that unit's agents may record. A goal with a measurement takes its progress from the last
+  one; without one, progress comes from reported progress or closed items, as before.
+- Capacity: how many items a project or an agent can carry at once (project settings,
+  `clave_update_agent`). The panel shows the load against it. It is a guide and limits nothing.
+- Settings: the measure and a form to record a measurement on a goal, capacity on a project and on an
+  agent.
+- Panel, **System**: projects around the organization with their load, the agents working in each
+  project, open agent windows and the events of the last 7 days. The scene zooms and pans, and
+  projects can be dragged; their places are remembered in the browser.
+- Panel, **Map**: an island for each business line shows progress by the selected quarter, from the
+  line's measured goals or else the quarter's summary. The year grid is the other view. More than 6
+  business lines, or a narrow screen, keep the grid.
+- Panel, **Board**: five lanes (Planned, In progress, Running, Waiting, Done), a Start action on
+  cards and an optional harbor scene.
+- `plan.json`: `measure` on goals, `load` on projects and agents, `at` (ISO time) on journal and
+  evidence rows, and `events[]`, the events of the last 7 days.
+
+### Changed
+
+- The Map opens on the islands when the organization has 1 to 6 business lines; **Year grid** switches
+  back, and the choice is remembered in the browser.
+- On the Board an item an agent holds sits in **Running** and cannot be dragged.
+
+### Upgrading
+
+No settings change. The read models get new columns when clave-api starts; existing goals have no
+measure and existing projects and agents have no capacity until you set them.
+
 ## 0.19.2
 
 ### Fixed

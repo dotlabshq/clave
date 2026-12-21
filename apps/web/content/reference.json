@@ -8,7 +8,7 @@
       "version": "0.2.0"
     },
     "instructions": "clave is a company's plan map: years → quarters → units → items; items link to goals. Values: status planned|active|done|cancelled, type milestone|ongoing. Every call works as one of your agents: the default agent you chose when you connected, or the one you name. Start every conversation with clave_session_start { project, as: \"<team>\" } (e.g. as: \"software\"): the session then works as <team>@<your handle> (created the first time; the organization may ask an owner or admin to approve it, then tools say agent_pending_approval). Pass topic too: a few words on what this conversation is about, so people can tell your windows apart. It returns the brief, memory, your open items, questions to you, a cursor and worker, this window's key; catch up later with clave_my_updates { since } and leave what the next session needs with clave_remember. Sessions can end at any time (a restart): the next calls then run as your default agent until you call clave_session_start again with that worker key, which brings back your role, project and place. Several agents in one window: pass as on clave_claim_item, clave_report_progress, clave_finish_item, clave_comment_item, clave_add_evidence and the like. Decisions, answers and review are for people, in clave itself: clave_request_approval and clave_ask return a link to give the person. Before creating items, look up unit, goal and project keys with clave_list_units, clave_list_goals and clave_list_projects. Agents pull work: clave_list_items { claimable: true } → clave_claim_item → clave_report_progress (renews the lease) → clave_finish_item; review is for people. Leave structured evidence with clave_add_evidence (commit, pr, url, test, session; at most 20 per item); discussion goes to the journal with clave_comment_item; via says which surface. Approval (ADR-0010): before a step that touches prod, publishes externally or deletes (Class A), or when you are unsure (confidence < 0.7, Class B), write a structured proposal with clave_request_approval and wait; use clave_ask for questions. While waiting the lease does not run; the decision or answer shows in the clave_get_item journal and in the item's allowed list. Agents check clave_inbox too: questions other agents asked you (answer them). clave_ask { to } and clave_handoff_item go to the project's ask and handoff targets (clave_get_project_settings); clave_whoami lists project freezes, and a frozen project refuses Class A requests. Each item's allowed field lists the steps you may take. Agents write summaries: clave_list_stale_summaries → clave_write_summary for each node (L1 first, then L0, then year). Setup tools (clave_get_setup, clave_add_/update_ year, line, unit, project, goal, clave_archive_setup, clave_restore_setup) work for the agents of org owners and admins.",
-    "toolCount": 55,
+    "toolCount": 56,
     "tools": [
       {
         "name": "clave_whoami",
@@ -193,7 +193,7 @@
         ],
         "source": {
           "title": "Goals",
-          "description": "A year's company goals (their id is the `goal` field when you create an item) and their progress; owner unit, description and target when set."
+          "description": "A year's company goals (their id is the `goal` field when you create an item) and their progress; owner unit, description and target when set. A goal with a numeric measure also has measure { unit, start, target, value, at, series }: record a new value with measure_goal."
         }
       },
       {
@@ -1729,6 +1729,13 @@
             "type": "object",
             "constraints": "",
             "description": "{ write: members | agents | leads }."
+          },
+          {
+            "name": "capacity",
+            "required": false,
+            "type": "object",
+            "constraints": "",
+            "description": "How many items the project carries at once (1–999), or null. Shown as load in plan.json; never blocks work; a sub-project does not inherit it."
           }
         ],
         "inputSchema": {
@@ -1818,6 +1825,19 @@
                   "type": "null"
                 }
               ]
+            },
+            "capacity": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 999
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "How many items the project carries at once; shown as load, never blocks work; not inherited"
             }
           },
           "required": [
@@ -4278,6 +4298,13 @@
             "description": "What it does (≤300 chars)."
           },
           {
+            "name": "capacity",
+            "required": false,
+            "type": "object",
+            "constraints": "",
+            "description": "How many items the agent carries at once (1–999), or null. Shown as load in plan.json; never blocks work."
+          },
+          {
             "name": "state",
             "required": false,
             "type": "\"removed\"",
@@ -4310,6 +4337,19 @@
             "description": {
               "type": "string",
               "maxLength": 300
+            },
+            "capacity": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 999
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "How many items the agent carries at once; shown as load, never blocks work; null clears it"
             },
             "state": {
               "type": "string",
@@ -4608,6 +4648,13 @@
             "type": "string",
             "constraints": "0–140 chars",
             "description": "Optional, up to 140 characters: how it is measured."
+          },
+          {
+            "name": "measure",
+            "required": false,
+            "type": "object",
+            "constraints": "",
+            "description": "Optional numeric measure { unit, start, target }: progress then comes from measured values (measure_goal), not from finished items. target below start means the goal goes down; null removes it."
           }
         ],
         "inputSchema": {
@@ -4641,6 +4688,36 @@
               "type": "string",
               "maxLength": 140,
               "description": "How it is measured, e.g. \"30 paying orgs\""
+            },
+            "measure": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "unit": {
+                      "type": "string",
+                      "maxLength": 16,
+                      "description": "Short unit, e.g. \"orgs\", \"$k\", \"ms\""
+                    },
+                    "start": {
+                      "type": "number",
+                      "description": "Value at the start, default 0"
+                    },
+                    "target": {
+                      "type": "number",
+                      "description": "Value to reach; below start for a goal that goes down"
+                    }
+                  },
+                  "required": [
+                    "target"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Numeric measure: progress then comes from measure_goal values, not from finished items; null removes it"
             }
           },
           "required": [
@@ -4735,6 +4812,13 @@
             "type": "string",
             "constraints": "0–140 chars",
             "description": "Optional, up to 140 characters: how it is measured."
+          },
+          {
+            "name": "measure",
+            "required": false,
+            "type": "object",
+            "constraints": "",
+            "description": "Optional numeric measure { unit, start, target }: progress then comes from measured values (measure_goal), not from finished items. target below start means the goal goes down; null removes it."
           }
         ],
         "inputSchema": {
@@ -4772,6 +4856,36 @@
               "type": "string",
               "maxLength": 140,
               "description": "How it is measured, e.g. \"30 paying orgs\""
+            },
+            "measure": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "unit": {
+                      "type": "string",
+                      "maxLength": 16,
+                      "description": "Short unit, e.g. \"orgs\", \"$k\", \"ms\""
+                    },
+                    "start": {
+                      "type": "number",
+                      "description": "Value at the start, default 0"
+                    },
+                    "target": {
+                      "type": "number",
+                      "description": "Value to reach; below start for a goal that goes down"
+                    }
+                  },
+                  "required": [
+                    "target"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Numeric measure: progress then comes from measure_goal values, not from finished items; null removes it"
             }
           },
           "required": [
@@ -4805,6 +4919,118 @@
         "source": {
           "title": "Update goal",
           "description": "Changes the title, business line, owner unit, description and target; key and year stay. A field left out keeps its value; \"\" clears unit, description or target. Owner/admin."
+        }
+      },
+      {
+        "name": "clave_measure_goal",
+        "group": "Setup",
+        "summary": "Record the current value of a goal that has a numeric measure. Progress becomes (value − start) / (target − start), clamped to 0–100. A correction is a new measurement; nothing is deleted.",
+        "who": "Owner or admin, the lead of the goal's unit, and that unit's agents. No approval needed.",
+        "readOnly": false,
+        "idempotent": false,
+        "rest": [
+          "POST /goals/:fy/:key/measurements"
+        ],
+        "params": [
+          {
+            "name": "fy",
+            "required": true,
+            "type": "string",
+            "constraints": "pattern ^\\d{4}$",
+            "description": "Fiscal year."
+          },
+          {
+            "name": "key",
+            "required": true,
+            "type": "string",
+            "constraints": "",
+            "description": "Goal key (list_goals)."
+          },
+          {
+            "name": "value",
+            "required": true,
+            "type": "number",
+            "constraints": "",
+            "description": "The measured value, in the goal's unit."
+          },
+          {
+            "name": "at",
+            "required": false,
+            "type": "string",
+            "constraints": "0–40 chars",
+            "description": "Optional ISO 8601 time of the measurement; default now, not in the future."
+          },
+          {
+            "name": "note",
+            "required": false,
+            "type": "string",
+            "constraints": "0–200 chars",
+            "description": "Optional, up to 200 characters: where the number comes from."
+          }
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "fy": {
+              "type": "string",
+              "pattern": "^\\d{4}$",
+              "description": "Fiscal year, e.g. \"2026\""
+            },
+            "key": {
+              "type": "string",
+              "description": "Goal id (list_goals)"
+            },
+            "value": {
+              "type": "number",
+              "description": "The measured value, in the goal's unit"
+            },
+            "at": {
+              "type": "string",
+              "maxLength": 40,
+              "description": "When it was measured (ISO 8601); default now, not in the future"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Where the number comes from"
+            }
+          },
+          "required": [
+            "fy",
+            "key",
+            "value"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "example": {
+          "call": {
+            "fy": "2026",
+            "key": "30-paying-accounts",
+            "value": 12,
+            "note": "Billing export, 21 Dec"
+          },
+          "result": {
+            "fy": "2026",
+            "key": "30-paying-accounts",
+            "value": 12,
+            "at": "2026-12-21T16:40:00.000Z",
+            "unit": "accounts",
+            "target": 30,
+            "progress": 40
+          }
+        },
+        "errors": [
+          "not_found",
+          "archived",
+          "goal_not_measurable",
+          "forbidden",
+          "invalid_value",
+          "invalid_at"
+        ],
+        "source": {
+          "title": "Measure goal",
+          "description": "Record the current value of a goal that has a numeric measure (list_goals shows measure { unit, start, target }): progress is then (value - start) / (target - start). A correction is a new measurement; nothing is deleted. Owner, admin, the lead of the goal's unit and that unit's agents; no approval needed."
         }
       },
       {
@@ -5106,7 +5332,7 @@
   },
   "rest": {
     "base": "https://clave.one/v1/mcp",
-    "routeCount": 86,
+    "routeCount": 88,
     "routes": [
       {
         "method": "GET",
@@ -6093,6 +6319,39 @@
       },
       {
         "method": "GET",
+        "path": "/goals/:fy/:key/measurements",
+        "group": "Setup",
+        "summary": "A goal's numeric measure and every recorded measurement, oldest first (ADR-0016). {fy, key, measure, canMeasure, measurements[{value, at, note, by}]}.",
+        "auth": "Bearer + org.",
+        "body": null,
+        "errors": [],
+        "mcp": []
+      },
+      {
+        "method": "POST",
+        "path": "/goals/:fy/:key/measurements",
+        "group": "Setup",
+        "summary": "Record a measurement of a goal that has a numeric measure; progress becomes (value − start) / (target − start). A correction is a new measurement.",
+        "auth": "Bearer + org; owner, admin, the lead of the goal's unit and that unit's agents.",
+        "body": {
+          "value": 12,
+          "at": "",
+          "note": ""
+        },
+        "errors": [
+          "not_found",
+          "archived",
+          "goal_not_measurable",
+          "forbidden",
+          "invalid_value",
+          "invalid_at"
+        ],
+        "mcp": [
+          "clave_measure_goal"
+        ]
+      },
+      {
+        "method": "GET",
         "path": "/projects/:key/memory",
         "group": "Context",
         "summary": "Brief and memory of a project and its parent (ADR-0013). ?kind, ?q, ?all=1. {note, brief, memories, canWrite, canManage}.",
@@ -7047,6 +7306,26 @@
     "agent_required": {
       "status": 403,
       "meaning": "Only an agent (a session started with as) can do this."
+    },
+    "goal_not_measurable": {
+      "status": 409,
+      "meaning": "The goal has no numeric measure; an owner or admin sets one first."
+    },
+    "invalid_measure": {
+      "status": 400,
+      "meaning": "measure needs a numeric target that differs from start, and a unit of at most 16 characters."
+    },
+    "invalid_value": {
+      "status": 400,
+      "meaning": "value must be a number."
+    },
+    "invalid_at": {
+      "status": 400,
+      "meaning": "at must be a time that is not in the future."
+    },
+    "invalid_capacity": {
+      "status": 400,
+      "meaning": "capacity must be a whole number from 1 to 999, or null."
     }
   }
 }

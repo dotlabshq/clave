@@ -36,7 +36,7 @@ export const projects = defineProjection('clave_projects', Project, (on) => ({
   // ADR-0013: ayarlar; dizi/nesne alanları JSON metin. Miras ve doğrulama API'de (project-settings.ts).
   ProjectSettingsChanged: on.ProjectSettingsChanged.upsert((e) => ({
     lead: e.lead, reviewer: e.reviewer, ask_targets: asJson(e.askTargets), handoff_targets: asJson(e.handoffTargets),
-    approvers: asJson(e.approvers), freeze: asJson(e.freeze), memory_policy: asJson(e.memory), has_settings: 1,
+    approvers: asJson(e.approvers), freeze: asJson(e.freeze), memory_policy: asJson(e.memory), capacity: e.capacity, has_settings: 1,
   })),
   ProjectBriefWritten: on.ProjectBriefWritten.upsert((e) => ({ brief: e.text, brief_by: e.by, brief_at: e.at })),
   ProjectArchived: on.ProjectArchived.upsert(() => ({ archived: 1 })),
@@ -44,7 +44,7 @@ export const projects = defineProjection('clave_projects', Project, (on) => ({
 }), {
   columns: {
     line: 'text', repo: 'text', parent: 'text', archived: 'integer', lead: 'text', reviewer: 'text', ask_targets: 'text',
-    handoff_targets: 'text', approvers: 'text', freeze: 'text', memory_policy: 'text', has_settings: 'integer',
+    handoff_targets: 'text', approvers: 'text', freeze: 'text', memory_policy: 'text', has_settings: 'integer', capacity: 'integer',
     brief: 'text', brief_by: 'text', brief_at: 'integer',
   },
 })
@@ -69,11 +69,13 @@ export const labels = defineProjection('clave_labels', Label, (on) => ({
 }), { columns: { archived: 'integer' } })
 
 export const goals = defineProjection('clave_goals', Goal, (on) => ({
-  GoalDefined: on.GoalDefined.upsert((e) => ({ slug: e.key, fiscal_year: e.fiscalYear, line: e.line, title: e.title, unit: e.unit, description: e.description, target: e.target })),
+  GoalDefined: on.GoalDefined.upsert((e) => ({ slug: e.key, fiscal_year: e.fiscalYear, line: e.line, title: e.title, unit: e.unit, description: e.description, target: e.target, measure: asJson(e.measure) })),
   GoalProgressReported: on.GoalProgressReported.upsert((e) => ({ progress: e.progress })),
+  // ADR-0016: satır son ölçümü taşır; dönem serisi olay akışından okunur (plan.ts).
+  GoalMeasured: on.GoalMeasured.upsert((e) => ({ measured_value: e.value, measured_at: e.at })),
   GoalArchived: on.GoalArchived.upsert(() => ({ archived: 1 })),
   GoalRestored: on.GoalRestored.upsert(() => ({ archived: 0 })),
-}), { columns: { progress: 'real', archived: 'integer', unit: 'text', description: 'text', target: 'text' } })
+}), { columns: { progress: 'real', archived: 'integer', unit: 'text', description: 'text', target: 'text', measure: 'text', measured_value: 'real', measured_at: 'integer' } })
 
 export const agents = defineProjection('clave_agents', Agent, (on) => ({
   AgentRegistered: on.AgentRegistered.upsert((e) => ({
@@ -84,8 +86,9 @@ export const agents = defineProjection('clave_agents', Agent, (on) => ({
   AgentSuspended: on.AgentSuspended.upsert((e) => ({ state: 'suspended', suspended_reason: e.reason })),
   AgentResumed: on.AgentResumed.upsert(() => ({ state: 'active' })),
   AgentRemoved: on.AgentRemoved.upsert((e) => ({ state: 'removed', removed_at: e.at })),
+  AgentCapacitySet: on.AgentCapacitySet.upsert((e) => ({ capacity: e.capacity })),
   // Yeniden kayıt (kaldırılmış ad): satır yeni kayıt gibi dolar.
-}), { columns: { tools: 'text', removed_at: 'integer' } })
+}), { columns: { tools: 'text', removed_at: 'integer', capacity: 'integer' } })
 
 export const sessions = defineProjection('clave_sessions', Session, (on) => ({
   SessionStarted: on.SessionStarted.upsert((e) => ({ person: e.person, agent: e.agent, project: e.project, client: e.client, credential: e.credential, topic: e.topic, worker: e.worker, started_at: e.at, ended_at: null, end_reason: null })),

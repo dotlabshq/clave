@@ -12,6 +12,7 @@ import { actorOf } from './principal'
 import { actorCtx } from './approvals'
 import { isUserRef, resolvePerson, type Resolver } from './people-refs'
 import { Invalid, emit, str, text, version } from './setup'
+import { capacityOf } from './load'
 
 const LIMIT = 10_000
 const MAX_REFS = 20
@@ -25,18 +26,20 @@ export type Settings = {
   askTargets: string[] | null; handoffTargets: string[] | null
   approvers: { classA: string[] | null; classB: string[] | null }
   freeze: Freeze | null; memory: MemoryPolicy | null
+  /** ADR-0016: aynı anda yürüyen iş sayısı; miras alınmaz. */
+  capacity: number | null
 }
 export type Effective = {
   lead: string | null; reviewer: string | null; askTargets: string[]; handoffTargets: string[]
-  approvers: { classA: string[]; classB: string[] }; freeze: Freeze; memory: MemoryPolicy
+  approvers: { classA: string[]; classB: string[] }; freeze: Freeze; memory: MemoryPolicy; capacity: number | null
 }
 
 export const EMPTY: Settings = {
-  lead: null, reviewer: null, askTargets: null, handoffTargets: null, approvers: { classA: null, classB: null }, freeze: null, memory: null,
+  lead: null, reviewer: null, askTargets: null, handoffTargets: null, approvers: { classA: null, classB: null }, freeze: null, memory: null, capacity: null,
 }
 const DEFAULTS: Effective = {
   lead: null, reviewer: null, askTargets: [], handoffTargets: [], approvers: { classA: [], classB: [] },
-  freeze: { on: false, reason: '', until: null }, memory: { write: 'members', rulesNeedApproval: true },
+  freeze: { on: false, reason: '', until: null }, memory: { write: 'members', rulesNeedApproval: true }, capacity: null,
 }
 
 const json = <T>(v: unknown, fallback: T): T => {
@@ -46,7 +49,7 @@ const ownOf = (r: Row): Settings => Number(r.has_settings ?? 0) !== 1 ? EMPTY : 
   lead: str(r.lead) || null, reviewer: str(r.reviewer) || null,
   askTargets: json<string[] | null>(r.ask_targets, null), handoffTargets: json<string[] | null>(r.handoff_targets, null),
   approvers: json(r.approvers, { classA: null, classB: null }), freeze: json<Freeze | null>(r.freeze, null),
-  memory: json<MemoryPolicy | null>(r.memory_policy, null),
+  memory: json<MemoryPolicy | null>(r.memory_policy, null), capacity: capacityOf(r.capacity),
 }
 
 export type ProjectSettings = Map<string, { own: Settings; parent: string | null; archived: boolean }>
@@ -78,6 +81,7 @@ export function effectiveSettings(all: ProjectSettings, key: string): Effective 
       classB: pick('approvers.classB', me.approvers.classB, up.approvers.classB, DEFAULTS.approvers.classB),
     },
     freeze: pick('freeze', me.freeze, up.freeze, DEFAULTS.freeze), memory: pick('memory', me.memory, up.memory, DEFAULTS.memory),
+    capacity: pick('capacity', me.capacity, null, DEFAULTS.capacity),   // ADR-0016: sub-project miras almaz
     from,
   }
 }
@@ -137,6 +141,10 @@ async function apply(cur: Settings, b: Record<string, unknown>, resolve: Resolve
       if (until !== null && (!Number.isInteger(until) || until <= now)) throw new Invalid('invalid_freeze', 'freeze.until must be a future time (epoch ms)')
       next.freeze = { on, reason: text(f.reason ?? '', 'reason', on ? 1 : 0, 200), until: on ? until : null }
     }
+  }
+  if ('capacity' in b) {
+    if (b.capacity !== null && capacityOf(b.capacity) === null || Number(b.capacity) > 999) throw new Invalid('invalid_capacity', 'capacity must be a whole number from 1 to 999, or null')
+    next.capacity = capacityOf(b.capacity)
   }
   if ('memory' in b) {
     if (b.memory === null) next.memory = null

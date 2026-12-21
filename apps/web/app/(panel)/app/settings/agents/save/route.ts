@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
   const v = (k: string) => String(f.get(k) ?? "").trim();
   const op = v("op");
   const cmd: Record<string, [string, string, unknown]> = {
-    profile: ["PATCH", `/agents/${enc(v("agent"))}`, { unit: v("unit"), kind: v("kind"), description: v("description") }],
+    profile: ["PATCH", `/agents/${enc(v("agent"))}`, { unit: v("unit"), kind: v("kind"), description: v("description"), capacity: v("capacity") === "" ? null : Number(v("capacity")) }],
     end_session: ["POST", `/agents/sessions/${enc(v("session"))}/end`, {}],
     remove: ["POST", `/agents/${enc(v("agent"))}/remove`, {}],
   };

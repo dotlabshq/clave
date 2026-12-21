@@ -13,6 +13,9 @@ export async function POST(req: NextRequest) {
   const op = v("op");
   const back = v("back").startsWith("/app/welcome") ? v("back") : null;
   const to = (q: string, section: string) => (back ? `${back}${back.includes("?") ? "&" : "?"}${q}` : `/app/settings/plan?${q}#${section}`);
+  // Sayısal ölçü (ADR-0016): hedef değer boşsa ölçü yok (null); bozuk sayı API'de invalid_measure olur.
+  const num = (k: string) => (v(k) === "" ? null : Number(v(k).replace(",", ".")));
+  const measure = v("m_target") === "" ? null : { unit: v("m_unit"), start: num("m_start") ?? 0, target: num("m_target") };
   const cmd: Record<string, [string, string, unknown, string]> = {
     "year-add": ["POST", "/years", { fy: v("fy") }, "calendar"],
     "unit-add": ["POST", "/units", { name: v("name"), lead: v("lead"), members: v("members") }, "units"],
@@ -21,8 +24,9 @@ export async function POST(req: NextRequest) {
     "line-edit": ["PUT", `/lines/${enc(v("key"))}`, { name: v("name"), sub: v("sub") }, "business-lines"],
     "project-add": ["POST", "/projects", { name: v("name"), sub: v("sub"), line: v("line"), repo: v("repo"), parent: v("parent") }, "projects"],
     "project-edit": ["PUT", `/projects/${enc(v("key"))}`, { name: v("name"), sub: v("sub"), line: v("line"), repo: v("repo"), parent: v("parent") }, "projects"],
-    "goal-add": ["POST", "/goals", { fy: v("fy"), line: v("line"), title: v("title"), unit: v("unit"), description: v("description"), target: v("target") }, "goals"],
-    "goal-edit": ["PUT", `/goals/${enc(v("fy"))}/${enc(v("key"))}`, { line: v("line"), title: v("title"), unit: v("unit"), description: v("description"), target: v("target") }, "goals"],
+    "goal-add": ["POST", "/goals", { fy: v("fy"), line: v("line"), title: v("title"), unit: v("unit"), description: v("description"), target: v("target"), measure }, "goals"],
+    "goal-edit": ["PUT", `/goals/${enc(v("fy"))}/${enc(v("key"))}`, { line: v("line"), title: v("title"), unit: v("unit"), description: v("description"), target: v("target"), measure }, "goals"],
+    "goal-measure": ["POST", `@/goals/${enc(v("fy"))}/${enc(v("key"))}/measurements`, { value: num("value"), ...(v("at") ? { at: `${v("at")}T12:00:00Z` } : {}), note: v("note") }, "goals"],
     // Label'lar (ADR-0012) /setup altında değil: yol `@` ile başlar, API köküne gider.
     "label-add": ["POST", "@/labels", { key: v("key"), color: v("color"), description: v("description") }, "labels"],
     "label-edit": ["PUT", `@/labels/${enc(v("key"))}`, { color: v("color"), description: v("description") }, "labels"],

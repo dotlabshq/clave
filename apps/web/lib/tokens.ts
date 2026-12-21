@@ -6,7 +6,7 @@ export type Token = { id: string; name: string; key_prefix: string; created_at: 
 /** id = name@handle (sahipli) ya da yalnız name (eski kayıt); owner kişinin referansı. */
 export type AgentSession = { id: string; person: string; agent: string; project: string | null; client: string; credential: string | null; started_at: number; live: boolean; last_seen: number | null };
 /** #174: plandaki profil; onay ve askı org'un Agents sekmesinde (org-service), bağlantılar kişinin iam Agents sayfasında. */
-export type AgentRow = { id: string; name: string; handle: string; owner: string | null; unit: string; kind: string; description: string; sessions: AgentSession[] };
+export type AgentRow = { id: string; name: string; handle: string; owner: string | null; unit: string; kind: string; description: string; capacity?: number | null; sessions: AgentSession[] };
 
 export const KIND: Record<string, string> = { worker: "worker", unit: "unit", research: "research", periodic: "periodic" };
 

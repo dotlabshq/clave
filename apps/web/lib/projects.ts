@@ -2,13 +2,15 @@
 // project listesi (sub-project ağacı, etkin freeze).
 import { orgApi } from "@/lib/setup";
 
-export type ProjectRow = { id: string; name: string; sub: string; line: string | null; repo: string | null; parent?: string; freeze?: { reason: string; until: number | null }; archived?: true };
+export type ProjectRow = { id: string; name: string; sub: string; line: string | null; repo: string | null; parent?: string; freeze?: { reason: string; until: number | null }; load?: { used: number; capacity: number | null }; archived?: true };
 type Refs = string[] | null;
 export type SettingsView = {
   lead: string | null; reviewer: string | null; askTargets: Refs; handoffTargets: Refs;
   approvers: { classA: Refs; classB: Refs };
   freeze: { on: boolean; reason: string; until: number | null } | null;
   memory: { write: "members" | "agents" | "leads"; rulesNeedApproval: boolean } | null;
+  /** Aynı anda yürüyen iş sayısı (ADR-0016); null: kapasite yok. Sub-project miras almaz. */
+  capacity: number | null;
 };
 /** Etkin değer: miras ve varsayılan uygulanmış; boş alan yok. */
 export type EffectiveView = Omit<SettingsView, "freeze" | "memory" | "askTargets" | "handoffTargets" | "approvers"> & {

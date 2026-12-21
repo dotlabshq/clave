@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 const OK: Record<string, string> = {
   "year-add": "Year added to the calendar.", "unit-add": "Unit added.", "unit-edit": "Unit updated.",
-  "line-add": "Business line added.", "line-edit": "Business line updated.", "goal-add": "Goal added.", "goal-edit": "Goal updated.",
+  "line-add": "Business line added.", "line-edit": "Business line updated.", "goal-add": "Goal added.", "goal-edit": "Goal updated.", "goal-measure": "Measurement recorded.",
   "project-add": "Project added.", "project-edit": "Project updated.", "label-add": "Label added.", "label-edit": "Label updated.",
   "label-archive": "Label archived.", "label-restore": "Label restored.",
   "unit-archive": "Unit archived.", "line-archive": "Business line archived.", "project-archive": "Project archived.", "goal-archive": "Goal archived.",
@@ -54,7 +54,10 @@ function Archive({ kind, keyValue, fy, block, open = 0, moveTo = [] }: {
 }
 
 /** Hedefin isteğe bağlı alanları (ADR-0014): sahip birim, ölçü, açıklama. */
-function GoalExtras({ units, unit = "", target = "", description = "" }: { units: Array<{ key: string; name: string }>; unit?: string; target?: string; description?: string }) {
+type Measure = { unit: string; start: number; target: number } | null;
+const fmtN = (n: number) => new Intl.NumberFormat("en", { maximumFractionDigits: 2 }).format(n);
+
+function GoalExtras({ units, unit = "", target = "", description = "", measure = null }: { units: Array<{ key: string; name: string }>; unit?: string; target?: string; description?: string; measure?: Measure }) {
   return (
     <>
       <label>Owner unit
@@ -65,6 +68,12 @@ function GoalExtras({ units, unit = "", target = "", description = "" }: { units
       </label>
       <label className="wide">Target<input name="target" maxLength={140} defaultValue={target} placeholder="How it is measured, e.g. 30 paying orgs (optional)" /></label>
       <label className="wide">Description<input name="description" maxLength={500} defaultValue={description} placeholder="Why it matters, what it covers (optional)" /></label>
+      <fieldset className="wide setup-measure">
+        <legend>Numeric measure <span className="setup-meta">optional: with it, progress comes from measurements instead of closed items</span></legend>
+        <label>Measured in<input name="m_unit" maxLength={16} defaultValue={measure?.unit ?? ""} placeholder="orgs, %, GW" /></label>
+        <label>Start value<input name="m_start" type="number" step="any" defaultValue={measure ? measure.start : ""} placeholder="0" /></label>
+        <label>Target value<input name="m_target" type="number" step="any" defaultValue={measure ? measure.target : ""} placeholder="Empty: no numeric measure" /></label>
+      </fieldset>
     </>
   );
 }
@@ -341,8 +350,25 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
                   <ul className="setup-list">
                     {goals.map((g) => (
                       <li key={g.key}>
-                        <b>{g.title}</b><span className="setup-meta">{[lineName[g.line] ?? g.line, g.unit && `owner ${unitName[g.unit] ?? g.unit}`, g.target && `target: ${g.target}`].filter(Boolean).join(" · ")}</span><code>{g.key}</code>
+                        <b>{g.title}</b><span className="setup-meta">{[lineName[g.line] ?? g.line, g.unit && `owner ${unitName[g.unit] ?? g.unit}`, g.target && `target: ${g.target}`,
+                          g.measure && (open.measured[`${g.fy}/${g.key}`]?.value != null
+                            ? `measured ${fmtN(open.measured[`${g.fy}/${g.key}`]!.value!)} / ${fmtN(g.measure.target)} ${g.measure.unit} (${open.measured[`${g.fy}/${g.key}`]!.progress}%)`
+                            : `measure ${fmtN(g.measure.start)} → ${fmtN(g.measure.target)} ${g.measure.unit}, not measured yet`)].filter(Boolean).join(" · ")}</span><code>{g.key}</code>
                         {g.description && <p className="setup-hint">{g.description}</p>}
+                        {g.measure && (
+                          <details>
+                            <summary>Record a measurement</summary>
+                            <form className="setup-form" method="post" action="/app/settings/plan/save">
+                              <Op op="goal-measure" keyValue={g.key} />
+                              <input type="hidden" name="fy" value={g.fy} />
+                              <label>Value{g.measure.unit ? ` (${g.measure.unit})` : ""}<input name="value" type="number" step="any" required /></label>
+                              <label>Measured on<input name="at" type="date" /></label>
+                              <label className="wide">Note<input name="note" maxLength={200} placeholder="Where the number comes from (optional)" /></label>
+                              <button className="app-btn">Record</button>
+                            </form>
+                            <p className="setup-hint">A correction is a new measurement; the latest one sets the goal&apos;s progress. Agents record with <code>clave_measure_goal</code>.</p>
+                          </details>
+                        )}
                         <details>
                           <summary>Edit</summary>
                           <form className="setup-form" method="post" action="/app/settings/plan/save">
@@ -352,7 +378,7 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
                             <label>Business line
                               <select name="line" defaultValue={g.line}>{lineOpts(g.line).map((l) => <option key={l.key} value={l.key}>{l.name}</option>)}</select>
                             </label>
-                            <GoalExtras units={unitOpts(g.unit)} unit={g.unit} target={g.target} description={g.description} />
+                            <GoalExtras units={unitOpts(g.unit)} unit={g.unit} target={g.target} description={g.description} measure={g.measure} />
                             <button className="app-btn">Save</button>
                           </form>
                           <Archive kind="goal" keyValue={g.key} fy={g.fy}

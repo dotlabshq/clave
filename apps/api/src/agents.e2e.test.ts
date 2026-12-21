@@ -68,7 +68,7 @@ describe.skipIf(!ready)('agent\'lar (rol agent\'ları, #174)', () => {
     // Profil: birim ve tür plan modelinin; olmayan birim 400.
     const enc = encodeURIComponent(a.id)
     expect((await call(admin, 'PATCH', `/agents/${enc}`, { unit: 'yok' })).json).toMatchObject({ error: 'invalid_unit' })
-    expect((await call(admin, 'PATCH', `/agents/${enc}`, { unit: 'platform', kind: 'worker', description: 'Plan işleri' })).json).toEqual({ id: a.id, unit: 'platform', kind: 'worker', description: 'Plan işleri' })
+    expect((await call(admin, 'PATCH', `/agents/${enc}`, { unit: 'platform', kind: 'worker', description: 'Plan işleri' })).json).toEqual({ id: a.id, unit: 'platform', kind: 'worker', description: 'Plan işleri', capacity: null })
     expect((await call(admin, 'GET', '/plan.json')).json.agents[a.id]).toMatchObject({ unit: 'platform', kind: 'worker' })
     // Agent agent'ları yönetemez.
     expect((await call(a.token, 'GET', '/agents', undefined, null)).status).toBe(403)

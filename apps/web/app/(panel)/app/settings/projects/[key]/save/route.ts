@@ -21,6 +21,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ key: strin
         : { on: f.has("on"), reason: v("reason"), until: f.has("on") && v("until") ? Date.parse(`${v("until")}Z`) : null },
     },
     memory: { memory: v("write") ? { write: v("write"), rulesNeedApproval: true } : null },
+    capacity: { capacity: v("capacity") === "" ? null : Number(v("capacity")) },
   };
   const back = `/app/settings/projects/${enc(key)}`;
   // Brief ve memory (ADR-0013 faz 3): kendi uçları; memory eylemleri id ile.

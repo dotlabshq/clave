@@ -41,7 +41,7 @@ type Plan = {
   lines: Array<{ id: string; name: string; sub: string; archived?: true }>
   projects: Array<{ id: string; name: string; sub: string; line: string | null; repo: string | null; parent?: string | null; freeze?: { reason: string; until: number | null }; archived?: true }>
   labels?: Array<{ id: string; color: string; description: string; archived?: true }>
-  years: Record<string, { goals: Array<{ id: string; line: string; title: string; progress: number; unit?: string; desc?: string; target?: string; archived?: true }> }>
+  years: Record<string, { goals: Array<{ id: string; line: string; title: string; progress: number; unit?: string; desc?: string; target?: string; measure?: { unit: string; start: number; target: number; value?: number; at?: string; series: Array<{ period: string; value: number; at: string }> }; archived?: true }> }>
   items: Item[]
   agents: Record<string, { unit: string; kind: string; desc?: string }>
 }
@@ -171,7 +171,7 @@ function claveTools(app: () => Hono, web = 'https://clave.one'): McpTool[] {
 
   server.registerTool('list_goals', {
     title: 'Goals',
-    description: 'A year\'s company goals (their id is the `goal` field when you create an item) and their progress; owner unit, description and target when set.',
+    description: 'A year\'s company goals (their id is the `goal` field when you create an item) and their progress; owner unit, description and target when set. A goal with a numeric measure also has measure { unit, start, target, value, at, series }: record a new value with measure_goal.',
     inputSchema: { year: YEAR.optional() },
     annotations: { readOnlyHint: true },
   }, run(async ({ year }: { year?: string }) => {
@@ -328,6 +328,7 @@ function claveTools(app: () => Hono, web = 'https://clave.one'): McpTool[] {
       approvers: z.object({ classA: REFS, classB: REFS }).optional().describe('Who decides Class A / Class B requests; the first one gets them in the inbox'),
       askTargets: REFS.describe('People and agents an ask may go to'), handoffTargets: REFS.describe('People and agents an item may be handed to'),
       memory: z.object({ write: z.enum(['members', 'agents', 'leads']), rulesNeedApproval: z.boolean().optional() }).nullable().optional(),
+      capacity: z.number().int().min(1).max(999).nullable().optional().describe('How many items the project carries at once; shown as load, never blocks work; not inherited'),
     },
     annotations: { idempotentHint: true },
   }, run(async ({ key, ...a }: { key: string } & Record<string, unknown>) => call('PUT', `/projects/${encodeURIComponent(key)}/settings`, a)))
@@ -525,6 +526,8 @@ function claveTools(app: () => Hono, web = 'https://clave.one'): McpTool[] {
     unit: z.string().max(60).optional().describe('Owner unit key (list_units); "" clears it'),
     description: z.string().max(500).optional().describe('Why the goal matters, what it covers'),
     target: z.string().max(140).optional().describe('How it is measured, e.g. "30 paying orgs"'),
+    measure: z.object({ unit: z.string().max(16).optional().describe('Short unit, e.g. "orgs", "$k", "ms"'), start: z.number().optional().describe('Value at the start, default 0'), target: z.number().describe('Value to reach; below start for a goal that goes down') })
+      .nullable().optional().describe('Numeric measure: progress then comes from measure_goal values, not from finished items; null removes it'),
   }
   server.registerTool('get_setup', {
     title: 'Setup',
@@ -569,10 +572,11 @@ function claveTools(app: () => Hono, web = 'https://clave.one'): McpTool[] {
       unit: KEY.optional().describe('Unit key the agent works for'),
       kind: z.enum(['unit', 'worker', 'research', 'periodic']).optional(),
       description: z.string().max(300).optional(),
+      capacity: z.number().int().min(1).max(999).nullable().optional().describe('How many items the agent carries at once; shown as load, never blocks work; null clears it'),
       state: z.enum(['removed']).optional().describe('removed takes it out of the plan'),
     },
     annotations: { destructiveHint: true },
-  }, run(async ({ name, state, ...rest }: { name: string; state?: 'removed'; unit?: string; kind?: string; description?: string }) =>
+  }, run(async ({ name, state, ...rest }: { name: string; state?: 'removed'; unit?: string; kind?: string; description?: string; capacity?: number | null }) =>
     state === 'removed' ? call('POST', `/agents/${encodeURIComponent(name)}/remove`, {}) : call('PATCH', `/agents/${encodeURIComponent(name)}`, rest)))
 
   server.registerTool('add_project', {
@@ -603,6 +607,17 @@ function claveTools(app: () => Hono, web = 'https://clave.one'): McpTool[] {
     annotations: { idempotentHint: true },
   }, run(async ({ fy, key, ...a }: { fy: string; key: string; line: string; title: string }) =>
     call('PUT', `/setup/goals/${encodeURIComponent(fy)}/${encodeURIComponent(key)}`, a)))
+
+  // Ölçüm (ADR-0016): kurulum değil, gerçek; sahip biriminin lideri ve agent'ları da yazar. Düzeltme yeni bir ölçümdür.
+  server.registerTool('measure_goal', {
+    title: 'Measure goal',
+    description: 'Record the current value of a goal that has a numeric measure (list_goals shows measure { unit, start, target }): progress is then (value - start) / (target - start). A correction is a new measurement; nothing is deleted. Owner, admin, the lead of the goal\'s unit and that unit\'s agents; no approval needed.',
+    inputSchema: {
+      fy: YEAR, key: KEY.describe('Goal id (list_goals)'), value: z.number().describe('The measured value, in the goal\'s unit'),
+      at: z.string().max(40).optional().describe('When it was measured (ISO 8601); default now, not in the future'), note: z.string().max(200).optional().describe('Where the number comes from'),
+    },
+  }, run(async ({ fy, key, ...a }: { fy: string; key: string; value: number; at?: string; note?: string }) =>
+    call('POST', `/goals/${encodeURIComponent(fy)}/${encodeURIComponent(key)}/measurements`, a)))
 
   // Arşiv (ADR-0008): silme yok. Birimin açık işi varsa move_to'ya taşınır; diğerlerinde açık iş ya da bağlı kayıt engeldir.
   const archivePath = (a: { kind: string; key: string; fy?: string }) => {

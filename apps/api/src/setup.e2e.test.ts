@@ -112,12 +112,12 @@ describe.skipIf(!ready)('plan kurulumu (gerçek auth + org-service + foldbase)',
     expect(key).toBe('yillik-gelir-20-artsin')
     expect((await call('PUT', `/setup/goals/${fy}/${key}`, { line: 'altyapi', title: 'Gelir %25' })).status).toBe(200)
     // Alanları olmayan (eski biçim) hedef: boş unit/description/target (ADR-0014).
-    expect((await setup()).goals).toEqual([{ key, fy, line: 'altyapi', title: 'Gelir %25', unit: '', description: '', target: '', archived: false }])
+    expect((await setup()).goals).toEqual([{ key, fy, line: 'altyapi', title: 'Gelir %25', unit: '', description: '', target: '', measure: null, archived: false }])
     // Sahip birim, açıklama ve ölçü: geçersiz birim reddedilir; düzenlemede gönderilmeyen alan korunur, "" temizler.
     expect(await (await call('PUT', `/setup/goals/${fy}/${key}`, { line: 'altyapi', title: 'Gelir %25', unit: 'yok' })).json()).toMatchObject({ error: 'invalid_unit' })
     expect((await call('PUT', `/setup/goals/${fy}/${key}`, { line: 'altyapi', title: 'Gelir %25', unit: 'urun-gelistirme', description: 'Yeni müşteriler', target: '30 ödeyen org' })).status).toBe(200)
     expect((await call('PUT', `/setup/goals/${fy}/${key}`, { line: 'altyapi', title: 'Gelir %25', description: '' })).status).toBe(200)
-    expect((await setup()).goals).toEqual([{ key, fy, line: 'altyapi', title: 'Gelir %25', unit: 'urun-gelistirme', description: '', target: '30 ödeyen org', archived: false }])
+    expect((await setup()).goals).toEqual([{ key, fy, line: 'altyapi', title: 'Gelir %25', unit: 'urun-gelistirme', description: '', target: '30 ödeyen org', measure: null, archived: false }])
     const made = await call('POST', '/setup/goals', { fy, line: 'satis', title: 'Destek hızı', unit: 'urun-gelistirme', target: '< 4 saat' })
     expect(made.status).toBe(201)
     expect(await (await call('POST', '/setup/goals', { fy, line: 'satis', title: 'Başka', unit: 'yok' })).json()).toMatchObject({ error: 'invalid_unit' })

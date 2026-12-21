@@ -10,11 +10,12 @@
 // hedeflere referans olduğu için sabit kalır.
 import { Hono, type Context } from 'hono'
 import { FoldBaseError, type EventCatalog, type EventShapes, type FoldBase } from '@baseworks/foldbase'
-import { Calendar, FiscalYear, Goal, Line, Project, Unit, WorkItem, defaultPeriods, streamIds } from '@clave/schema'
+import { Calendar, FiscalYear, Goal, GoalMeasure, Line, Project, Unit, WorkItem, defaultPeriods, streamIds } from '@clave/schema'
 import type { FoldBaseSource } from './foldbase'
 import { actorOf, maySetUp } from './principal'
 import { originMeta } from './origin'
 import { slugify } from './slug'
+import { measureOf, type Measure } from './goal-progress'
 
 const EDITORS = new Set(['owner', 'admin'])
 const OPEN = new Set(['planned', 'active'])
@@ -93,7 +94,7 @@ export async function readSetup(fb: FoldBase) {
     lines: lines.map((l) => ({ key: str(l.slug), name: str(l.name), sub: str(l.sub), order: Number(l.sort_order ?? 0), archived: archived(l) })),
     projects: projects.map((p) => ({ key: str(p.slug), name: str(p.name), sub: str(p.sub), line: str(p.line) || null, repo: str(p.repo) || null, parent: str(p.parent) || null, archived: archived(p) }))
       .sort((a, b) => a.name.localeCompare(b.name, 'tr')),
-    goals: goals.map((g) => ({ key: str(g.slug), fy: str(g.fiscal_year), line: str(g.line), title: str(g.title), unit: str(g.unit), description: str(g.description), target: str(g.target), archived: archived(g) }))
+    goals: goals.map((g) => ({ key: str(g.slug), fy: str(g.fiscal_year), line: str(g.line), title: str(g.title), unit: str(g.unit), description: str(g.description), target: str(g.target), measure: measureOf(g), archived: archived(g) }))
       .sort((a, b) => a.fy.localeCompare(b.fy) || a.line.localeCompare(b.line) || a.title.localeCompare(b.title, 'tr')),
   }
 }
@@ -177,15 +178,24 @@ export function setupRoutes(fbSource: FoldBaseSource) {
     return c.json({ key })
   })
 
+  // Sayısal ölçü (ADR-0016): { unit, start, target }; null temizler. Ölçümler kalır, ölçü yeniden tanımlanınca yeniden okunur.
+  const goalMeasure = (v: unknown) => {
+    if (v === null) return null
+    const m = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>
+    const r = GoalMeasure.safeParse({ unit: str(m.unit), start: m.start ?? 0, target: m.target })
+    if (!r.success) throw new Invalid('invalid_measure', 'measure needs a numeric target that differs from start, and a unit of at most 16 characters')
+    return r.data
+  }
   // Hedef bir mali yıla ve iş koluna aittir; ikisi de tanımlı olmalı. Sahip birim, açıklama, ölçü isteğe bağlı (ADR-0014).
   // Düzenlemede gönderilmeyen alan eski değerini korur (olay tam hali taşır).
-  const goalExtras = (b: Record<string, unknown>, s: Awaited<ReturnType<typeof readSetup>>, cur?: { unit: string; description: string; target: string }) => {
+  const goalExtras = (b: Record<string, unknown>, s: Awaited<ReturnType<typeof readSetup>>, cur?: { unit: string; description: string; target: string; measure: Measure | null }) => {
     const unit = b.unit === undefined ? (cur?.unit ?? '') : str(b.unit)
     if (unit && unit !== cur?.unit && !s.units.some((u) => u.key === unit && !u.archived)) throw new Invalid('invalid_unit', 'No such unit')
     return {
       unit,
       description: b.description === undefined ? (cur?.description ?? '') : text(b.description, 'description', 0, 500),
       target: b.target === undefined ? (cur?.target ?? '') : text(b.target, 'target', 0, 140),
+      measure: b.measure === undefined ? (cur?.measure ?? null) : goalMeasure(b.measure),
     }
   }
   app.post('/goals', async (c) => {

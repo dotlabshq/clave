@@ -7,17 +7,27 @@ export type Setup = {
   units: Array<{ key: string; name: string; lead: string; members: string[]; archived: boolean }>;
   lines: Array<{ key: string; name: string; sub: string; order: number; archived: boolean }>;
   projects: Array<{ key: string; name: string; sub: string; line: string | null; repo: string | null; parent: string | null; archived: boolean }>;
-  goals: Array<{ key: string; fy: string; line: string; title: string; unit: string; description: string; target: string; archived: boolean }>;
+  goals: Array<{ key: string; fy: string; line: string; title: string; unit: string; description: string; target: string; measure: { unit: string; start: number; target: number } | null; archived: boolean }>;
 };
 
 /** Açık iş sayıları (planlandı, devam): arşiv engelini Ayarlar'da önceden göstermek için (ADR-0008). */
-export type OpenCounts = { unit: Record<string, number>; project: Record<string, number>; goal: Record<string, number> };
+export type OpenCounts = {
+  unit: Record<string, number>; project: Record<string, number>; goal: Record<string, number>;
+  /** Hedefin son ölçümü ve ilerlemesi (ADR-0016), `fy/key` ile; aynı plan.json okumasından. */
+  measured: Record<string, { value?: number; at?: string; progress: number }>;
+};
 
 export async function loadOpenCounts(): Promise<OpenCounts> {
-  const out: OpenCounts = { unit: {}, project: {}, goal: {} };
+  const out: OpenCounts = { unit: {}, project: {}, goal: {}, measured: {} };
   const r = await orgApi("GET", "/plan.json");
   if (!r?.ok) return out;
-  const plan = (await r.json()) as { items?: Array<{ unit: string; project?: string; goal: string; year: string; status: string }> };
+  const plan = (await r.json()) as {
+    items?: Array<{ unit: string; project?: string; goal: string; year: string; status: string }>;
+    years?: Record<string, { goals?: Array<{ id: string; progress: number; measure?: { value?: number; at?: string } }> }>;
+  };
+  for (const [fy, y] of Object.entries(plan.years ?? {})) {
+    for (const g of y.goals ?? []) if (g.measure) out.measured[`${fy}/${g.id}`] = { value: g.measure.value, at: g.measure.at, progress: g.progress };
+  }
   const inc = (m: Record<string, number>, k: string) => { m[k] = (m[k] ?? 0) + 1; };
   for (const i of plan.items ?? []) {
     if (i.status !== "planned" && i.status !== "active") continue;

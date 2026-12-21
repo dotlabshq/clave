@@ -1407,7 +1407,8 @@
       "approvers": "{ classA, classB }: who decides each class; the first one gets the request.",
       "askTargets": "People and agents an ask may go to.",
       "handoffTargets": "People and agents an item may be handed to.",
-      "memory": "{ write: members | agents | leads }."
+      "memory": "{ write: members | agents | leads }.",
+      "capacity": "How many items the project carries at once (1–999), or null. Shown as load in plan.json; never blocks work; a sub-project does not inherit it."
     },
     "example": {
       "call": {
@@ -1468,7 +1469,8 @@
       "title": "2–140 characters.",
       "unit": "Optional owner unit key (list_units); \"\" clears it.",
       "description": "Optional, up to 500 characters: why the goal matters.",
-      "target": "Optional, up to 140 characters: how it is measured."
+      "target": "Optional, up to 140 characters: how it is measured.",
+      "measure": "Optional numeric measure { unit, start, target }: progress then comes from measured values (measure_goal), not from finished items. target below start means the goal goes down; null removes it."
     },
     "example": {
       "call": {
@@ -1502,7 +1504,8 @@
       "title": "2–140 characters.",
       "unit": "Optional owner unit key (list_units); \"\" clears it.",
       "description": "Optional, up to 500 characters: why the goal matters.",
-      "target": "Optional, up to 140 characters: how it is measured."
+      "target": "Optional, up to 140 characters: how it is measured.",
+      "measure": "Optional numeric measure { unit, start, target }: progress then comes from measured values (measure_goal), not from finished items. target below start means the goal goes down; null removes it."
     },
     "example": {
       "call": {
@@ -1522,6 +1525,43 @@
       "invalid_line",
       "invalid_unit",
       "archived"
+    ]
+  },
+  "clave_measure_goal": {
+    "group": "Setup",
+    "summary": "Record the current value of a goal that has a numeric measure. Progress becomes (value − start) / (target − start), clamped to 0–100. A correction is a new measurement; nothing is deleted.",
+    "who": "Owner or admin, the lead of the goal's unit, and that unit's agents. No approval needed.",
+    "params": {
+      "fy": "Fiscal year.",
+      "key": "Goal key (list_goals).",
+      "value": "The measured value, in the goal's unit.",
+      "at": "Optional ISO 8601 time of the measurement; default now, not in the future.",
+      "note": "Optional, up to 200 characters: where the number comes from."
+    },
+    "example": {
+      "call": {
+        "fy": "2026",
+        "key": "30-paying-accounts",
+        "value": 12,
+        "note": "Billing export, 21 Dec"
+      },
+      "result": {
+        "fy": "2026",
+        "key": "30-paying-accounts",
+        "value": 12,
+        "at": "2026-12-21T16:40:00.000Z",
+        "unit": "accounts",
+        "target": 30,
+        "progress": 40
+      }
+    },
+    "errors": [
+      "not_found",
+      "archived",
+      "goal_not_measurable",
+      "forbidden",
+      "invalid_value",
+      "invalid_at"
     ]
   },
   "clave_archive_setup": {
@@ -1648,7 +1688,8 @@
       "unit": "Unit key the agent works for.",
       "kind": "unit, worker, research or periodic.",
       "description": "What it does (≤300 chars).",
-      "state": "removed takes it out of the plan."
+      "state": "removed takes it out of the plan.",
+      "capacity": "How many items the agent carries at once (1–999), or null. Shown as load in plan.json; never blocks work."
     },
     "example": {
       "call": {

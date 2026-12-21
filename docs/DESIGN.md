@@ -54,11 +54,18 @@ etkilenen işlere `WorkItemPeriodChanged` yazar, eşlenmemiş dönemde iş kalı
 - `LineDefined {key, name, sub, order}` — L0 satırları.
 - `ProjectDefined {key, name, sub, line?, repo?}` — işin "nerede"si (ADR-0006); iş `project` taşır.
 - `GoalDefined {key, fiscalYear, line, title}`, `GoalProgressReported {progress}`.
-  **Hedef ilerlemesi** (`apps/api/src/goal-progress.ts`): `GoalProgressReported` yazılmışsa o değer; yoksa hedefe
+  **Sayısal ölçü ve ölçüm** (ADR-0016): `GoalDefined.measure { unit, start, target }` (isteğe bağlı) ve
+  `GoalMeasured { value, at, note }`; düzeltme yeni bir ölçümdür. Read model son ölçümü taşır (`measured_value`,
+  `measured_at`), dönem serisi olay akışından okunur.
+  **Hedef ilerlemesi** (`apps/api/src/goal-progress.ts`): ölçüsü ve ölçümü varsa `(son − start) / (target − start)`;
+  yoksa `GoalProgressReported` yazılmışsa o değer; o da yoksa hedefe
   bağlı işlerden türetilir — aynı mali yılda, iptal olmayan işler içinde biten oranı (0–100, yuvarlanmış), bağlı
   iş yoksa 0. plan.json `years[fy].goals[].progress`, `list_goals` ve özet girdileri aynı hesabı kullanır;
   prod'da kimse rapor yazmadığı için değer işlerden gelir.
 - `UnitArchived`/`UnitRestored`, `LineArchived`/`LineRestored`, `ProjectArchived`/`ProjectRestored`, `GoalArchived`/`GoalRestored` (`{reason}` / `{}`) — silme yok, arşiv (ADR-0008); read model `archived` 1/0.
+- **Kapasite** (ADR-0016): `ProjectSettingsChanged.capacity` ve `AgentCapacitySet {capacity, by, at}`: aynı anda yürüyen
+  iş sayısı ya da `null`. Yük `apps/api/src/load.ts`'te hesaplanır (içinde bulunulan dönemde `active` olup insan
+  beklemeyen işler / kapasite) ve plan.json'a `load {used, capacity}` olarak düşer; sınır değildir.
 - `AgentRegistered {name, unit, kind (unit|worker|research|periodic), tools[], description}` — claim/activate
   akışı M2'de bu stream'e eklenir.
 

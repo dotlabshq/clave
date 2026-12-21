@@ -44,7 +44,7 @@ export default async function AgentSettings({ searchParams }: { searchParams: Pr
       {agents.length === 0 && <section className="setup-sec"><p className="setup-empty">{manage ? "No agents yet. They appear when a person's session starts with clave_session_start { as }." : "You have no agents yet. Start a session with clave_session_start { as: \"<team>\" } and it appears here."}</p></section>}
       {agents.map((a) => (
         <section key={a.id} className="setup-sec">
-          <h2><code className="agent-name">{a.id}</code> <span className="setup-count">{KIND[a.kind] ?? a.kind}{a.unit ? ` · ${unitName[a.unit] ?? a.unit}` : ""}{a.owner ? "" : " · no owner (from before agents belonged to people)"}</span></h2>
+          <h2><code className="agent-name">{a.id}</code> <span className="setup-count">{KIND[a.kind] ?? a.kind}{a.unit ? ` · ${unitName[a.unit] ?? a.unit}` : ""}{a.capacity ? ` · capacity ${a.capacity}` : ""}{a.owner ? "" : " · no owner (from before agents belonged to people)"}</span></h2>
           {a.description && <p className="setup-hint">{a.description}</p>}
           <form className="setup-form" method="post" action="/app/settings/agents/save">
             <input type="hidden" name="op" value="profile" /><input type="hidden" name="agent" value={a.id} />
@@ -55,6 +55,7 @@ export default async function AgentSettings({ searchParams }: { searchParams: Pr
               <select name="kind" defaultValue={a.kind || "unit"}>{Object.entries(KIND).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
             </label>
             <label className="wide">Description<input name="description" maxLength={300} defaultValue={a.description} placeholder="What does it do?" /></label>
+            <label>Items at once<input name="capacity" type="number" min={1} max={999} step={1} defaultValue={a.capacity ?? ""} placeholder="Empty: no capacity" title="How many items this agent can carry at once; the System view shows its load against it. A guide, not a limit." /></label>
             <button className="app-btn">Save</button>
           </form>
           {manage && (

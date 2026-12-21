@@ -37,12 +37,12 @@ summarizer beside it (`tools/summarize`). People and agents work the same items.
 6. @must **plan.json is a contract.** `packages/schema/src/plan.schema.json` must not change without
    `prototype/plan-map.html` and `apps/web` still working. A schema change needs an ADR.
    - watch: `packages/schema/src/plan.schema.json`
-   - pin: 93b9a21eaadb
+   - pin: 3bff84233f28
 7. **No real data in the repository.** `data/plan.mock.json` is fictional.
 8. @must **MCP tools hold no rules.** A tool calls the REST route with the same token. A new capability
    is a REST route first, then a tool.
    - watch: `apps/api/src/mcp.ts`
-   - pin: 428237ea362c
+   - pin: ac958a10772d
 9. **The realm is not re-implemented here.** People, invitations, roles, agents and keys belong to
    the baseworks services (auth, org, iam); clave calls them through `@baseworks/org`,
    `@baseworks/iam` and `@baseworks/auth` and adds no rules on top.

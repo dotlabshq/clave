@@ -34,6 +34,7 @@ import { EventHub, eventRoutes } from './events'
 import { linkRoutes } from './links'
 import { labelRoutes } from './labels'
 import { activeFreezes, projectSettingsRoutes, readProjectSettings } from './project-settings'
+import { goalMeasureRoutes } from './goal-measure'
 import { memoryRoutes } from './memory'
 import { iamRead, type Services } from './iam'
 import { itemRoutes } from './items'
@@ -314,6 +315,9 @@ export function createApp(fb: FoldBaseSource, opts: AppOptions) {
   // Project settings (ADR-0013, src/project-settings.ts): GET/PUT /projects/:key/settings.
   app.use('/projects/*', orgScoped)
   app.route('/', projectSettingsRoutes(fb))
+  // Hedef ölçümü (ADR-0016, src/goal-measure.ts): GET/POST /goals/:fy/:key/measurements.
+  app.use('/goals/*', orgScoped)
+  app.route('/', goalMeasureRoutes(fb))
   // Project memory, brief, oturum başı ve güncellemeler (ADR-0013 faz 3, src/memory.ts).
   for (const p of ['/memory/*', '/session', '/updates']) app.use(p, orgScoped)
   app.route('/', memoryRoutes(fb))

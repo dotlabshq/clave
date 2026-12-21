@@ -17,6 +17,10 @@ describe.skipIf(!ready)('plan.json read model\'den (gerçek foldbase)', () => {
   const source = foldbaseFromEnv()
   const fb = () => source(`api-test-${stamp}`)
   let plan: Awaited<ReturnType<typeof buildPlan>>
+  // Yük (ADR-0016) içinde bulunulan döneme göre hesaplanır: mock'un çeyreği geçince `used` karşılaştırılmaz, kapasite kalır.
+  const quarter = (d: string) => `${d.slice(0, 4)}/${Math.floor((Number(d.slice(5, 7)) - 1) / 3)}`
+  const sameQuarter = <T extends { load?: { used: number; capacity: number } }>(x: T): T =>
+    x.load && quarter(plan.today) !== quarter(mock.today) ? { ...x, load: { capacity: x.load.capacity } as never } : x
 
   beforeAll(async () => {
     const r = await seed(mock, fb())
@@ -33,7 +37,7 @@ describe.skipIf(!ready)('plan.json read model\'den (gerçek foldbase)', () => {
     expect(plan.leads).toEqual(mock.leads)
     expect(plan.lines).toEqual(mock.lines)
     const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'tr')
-    expect(plan.projects).toEqual([...mock.projects].sort(byName))
+    expect(plan.projects.map(sameQuarter)).toEqual([...mock.projects].sort(byName).map(sameQuarter))
     expect(plan.people).toEqual(mock.people)
   })
 
@@ -43,8 +47,8 @@ describe.skipIf(!ready)('plan.json read model\'den (gerçek foldbase)', () => {
 
   it('agent\'lar aynı (heartbeat seed anına göre)', () => {
     const strip = (a: Record<string, { hb?: string; person?: string }>) =>
-      Object.fromEntries(Object.entries(a).map(([k, { hb, person, ...v }]) => [k, v]))
-    expect(strip(plan.agents)).toEqual(strip(mock.agents))
+      Object.fromEntries(Object.entries(a).map(([k, { hb, person, ...v }]) => [k, sameQuarter(v)]))
+    expect(strip(plan.agents as never)).toEqual(strip(mock.agents))
     for (const a of Object.values(plan.agents)) expect(a.hb).toMatch(/ ago$/)
   })
 

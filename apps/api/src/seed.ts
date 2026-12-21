@@ -14,9 +14,9 @@ export type Mock = {
   units: Record<string, { name: string; people: string[] }>
   leads: Record<string, string>
   lines: Array<{ id: string; name: string; sub?: string }>
-  projects?: Array<{ id: string; name: string; sub?: string; line?: string | null; repo?: string | null }>
+  projects?: Array<{ id: string; name: string; sub?: string; line?: string | null; repo?: string | null; load?: { used: number; capacity: number } }>
   years: Record<string, {
-    goals: Array<{ id: string; line: string; title: string; progress: number }>
+    goals: Array<{ id: string; line: string; title: string; progress: number; measure?: { unit: string; start: number; target: number; series: Array<{ value: number; at: string }> } }>
     summary: { delta: string[]; warnings: Array<{ level: 'warn' | 'bad'; text: string }> }
     quarters: Record<string, { cells: Record<string, { text: string; progress: number; risk: 'ok' | 'warn' | 'bad' | 'plan' }> }>
     unitSummaries: Record<string, { text: string; warnings: string[] }>
@@ -28,7 +28,7 @@ export type Mock = {
     agent?: { state: string; progress: number; run: string; log: string[] }
     approvalOf?: string; cls?: 'A' | 'B' | 'C'; why?: string
   }>
-  agents: Record<string, { unit: string; kind: string; tools: string[]; hb?: string; desc?: string }>
+  agents: Record<string, { unit: string; kind: string; tools: string[]; hb?: string; desc?: string; load?: { used: number; capacity: number } }>
   loops: Array<{ id: string; name: string; trigger: string; agent: string; scope: string; status: string; runs: Array<{ when: string; r: string; note: string }> }>
 }
 
@@ -104,6 +104,10 @@ export async function seed(mock: Mock, fb: FoldBase, now = Date.now()) {
   }
   for (const p of mock.projects ?? []) {
     await emit(Project, streamIds.project(p.id), 'ProjectDefined', { key: p.id, name: p.name, sub: p.sub ?? '', line: p.line ?? null, repo: p.repo ?? null }, 'user:seed')
+    // ADR-0016: kapasite project ayarıdır; diğer ayarlar boş (varsayılan).
+    if (p.load) await emit(Project, streamIds.project(p.id), 'ProjectSettingsChanged', {
+      lead: null, reviewer: null, askTargets: null, handoffTargets: null, approvers: { classA: null, classB: null }, freeze: null, memory: null, capacity: p.load.capacity,
+    }, 'user:seed')
   }
   for (const [key, u] of Object.entries(mock.units)) {
     await emit(Unit, streamIds.unit(key), 'UnitDefined', { key, name: u.name, lead: mock.leads[key] ?? '', members: u.people }, 'user:seed')
@@ -111,6 +115,7 @@ export async function seed(mock: Mock, fb: FoldBase, now = Date.now()) {
   for (const [name, a] of Object.entries(mock.agents)) {
     await emit(Agent, streamIds.agent(name), 'AgentRegistered',
       { name, unit: a.unit, kind: kindOf(a.kind), tools: a.tools, description: a.desc ?? '' }, 'user:seed')
+    if (a.load) await emit(Agent, streamIds.agent(name), 'AgentCapacitySet', { capacity: a.load.capacity, by: 'user:seed', at: now }, 'user:seed')
     if (a.hb) await emit(Heartbeat, streamIds.heartbeat(name), 'AgentHeartbeat', { agent: name, at: parseAgo(a.hb, now) }, `agent:${name}`)
   }
 
@@ -119,8 +124,12 @@ export async function seed(mock: Mock, fb: FoldBase, now = Date.now()) {
     emit(Summary, streamIds.summary(node), 'SummaryWritten', { node, text: '', inputs_seq: 0, model: 'mock', ...p }, 'agent:Summarizer')
   for (const [fy, y] of Object.entries(mock.years)) {
     for (const g of y.goals) {
-      await emit(Goal, streamIds.goal(fy, g.id), 'GoalDefined', { key: g.id, fiscalYear: fy, line: g.line, title: g.title }, 'user:seed')
+      await emit(Goal, streamIds.goal(fy, g.id), 'GoalDefined', {
+        key: g.id, fiscalYear: fy, line: g.line, title: g.title,
+        ...(g.measure ? { measure: { unit: g.measure.unit, start: g.measure.start, target: g.measure.target } } : {}),
+      }, 'user:seed')
       await emit(Goal, streamIds.goal(fy, g.id), 'GoalProgressReported', { progress: g.progress }, 'agent:Summarizer')
+      for (const m of g.measure?.series ?? []) await emit(Goal, streamIds.goal(fy, g.id), 'GoalMeasured', { value: m.value, at: Date.parse(m.at), note: '' }, 'agent:Summarizer')
     }
     await summary(`fy/${fy}`, { delta: y.summary.delta, warnings: y.summary.warnings })
     for (const [q, { cells }] of Object.entries(y.quarters)) {

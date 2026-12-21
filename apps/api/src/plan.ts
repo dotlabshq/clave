@@ -7,9 +7,10 @@
 // - Dönem: sözleşme henüz `year` + `q` bekler (ADR-0005'in sözleşme adımı ayrı). period "2026/Q4" →
 //   year "2026", q "Q4". Varsayılan takvim dışı anahtarlar sözleşmeye sığmaz; o işler atlanır.
 import type { FoldBase, StoredEvent } from '@baseworks/foldbase'
-import { TYPE_FROM_EVENT, defaultPeriods, parsePeriodRef, agentIdOfStream } from '@clave/schema'
+import { TYPE_FROM_EVENT, defaultPeriods, parsePeriodRef, periodAt, periodRef, agentIdOfStream } from '@clave/schema'
 import { ago, todayIso, when } from './format'
-import { goalProgress } from './goal-progress'
+import { goalProgress, measureOf } from './goal-progress'
+import { agentLoad, projectLoad } from './load'
 import { requestOut } from './approvals'
 import { allowed as allowedOf, type Actor } from './domain/workflow'
 import { makeResolver, type Resolver } from './people-refs'
@@ -25,6 +26,9 @@ const LIMIT = 10_000 // foldbase üst sınırı; plan ölçeğinde yeter, büyü
 const STATUS_LABEL: Record<string, string> = { planned: 'planned', active: 'in progress', done: 'done', cancelled: 'cancelled' }
 const RUN_RESULT: Record<string, string> = { ok: 'ok', warn: 'warn', fail: 'bad' }
 const QUARTERS = new Set(defaultPeriods('2000').map((p) => p.key))
+// Olay akışı (ADR-0016): son 7 günün iş olayları, en çok 100 satır.
+const FEED_MS = 7 * 86_400_000, FEED_MAX = 100
+const iso = (ms: number) => new Date(ms).toISOString()
 
 // Tutan agent = sahip: lease'li durumlar ve insan beklenen durumlar (claim korunur, #64).
 const HELD = new Set(['claimed', 'running', 'waiting_approval', 'waiting_input'])
@@ -127,6 +131,7 @@ export async function buildPlan(fb: FoldBase, now = Date.now(), people: Resolver
     return mine(str(e.metadata?.person) || ownerOf.get(e.actor.slice(6)) || '') ? viaOut(e) : {}
   }
   const held: Held[] = []
+  const feed: Array<Record<string, unknown> & { _t: number; _seq: number }> = []
 
   // ── iş listesi: work item'lar ve onaylar, oluşma sırasıyla (prototipin #numaraları bu sırayı izler)
   const itemById = new Map(items.map((r) => [r.id, r]))
@@ -141,11 +146,15 @@ export async function buildPlan(fb: FoldBase, now = Date.now(), people: Resolver
     const journal = stream
       .map((e) => ({ e, what: journalLine(e, people) }))
       .filter((x) => x.what)
-      .map(({ e, what }) => ({ who: who(e.actor, people), what, when: ago(recordedAt(e), now), ...viaFor(e), ...byOut(e, people, viewer) }))
+      .map(({ e, what }) => {
+        const t = recordedAt(e), line = { who: who(e.actor, people), what: what!, when: ago(t, now), at: iso(t) }, by = byOut(e, people, viewer)
+        if (now - t <= FEED_MS) feed.push({ _t: t, _seq: e.globalSeq, at: line.at, item: r.id, no: r.item_no == null ? null : Number(r.item_no), who: line.who, what: line.what, ...(r.project ? { project: str(r.project) } : {}), ...by })
+        return { ...line, ...viaFor(e), ...by }
+      })
     // Yapılı kanıt (faz 4): `evidence` metni olduğu gibi kalır (ADR'nin `evidence[]`i burada `evidenceItems`).
     const evidenceItems = stream.filter((e) => e.type === 'WorkItemEvidenceAdded').map((e) => {
       const p = e.payload as { kind: string; ref: string; note?: string }
-      return { kind: p.kind, ref: p.ref, note: str(p.note), who: who(e.actor, people), when: ago(recordedAt(e), now), ...viaFor(e), ...byOut(e, people, viewer) }
+      return { kind: p.kind, ref: p.ref, note: str(p.note), who: who(e.actor, people), when: ago(recordedAt(e), now), at: iso(recordedAt(e)), ...viaFor(e), ...byOut(e, people, viewer) }
     })
     // Şu an kimde (ADR-0015): işi tutan pencere, claim'i son yazan adımdan. Tutan yoksa ve iş agent'ınsa, açık iş "stalled"
     // (türetilir, saklanmaz): lease'i dolmuş ya da geri gönderilmiştir. Sürekli işler (periodic) hep bir pencerede durmaz.
@@ -202,6 +211,22 @@ export async function buildPlan(fb: FoldBase, now = Date.now(), people: Resolver
     ...calendar.map((c) => str(c.fy)), ...planItems.map((i) => String(i.year)), ...goals.map((g) => str(g.fiscal_year)),
   ])].filter(Boolean).sort()
   const years: Record<string, unknown> = {}
+  // Hedef ölçüsü (ADR-0016): son ölçüm ve dönem başına son ölçüm (harita çeyrek adalarını bundan çizer).
+  const measureOut = (g: Row) => {
+    const m = measureOf(g)
+    if (!m) return {}
+    const fy = str(g.fiscal_year), periods = defaultPeriods(fy), last = new Map<string, { value: number; at: number }>()
+    const all = (byStream.get(g.id) ?? []).filter((e) => e.type === 'GoalMeasured').map((e) => e.payload as { value: number; at: number }).sort((a, b) => a.at - b.at)
+    for (const x of all) {
+      const d = iso(x.at).slice(0, 10), p = periods.find((q) => q.start <= d && d < q.end)
+      if (p) last.set(p.key, x)
+    }
+    const cur = all.at(-1)
+    return { measure: {
+      ...m, ...(cur ? { value: cur.value, at: iso(cur.at) } : {}),
+      series: periods.filter((q) => last.has(q.key)).map((q) => ({ period: q.key, value: last.get(q.key)!.value, at: iso(last.get(q.key)!.at) })),
+    } }
+  }
   for (const fy of fys) {
     const yearNode = node.get(`fy/${fy}`)
     const quarters: Record<string, unknown> = {}
@@ -225,7 +250,7 @@ export async function buildPlan(fb: FoldBase, now = Date.now(), people: Resolver
         .map((g) => ({
           id: str(g.slug), line: str(g.line), title: str(g.title), progress: goalProgress(g, items),
           ...(str(g.unit) ? { unit: str(g.unit) } : {}), ...(str(g.description) ? { desc: str(g.description) } : {}), ...(str(g.target) ? { target: str(g.target) } : {}),
-          ...arch(g),
+          ...measureOut(g), ...arch(g),
         })),
       summary: { delta: json<string[]>(yearNode?.delta, []), warnings: json<unknown[]>(yearNode?.warnings, []) },
       quarters, unitSummaries,
@@ -234,12 +259,17 @@ export async function buildPlan(fb: FoldBase, now = Date.now(), people: Resolver
 
   // ── org yapısı, agent'lar, döngüler
   const hb = new Map(heartbeats.map((h) => [str(h.agent), Number(h.last_heartbeat)]))
+  // Yük (ADR-0016): içinde bulunulan dönemde yürüyen iş / kapasite; kapasitesi olmayan kayıtta alan yok.
+  const nowAt = periodAt(todayIso(now), {}), nowPeriod = nowAt ? periodRef(nowAt.fy, nowAt.period.key) : ''
+  const parentOf = (key: string) => str(projects.find((p) => str(p.slug) === key)?.parent) || null
+  const loadOut = (l: ReturnType<typeof projectLoad>) => (l ? { load: l } : {})
   // Anahtar agent'ın kimliği (`ad` ya da `ad@handle`); sahibi kişinin referansı.
   const agentMap = Object.fromEntries(agents.filter((a) => !a.removed_at && str(a.state) !== 'removed').map((a) => [agentIdOfStream(a.id), {
     unit: str(a.unit), kind: str(a.kind), tools: json<string[]>(a.tools, []),
     ...(str(a.owner) ? { owner: str(a.owner), handle: str(a.handle), person: people.display(str(a.owner)) } : {}),
     ...(hb.has(agentIdOfStream(a.id)) ? { hb: ago(hb.get(agentIdOfStream(a.id))!, now) } : {}),
     ...(a.description ? { desc: str(a.description) } : {}),
+    ...loadOut(agentLoad(agentIdOfStream(a.id), a.capacity, items, nowPeriod)),
   }]))
   const members = units.flatMap((u) => json<string[]>(u.members, []))
   // Seçilebilir kişiler: kurulumdaki adlar, agent'lar ve org üyeleri (adıyla); API adı referansa çözer.
@@ -273,7 +303,7 @@ export async function buildPlan(fb: FoldBase, now = Date.now(), people: Resolver
     // ADR-0006: eklemeli alan. parent (ADR-0012) yalnız sub-project'te; freeze (ADR-0013) yalnız etkin freeze'de (parent'tan da).
     projects: projects.map((p) => ({
       id: str(p.slug), name: str(p.name), sub: str(p.sub), line: str(p.line) || null, repo: str(p.repo) || null,
-      ...(p.parent ? { parent: str(p.parent) } : {}), ...freezeOf(str(p.slug)), ...arch(p),
+      ...(p.parent ? { parent: str(p.parent) } : {}), ...freezeOf(str(p.slug)), ...loadOut(projectLoad(str(p.slug), p.capacity, items, nowPeriod, parentOf)), ...arch(p),
     }))
       .sort((a, b) => a.name.localeCompare(b.name, 'tr')),
     // ADR-0012: scoped label registry; eklemeli alan.
@@ -284,6 +314,8 @@ export async function buildPlan(fb: FoldBase, now = Date.now(), people: Resolver
     requests: approvals.map((a) => ({ seq: firstSeq(a.id), ...requestOut(a) })).sort((x, y) => x.seq - y.seq).map(({ seq: _s, ...r }) => r),
     agents: agentMap,
     workers,
+    // ADR-0016: işler arası olay akışı, yeniden eskiye; okumada türetilir.
+    events: feed.sort((a, b) => b._t - a._t || b._seq - a._seq).slice(0, FEED_MAX).map(({ _t, _seq, ...e }) => e),
     loops: loopList,
   }
 }
@@ -315,5 +347,5 @@ export function planForActor(plan: Plan, actor: Actor): Plan {
  */
 export function planForRole(plan: Plan, role: string): Plan {
   if (role !== 'viewer') return plan
-  return { ...plan, people: [], items: [], agents: {}, workers: [], loops: [], projects: plan.projects.map((p) => ({ ...p, repo: null })) }
+  return { ...plan, people: [], items: [], agents: {}, workers: [], events: [], loops: [], projects: plan.projects.map((p) => ({ ...p, repo: null })) }
 }

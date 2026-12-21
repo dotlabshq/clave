@@ -88,6 +88,8 @@ export const Project = defineAggregate('project', {
     approvers: z.object({ classA: z.array(z.string()).nullable(), classB: z.array(z.string()).nullable() }),
     freeze: z.object({ on: z.boolean(), reason: z.string(), until: z.number().int().nullable() }).nullable(),
     memory: z.object({ write: z.enum(['members', 'agents', 'leads']), rulesNeedApproval: z.boolean() }).nullable(),
+    // ADR-0016: aynı anda yürüyen iş sayısı; null = belirtilmemiş. Miras alınmaz, sınır değildir.
+    capacity: z.number().int().min(1).max(999).nullable().default(null),
   }),
   // Brief (ADR-0013 faz 3): project'in kısa, yaşayan açıklaması; her yazım bir sürüm.
   ProjectBriefWritten: z.object({ text: z.string().max(4000), by: z.string(), at: z.number().int() }),
@@ -110,12 +112,17 @@ export const Memory = defineAggregate('memory', {
 })
 // `goal-<fy>-<key>`: hedef bir mali yıla ve iş koluna aittir; ilerlemeyi summarize ya da insan raporlar.
 // ADR-0014: isteğe bağlı sahip birim (unit), açıklama ve ölçü (target); eski olaylarda yok → ''.
+// ADR-0016: sayısal ölçü (`measure`; target < start azalan hedef) ve ölçümler (`GoalMeasured`; düzeltme yeni ölçümdür).
+export const GoalMeasure = z.object({ unit: z.string().max(16).default(''), start: z.number().default(0), target: z.number() })
+  .refine((m) => m.target !== m.start, 'target must differ from start')
 export const Goal = defineAggregate('goal', {
   GoalDefined: z.object({
     key: z.string(), fiscalYear: FiscalYear, line: z.string(), title: z.string(),
     unit: z.string().default(''), description: z.string().default(''), target: z.string().default(''),
+    measure: GoalMeasure.nullable().default(null),
   }),
   GoalProgressReported: z.object({ progress: z.number().min(0).max(100) }),
+  GoalMeasured: z.object({ value: z.number(), at: z.number().int(), note: z.string().max(200).default('') }),
   GoalArchived: Archived,
   GoalRestored: Restored,
 })
@@ -137,6 +144,8 @@ export const Agent = defineAggregate('agent', {
   AgentResumed: z.object({ by: z.string(), at: z.number().int() }),
   // Kaldırma: kayıt listelerden düşer, token'ları iptal edilir, adı yeniden açılabilir; günlüklerdeki eski referans kalır.
   AgentRemoved: z.object({ by: z.string(), at: z.number().int() }),
+  // ADR-0016: agent'ın aynı anda kaldırabileceği iş sayısı; null = belirtilmemiş. Sınır değildir, yük gösterimi içindir.
+  AgentCapacitySet: z.object({ capacity: z.number().int().min(1).max(999).nullable(), by: z.string(), at: z.number().int() }),
 })
 /** Agent'ın kimliği: olaylarda `agent:<kimlik>`, token metadata'sında, claim'lerde. */
 export const agentId = (a: { name: string; handle?: string | null }) => (a.handle ? `${a.name}@${a.handle}` : a.name)

@@ -22,3 +22,25 @@ describe('goalProgress', () => {
     expect(goalProgress({ ...g, progress: null }, [wi('done'), wi('planned')])).toBe(50)
   })
 })
+
+describe('goalProgress: sayısal ölçü (ADR-0016)', () => {
+  const m = { ...g, measure: JSON.stringify({ unit: 'accounts', start: 0, target: 30 }) }
+  it('ölçüm varsa ondan; rapor ve işler ezilir', () => {
+    expect(goalProgress({ ...m, measured_value: 12, progress: 90 }, [wi('done')])).toBe(40)
+  })
+  it('0–100 arasına kırpılır', () => {
+    expect(goalProgress({ ...m, measured_value: 45 }, [])).toBe(100)
+    expect(goalProgress({ ...m, measured_value: -3 }, [])).toBe(0)
+  })
+  it('azalan hedef: target < start', () => {
+    const down = { ...g, measure: { unit: 'ms', start: 800, target: 300 } }
+    expect(goalProgress({ ...down, measured_value: 500 }, [])).toBe(60)
+  })
+  it('ölçüsü olup ölçümü olmayan hedef işlerden türer', () => {
+    expect(goalProgress(m, [wi('done'), wi('planned')])).toBe(50)
+  })
+  it('bozuk ölçü yok sayılır', () => {
+    expect(goalProgress({ ...g, measure: '{"start":5,"target":5}', measured_value: 5 }, [wi('done')])).toBe(100)
+    expect(goalProgress({ ...g, measure: 'x', measured_value: 5, progress: 20 }, [])).toBe(20)
+  })
+})

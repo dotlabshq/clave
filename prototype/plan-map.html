@@ -308,6 +308,123 @@ pre.md{margin:0;background:var(--surface);border:1px solid var(--line);border-ra
 .kcard .wait{font-size:11px;color:var(--warn)}
 .kcard[draggable="true"]{cursor:grab}.kcard.dragging{opacity:.45;cursor:grabbing}
 .bcol.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--bg))}
+/* Sistem görünümü (#323) */
+.sys{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+.sys-main,.sys-side,.sys-agents{border:1px solid var(--line);border-radius:6px;background:var(--surface);min-width:0;overflow:hidden}
+.sys-agents{grid-column:1/-1}
+.sys-bar,.sys-h{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.sys-bar .sp,.sys-h .sp{flex:1}.sys-h .n{font-family:var(--mono);font-size:12px;color:var(--muted)}.sys-h .tg{margin-left:auto}
+.sys-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:10px 12px}
+.sys-metrics button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:6px 10px;border:1px solid var(--line);border-left:4px solid var(--lane);border-radius:4px;background:var(--bg);color:var(--muted);font:inherit;font-size:12px;cursor:pointer;min-width:0}
+.sys-metrics button b{font-family:var(--mono);font-size:20px;line-height:1.1;color:var(--lane)}
+.sys-metrics button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--fg)}
+.sys-iso{display:block;width:100%;height:auto;background:var(--bg)}
+.sys-node{cursor:pointer;outline:none}.sys-node .card,.sys-node .tag{fill:var(--surface);stroke:var(--line);stroke-width:1.4}
+.sys-node:hover .card,.sys-node:focus-visible .card,.sys-node.sel .card{stroke:var(--accent);stroke-width:2}
+.sys-node .name{font-size:14px;font-weight:600;fill:var(--fg)}.sys-node .desc{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.sys-node .load{font-family:var(--mono);font-size:11px;font-weight:600;fill:var(--fg)}
+.sys-node .plate{transition:transform .15s}.sys-node:hover .plate{transform:translateY(-3px)}
+.sys-node .botLight{animation:hPulse 2.4s infinite}
+.sys-iso{user-select:none;-webkit-user-select:none;cursor:grab}.sys.dragging .sys-iso,.sys.dragging .sys-node{cursor:grabbing}.sys.dragging .sys-node .plate{transition:none;transform:none}
+.sys-h .tg{white-space:nowrap}
+.sys-x rect{fill:var(--accent-soft)}.sys-x path{stroke:var(--accent)}.sys-x:hover rect{fill:var(--accent)}.sys-x:hover path{stroke:var(--on-accent)}
+.sys-zoom{display:inline-flex;gap:2px;border:1px solid var(--line);border-radius:4px;padding:2px}.sys-zoom button{border:0;background:none;color:var(--fg);font:12px var(--mono);padding:3px 8px;border-radius:3px;cursor:pointer;min-width:26px}.sys-zoom button:hover{background:var(--accent-soft)}
+
+.sys-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;padding:0 12px 12px}
+.sys-pc{display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px;border:1px solid var(--line);border-top:3px solid var(--lane);border-radius:4px;background:var(--bg);color:var(--fg);font:inherit;font-size:13px;cursor:pointer;min-width:0}
+.sys-pc.sel,.sys-pc:hover{border-color:var(--accent)}.sys-pc .row1{display:flex;align-items:center;gap:6px;font-size:12px}.sys-pc .n{margin-left:auto;color:var(--muted)}
+.sys-pc .av,.sys-it .av{width:20px;height:20px;border-radius:4px;background:var(--accent);color:var(--on-accent);font-size:9px;display:inline-grid;place-items:center}
+.sys .dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
+.sys-sub{margin:0;padding:8px 12px 0;font-size:12px}
+.sys-list{display:flex;flex-direction:column;gap:6px;padding:10px 12px;max-height:520px;overflow:auto}
+.sys-it{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg);font:inherit;font-size:13px;cursor:pointer}
+.sys-it:hover{border-color:var(--accent)}.sys-it .id{font-family:var(--mono);font-size:12px;font-weight:600}.sys-it .sub{grid-column:2;font-size:12px;color:var(--muted)}.sys-it .wait{color:var(--warn)}
+.sys-wk{display:grid;grid-template-columns:auto 150px 110px minmax(0,1fr) 130px 90px 140px;gap:10px;align-items:center;width:100%;text-align:left;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);font:inherit;font-size:13px;cursor:pointer}
+.sys-wk:last-child{border-bottom:0}.sys-wk:hover{background:var(--accent-soft)}.sys-wk span,.sys-wk b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sys-wk .mono{font-size:11px}
+.sys .none{padding:14px 12px;color:var(--muted);font-size:13px}
+.sys-load{padding:10px 12px 0;display:flex;flex-direction:column;gap:5px;font-size:13px}.sys-load .row1{display:flex;justify-content:space-between;align-items:baseline}.sys-load small{font-size:11px}
+.sys-ev{display:grid;grid-template-columns:64px 150px minmax(0,1fr) 130px 60px;gap:10px;align-items:center;width:100%;text-align:left;padding:7px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);font:inherit;font-size:13px;cursor:pointer}
+.sys-ev:last-child{border-bottom:0}.sys-ev:hover{background:var(--accent-soft)}.sys-ev span,.sys-ev b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sys-ev .mono{font-size:11px}
+.goals .gm{color:var(--fg)}
+/* Map › Islands (#323) */
+.isl{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start;margin-bottom:14px;--water:#dfede8;--foam:#a1c8bf;--islandtext:#233c34;--seaedge:#f8ffff}
+:root[data-theme="dark"] .isl{--water:#152a2b;--foam:#447370;--islandtext:#e6f3ed;--seaedge:#529086}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .isl{--water:#152a2b;--foam:#447370;--islandtext:#e6f3ed;--seaedge:#529086}}
+.isl-main,.isl-side{border:1px solid var(--line);border-radius:6px;background:var(--surface);min-width:0;overflow:hidden}
+.isl .hint{font-size:12px}.isl-dot{font-size:12px;white-space:nowrap}
+.isl-sea{background:var(--water)}.isl-svg{display:block;width:100%;height:auto;user-select:none}
+.isl-region{cursor:pointer;outline:none}.isl-region .piece{transition:transform .25s}.isl-region:hover .piece,.isl-region:focus-visible .piece{transform:translateY(-5px)}
+.isl-region .plaque{fill:var(--surface)}.isl-region:hover .plaque,.isl-region:focus-visible .plaque{stroke:var(--accent);stroke-width:2}
+.isl-spin{transform-box:fill-box;transform-origin:center;animation:islRotor 9s linear infinite}@keyframes islRotor{to{transform:rotate(360deg)}}
+.isl-bob{animation:islBob 4s ease-in-out infinite alternate}@keyframes islBob{to{transform:translateY(-4px)}}
+.isl-rise{transform-origin:bottom;transform-box:fill-box;animation:islRise .52s ease-out}@keyframes islRise{from{transform:scaleY(.75)}}
+.isl-story{display:flex;align-items:center;gap:12px;padding:10px 12px;border-top:1px solid var(--line)}
+.isl-play{width:36px;height:36px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);font-size:12px;cursor:pointer;flex:none}
+.isl-qs{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.isl-qs button{position:relative;display:flex;align-items:baseline;gap:8px;padding:8px 10px 6px;border:0;border-radius:4px;background:none;color:var(--fg);font:inherit;cursor:pointer;text-align:left}
+.isl-qs button::before{content:"";position:absolute;left:0;top:0;width:100%;height:3px;border-radius:3px;background:var(--line)}
+.isl-qs button.done::before{background:var(--ok)}.isl-qs button.on::before{background:var(--accent)}.isl-qs button.on{background:var(--accent-soft);color:var(--accent)}
+.isl-qs b{font-family:var(--mono);font-size:14px}.isl-qs small{font-size:11px;color:var(--muted)}
+.isl-brief{padding:12px;display:flex;flex-direction:column;gap:10px;font-size:13px}.isl-brief p{margin:0}
+.isl-goal{display:flex;flex-direction:column;gap:5px;padding-bottom:10px;border-bottom:1px solid var(--line)}.isl-goal .t{font-weight:600;line-height:1.3}
+.isl-metric{display:flex;align-items:baseline;gap:7px}.isl-metric strong{font-size:26px;font-weight:600;letter-spacing:-.5px;line-height:1}.isl-metric span{color:var(--muted)}.isl-metric b{margin-left:auto;font-family:var(--mono)}
+.isl-brief .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.isl-brief .bar i{display:block;height:100%}
+.isl-key{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.isl-graph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:end}
+.isl-graph button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:78px;padding:4px 2px;border:1px solid transparent;border-radius:4px;background:none;color:var(--muted);font:11px var(--mono);cursor:pointer}
+.isl-graph button.on{border-color:var(--accent);color:var(--fg);background:var(--accent-soft)}.isl-graph i{display:block;width:60%;border-radius:2px 2px 0 0}
+.isl-sum{padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);line-height:1.45}.isl-sum .eyebrow{display:block;margin-bottom:4px;font:10px var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.isl-pills{display:flex;gap:6px}.isl-pills button{flex:1;display:flex;align-items:baseline;justify-content:center;gap:6px;padding:6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
+.isl-pills button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--fg)}.isl-pills strong{font-family:var(--mono);font-size:14px;color:var(--fg)}
+.isl-side .sys-list{max-height:300px;border-top:1px solid var(--line)}.isl-side .none{font-size:12px;color:var(--muted)}
+.isl-foot{padding:10px 12px;border-top:1px solid var(--line)}.isl-foot .btn{width:100%}
+.mapv{margin:0}
+@media (max-width:1100px){.isl{grid-template-columns:minmax(0,1fr)}.isl .hint{display:none}}
+@media (prefers-reduced-motion:reduce){.isl *{animation:none!important;transition:none!important}}
+@media (max-width:980px){.sys{grid-template-columns:minmax(0,1fr)}.sys-ev{grid-template-columns:64px minmax(0,1fr) auto}.sys-ev b,.sys-ev .muted:not(.mono){display:none}.sys-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sys-wk{grid-template-columns:auto minmax(0,1fr) auto}.sys-wk span:not(.topic):not(:last-child){display:none}}
+@media (prefers-reduced-motion:reduce){.sys *{animation:none!important;transition:none!important}}
+/* Pano şeritleri ve liman görseli (#323). Şerit rengi --lane; görsel yalnız .board.harbor içinde. */
+.bcol{padding:0;overflow:hidden;border-top:3px solid var(--lane,var(--line))}
+.bcol-h{padding:9px 10px 6px}.bcol-h .n{color:var(--lane,var(--muted));font-weight:600}
+.bcol-l{display:flex;flex-direction:column;gap:6px;padding:0 8px 8px;min-width:0}
+.kcard{border-left:3px solid var(--lane,var(--line))}
+.kcard .kt .id{font-weight:600;font-size:12px;color:var(--fg)}
+.kcard .kpr{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}.kcard .kpr .bar{flex:1}
+.kcard .kact{flex:none;font-size:11px;font-weight:500;padding:2px 8px;border:1px solid var(--line);border-radius:4px;color:var(--fg);background:var(--bg);white-space:nowrap}
+.kcard .kact:hover{border-color:var(--accent);color:var(--accent)}
+.board.harbor{position:relative;isolation:isolate;gap:0;padding:0;align-items:stretch;
+  --air:#94c7d4;--horizon:#ffe2ac;--orb:#ffbd61;--city:#829d99;--tower:#91a9a3;--window:#ffe5ac;--surf:#68aba9;--deep:#347a80;--ridge:#a5b8ad;
+  --cloud:#fff4d8a8;--wire:#364341;--glass:#284a50;--wave:#c8efdf;--bird:#385956;--concrete:#d7c8a7;--reflection:#eab664;--dh:clamp(130px,20vh,220px);
+  background:repeating-linear-gradient(175deg,transparent 0 24px,#c5f8e41a 25px 26px,transparent 27px 43px),var(--deep)}
+.board.harbor .hsky{position:absolute;top:0;left:0;width:100%;height:var(--dh);pointer-events:none;z-index:-1}
+.board.harbor .portArt{display:block;width:100%;height:var(--dh);flex:none}
+.board.harbor .bcol{border:0;border-radius:0;background:transparent;gap:0}
+.board.harbor .bcol-h,.board.harbor .bcol-l{margin-inline:4%;background:var(--bg);border-inline:2px solid color-mix(in srgb,var(--fg) 35%,var(--line))}
+.board.harbor .bcol-h{background:var(--surface);border-top:4px solid var(--lane)}
+.board.harbor .bcol-l{flex:1;padding-top:8px}
+.board.harbor .bcol.over .bcol-l{outline:3px dashed var(--accent);outline-offset:-4px}
+.board.harbor .noct,.board.harbor .moonD{display:none}
+.board.harbor .lamp{filter:drop-shadow(0 0 4px orange)}
+.board.harbor .beacon{animation:hPulse 1.9s infinite}.board.harbor .mist{animation:hMist 45s infinite alternate linear}
+.board.harbor .glitter{animation:hGlint 3s ease-in-out infinite alternate}.board.harbor .gulls{animation:hGull 24s linear infinite alternate}
+.board.harbor .tug{animation:hTug 58s linear infinite;animation-delay:-21s}.board.harbor .vessel{animation:hBob 3s ease-in-out infinite alternate}
+.board.harbor .hookH{animation:hHoist 4.6s ease-in-out infinite alternate}
+@keyframes hPulse{50%{opacity:.3}}@keyframes hMist{to{transform:translateX(110px)}}@keyframes hGlint{to{opacity:.62;transform:translate(7px,1px)}}
+@keyframes hGull{to{transform:translate(320px,12px)}}@keyframes hTug{from{transform:translateX(-60px)}to{transform:translateX(1360px)}}
+@keyframes hBob{to{transform:translate(2px,2px)}}@keyframes hHoist{from{transform:translateY(-7px)}to{transform:translateY(8px)}}
+.board.harbor .hmove{position:absolute;top:0;left:0;z-index:4;pointer-events:none;overflow:visible}
+.board.harbor .bcol.working .hookH,.board.harbor .bcol.working .portArt>rect{visibility:hidden}
+.kcard.moving{opacity:.38}.kcard.landed{animation:hLanded 1.2s ease-out}
+@keyframes hLanded{0%{background:var(--accent-soft);box-shadow:inset 4px 0 var(--accent)}}
+@media (prefers-reduced-motion:reduce){.board.harbor *{animation:none!important}}
+:root[data-theme="dark"] .board.harbor{--air:#111e3c;--horizon:#91647a;--orb:#fff2bc;--city:#253956;--tower:#172d45;--window:#ffcd79;--surf:#255274;--deep:#10283e;--ridge:#3e4460;
+  --cloud:#b6b6d021;--wire:#c1a697;--glass:#ffcf76;--wave:#699fc0;--bird:#eeccac;--concrete:#62737a;--reflection:#ffb541}
+:root[data-theme="dark"] .board.harbor .noct{display:inline}:root[data-theme="dark"] .board.harbor .moonD{display:inline}:root[data-theme="dark"] .board.harbor .sunD{display:none}:root[data-theme="dark"] .board.harbor .steelT,:root[data-theme="dark"] .board.harbor .pierT{filter:brightness(.86)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .board.harbor{--air:#111e3c;--horizon:#91647a;--orb:#fff2bc;--city:#253956;--tower:#172d45;--window:#ffcd79;--surf:#255274;--deep:#10283e;--ridge:#3e4460;
+  --cloud:#b6b6d021;--wire:#c1a697;--glass:#ffcf76;--wave:#699fc0;--bird:#eeccac;--concrete:#62737a;--reflection:#ffb541}
+:root:not([data-theme="light"]) .board.harbor .noct{display:inline}:root:not([data-theme="light"]) .board.harbor .moonD{display:inline}:root:not([data-theme="light"]) .board.harbor .sunD{display:none}:root:not([data-theme="light"]) .board.harbor .steelT,:root:not([data-theme="light"]) .board.harbor .pierT{filter:brightness(.86)}}
+
 /* Departures: kalkış tabelası. Her karakter 1ch'lik bir harf kartı (arka plan deseni + ortadan bölen çizgi), renkler token'lardan.
    Durumlar: SCHEDULED planlı, BOARDING üzerinde çalışılıyor, FINAL CALL insan bekliyor, DELAYED eksik/bloklu, DIVERTED agent başarısız. */
 .dep{--tile:color-mix(in srgb,var(--fg) 7%,var(--bg));display:flex;flex-direction:column;min-height:100%;padding:14px 16px 12px;background:var(--bg)}
@@ -369,7 +486,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-r
 
 <div class="top"><div class="in">
   <div class="brand" id="brand">Northwind<span>·</span>Plan <span class="pill p-warn" style="margin-left:6px">fictional data</span></div>
-  <div class="years" id="views"><button data-v="map" class="on">Map</button><button data-v="board">Board</button><button data-v="issues">Items</button><button data-v="departures">Departures</button></div>
+  <div class="years" id="views"><button data-v="system">System</button><button data-v="map" class="on">Map</button><button data-v="board">Board</button><button data-v="issues">Items</button><button data-v="departures">Departures</button></div>
   <div class="years" id="years"></div>
   <nav class="crumbs" id="crumbs" aria-label="Zoom path"></nav>
   <div class="zoom">
@@ -384,6 +501,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-r
 <div class="wrap">
   <div class="fbar" id="fbar" role="search" aria-label="Filter"></div>
   <div id="scene" class="scene"></div>
+  <div id="system" class="sys" hidden></div>
   <div id="issues" class="iss" hidden>
     <aside class="iss-side" id="iss-side"></aside>
     <section class="iss-main"><div class="iss-bar" id="iss-bar"></div><div class="iss-list" id="iss-list"></div></section>
@@ -392,7 +510,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-r
   <div class="pal" id="pal" hidden><div class="pal-box"><input id="pal-in" placeholder="Type a command or search items…" autocomplete="off"><div class="pal-list" id="pal-list"></div></div></div>
   <div class="foot">
     <span id="foot-src">Data: <code class="mono">clave summarize</code> output (<code class="mono">plan.json</code>; source <code class="mono">data/plan.mock.json</code>)</span>
-    <span>Keyboard: <kbd>+</kbd> zoom in · <kbd>−</kbd> zoom out · <kbd>Esc</kbd> to the top · <kbd>g</kbd> <kbd>h</kbd>/<kbd>p</kbd>/<kbd>i</kbd>/<kbd>d</kbd> map/board/items/departures</span>
+    <span>Keyboard: <kbd>+</kbd> zoom in · <kbd>−</kbd> zoom out · <kbd>Esc</kbd> to the top · <kbd>g</kbd> <kbd>s</kbd>/<kbd>h</kbd>/<kbd>p</kbd>/<kbd>i</kbd>/<kbd>d</kbd> system/map/board/items/departures</span>
     <span>Today: <span id="today"></span></span><span id="foot-note">The plan, numbers and people on this page are fictional (Northwind Cloud is not a real company).</span>
   </div>
 </div>
@@ -520,13 +638,106 @@ function render(){
   sc.classList.remove("scene");void sc.offsetWidth;sc.classList.add("scene");
 }
 
+/* Map › Islands (#323): yıl düzeyinde iş kolu başına bir ada; seçili çeyrekte bina yüksekliği ve çubuk ilerlemeyi söyler.
+   İlerleme: iş kolunun sayısal ölçülü hedefleri varsa o çeyreğe kadarki son ölçümden (measure.series, ADR-0016),
+   yoksa çeyrek özetinin ilerlemesinden. 6'dan çok iş kolunda ve dar ekranda yıl ızgarası kalır. */
+const ISL_MAX=6,ISL_C=["#c0703f","#4f8a96","#78914a","#92759b","#b8862f","#5b7fa8"],ISL_G=["#bbcc96","#abc9a6","#bcd68e","#c4ce9d"];
+const isl={y:null,q:null,line:null,timer:null,set:"open"};
+const itemLine=(Y,i)=>{const gl=Y.goals.find(x=>x.id===i.goal);const pj=!i.goal&&projOf(i.project);return gl?gl.line:pj?pj.line||projOf(pj.parent)?.line||null:null};
+const islRows=()=>{const Y=PLAN.years[state.year];return PLAN.lines.filter(live).filter(ln=>!scoped()||QS.some(q=>itemsOf(state.year,q).some(i=>itemLine(Y,i)===ln.id)))};
+const islCan=n=>n>=1&&n<=ISL_MAX&&!matchMedia("(max-width:760px)").matches;
+const islOn=n=>islCan(n)&&store.get("clave.mapview")!=="grid";
+const islQ=()=>{if(isl.y!==state.year){isl.y=state.year;isl.q=null}return isl.q||(state.year===curYear()?curQ():state.year<curYear()?"Q4":"Q1")};
+function islStop(){if(isl.timer){clearInterval(isl.timer);isl.timer=null}}
+function islVal(Y,ln,q){
+  const k=QS.indexOf(q),gs=Y.goals.filter(live).filter(g=>g.line===ln.id&&g.measure);
+  const at=(g,k)=>{let v=null;for(const s of g.measure.series||[]){const n=QS.indexOf(s.period);if(n>=0&&n<=k)v=s.value}return v};
+  const pctOf=(g,v)=>Math.max(0,Math.min(100,Math.round(100*(v-g.measure.start)/(g.measure.target-g.measure.start))));
+  const cell=cellOf(Y,q,ln.id),m=gs.map(g=>({g,v:at(g,k)})).filter(x=>x.v!=null);
+  const its=itemsOf(state.year,q).filter(i=>itemLine(Y,i)===ln.id&&i.status!=="cancelled");
+  return {cell,gs,at,pctOf,pct:m.length?Math.round(m.reduce((a,x)=>a+pctOf(x.g,x.v),0)/m.length):gs.length?null:cell.progress,
+    open:its.filter(i=>i.status!=="done"),done:its.filter(i=>i.status==="done"),waiting:its.filter(i=>i.status!=="done"&&waitingOn(i))}}
+const islTone=r=>({ok:"var(--ok)",warn:"var(--warn)",bad:"var(--bad)",plan:"var(--muted)"})[r];
+function islTree(x,y,s=1){return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="4" cy="2" rx="9" ry="3.5" fill="#344428" opacity=".22"/><path stroke="#755442" stroke-width="3" d="M0 2V-12"/><path d="M0-36L-10-7Q-3-2 10-7Z" fill="#397559"/><path d="M0-36L-10-7L0-5Z" fill="#6c9b63"/><path d="M0-35L-8-14L0-12L8-14Z" fill="#488c6a"/><path d="M0-35L-8-14L0-12Z" fill="#84b96e"/></g>`}
+function islBlock(x,y,a,b,h,c,roof,win=true){let z=`<g transform="translate(${x} ${y})"><path d="M${-a} ${-a/2}L0 0 ${b} ${-b/2}l14 6-${b} ${b/2}z" fill="#504833" opacity=".17"/><path d="M0 0L${-a} ${-a/2}v${-h}L0 ${-h}Z" fill="${c}"/><path d="M0 0L${b} ${-b/2}v${-h}L0 ${-h}Z" fill="${c}"/><path d="M0 0L${b} ${-b/2}v${-h}L0 ${-h}Z" fill="#212a37" opacity=".26"/><path d="M0 ${-h}l${-a} ${-a/2} ${b} ${-b/2} ${a} ${a/2}Z" fill="${roof}" stroke="#fff9" stroke-width=".9"/>`;
+  if(win)for(let f=6;f<h-2;f+=10)for(const t of [-1,1])for(let j=5;j<(t===1?b:a)-3;j+=9)z+=`<path d="M${t*j} ${-f-j/2}l${t*5} -2.5v-4l${-5*t} 2.5Z" fill="${(j+f)%4===0?"#ffdd96":"#385862"}"/>`;
+  return z+"</g>"}
+function islMill(x,y){return `<g transform="translate(${x} ${y})"><ellipse rx="9" ry="4" fill="#778364"/><path d="M-3 0L0-51 3 0Z" fill="#fffcdf"/><g transform="translate(0 -51)"><g class="isl-spin">${[0,120,240].map(a=>`<path transform="rotate(${a})" d="M0 0L-3-9 0-29 2-9Z" fill="#fffcf1" stroke="#b5bcaa" stroke-width=".7"/>`).join("")}<circle r="3.5" fill="#c88750"/></g></g></g>`}
+function islBoat(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><g class="isl-bob"><ellipse cy="6" rx="20" ry="3" fill="var(--foam)"/><path fill="#885339" d="M-18-3h35l-6 8h-20Z"/><path stroke="#805637" stroke-width="1.6" d="M0 0v-34"/><path d="M2-31L15-6H2Z" fill="#df7b46"/><path d="M-2-26L-14-6H-2Z" fill="#fffefa"/></g></g>`}
+function islTown(n,h){const v=n%4;let b=islTree(-113,-13,.87)+islTree(-90,-32,1.1)+islTree(92,-28,.84)+islTree(120,-16,.95);
+  if(v===0)b+=islBlock(-60,7,29,34,21,"#f1d0a0","#f5995e")+islBlock(52,-6,32,31,20+h*.28,"#e8a476","#ffdb9b")+islBlock(2,23,45,47,h,"#f2b388","#ffdcab")+islBlock(2,19-h,30,31,7,"#a5502a","#e98d58",false)+islBlock(2,11-h,14,15,5,"#a9552d","#ffe2b5",false);
+  if(v===1){b+=islMill(-93,5)+islMill(96,-5);for(let j=0;j<3;j++){const X=-43+j*45,Y=7+j*6,H=h*[.68,1,.77][j];b+=islBlock(X,Y,31,29,H,"#89b2bb","#d6e7e4",false);for(let f=7;f<H;f+=10)b+=`<path d="M${X-27} ${Y-f-13}l23 11m8 0 21-10" fill="none" stroke="#325967" stroke-width="4"/>`;b+=islBlock(X,Y-H-5,17,17,5,"#6a858f","#adcbd0",false)}}
+  if(v===2)b+=islBlock(-56,10,36,31,18,"#dfc48e","#eee2b8")+islBlock(52,13,34,31,24,"#eff1cb","#a7b873")+`<g transform="translate(0 7)"><ellipse rx="36" ry="18" fill="#58734f"/><path d="M-28 0Q-28 -31 0 -36Q28 -31 28 0Q0 18-28 0" fill="#cedbaa"/><path d="M-25 0Q0 13 25 0" fill="none" stroke="#728b54" stroke-width="4"/><g transform="translate(0 ${-h*.76})"><path d="M-6 4L0 24 6 4" fill="#e89642"/><path d="M-10-7Q-22-2-22 10L-10 6M10-7Q22-2 22 10L10 6" fill="#c55d36"/><path d="M0-53Q-17-31-10 6H10Q17-31 0-53" fill="#faf7e4" stroke="#a99a7b"/><path d="M0-53Q-8-43-10-33H10Q8-43 0-53" fill="#dc7142"/><circle cy="-20" r="7" fill="#3a6575" stroke="#d2c6aa" stroke-width="3"/></g></g>`;
+  if(v===3)b+=islBlock(-52,6,34,28,24,"#e6c9b2","#a891ac")+islBlock(54,11,34,30,26,"#e8cdb4","#a891ac")+islBlock(0,26,55,55,27,"#f7e2bb","#c3a5c6")+islBlock(0,5,24,24,h*.76,"#ffe6c1","#cdb6d1",false)+`<g transform="translate(0 ${5-h*.76})"><path d="M-24-12L0-50 24-12 0 0Z" fill="#82658d"/><path d="M-24-12L0-50V0Z" fill="#ac8bb4"/><circle cx="-12" cy="6" r="7" fill="#fff9dc" stroke="#9b7d65" stroke-width="1.5"/><path d="M-12 2v4l3 2" stroke="#5f5044" fill="none"/></g>`;
+  return b}
+function islIsle(ln,n,x,y,v,sel){
+  const c=ISL_C[n%ISL_C.length],p=v.pct??0,h=12+Math.round(p*.67),st=riskPill[v.cell.risk][1];
+  const land="M-164 8Q-179-10-145-32L-100-54Q-80-65-55-60L-24-70Q-3-80 22-67L68-60Q83-63 103-49L152-27Q176-14 164 6L132 31Q129 42 98 45L47 66Q21 79-5 68L-43 70Q-65 72-85 57L-121 43Q-146 42-164 8Z";
+  const one=v.gs.length===1&&v.at(v.gs[0],QS.indexOf(islQ()))!=null?`${fmtN(v.at(v.gs[0],QS.indexOf(islQ())))} / ${fmtN(v.gs[0].measure.target)} ${v.gs[0].measure.unit}`:"";
+  const nm=ln.name.length>24?ln.name.slice(0,23)+"…":ln.name;
+  return `<g class="isl-region${sel?" sel":""}" data-ml="${esc(ln.id)}" tabindex="0" role="button" aria-label="${esc(ln.name)}, ${v.pct==null?"not measured yet":v.pct+"%"}, ${st}" transform="translate(${x} ${y})"><title>${esc(ln.name)}${one?" · "+esc(one):""}</title>
+    <g class="piece">${[1.31,1.17,1.09].map((s,k)=>`<path d="${land}" transform="translate(0 10) scale(${s})" fill="none" stroke="${sel&&k===1?"var(--accent)":"var(--foam)"}" opacity="${sel&&k===1?1:.7}" stroke-width="${sel&&k===1?2:1.1}"/>`).join("")}
+    <path d="${land}" transform="translate(0 13)" fill="#769b91" opacity=".35"/><path d="${land}" transform="translate(0 8)" fill="#b59872" stroke="var(--seaedge)" stroke-width="4"/><path d="${land}" fill="#e6d1a1"/><path d="${land}" transform="translate(0 -5) scale(.93 .91)" fill="${ISL_G[n%4]}"/>
+    <path d="M-134 0L-50 31 82-28M-86-37L64 41 123 6" stroke="#efe1b6" stroke-width="9" fill="none" stroke-linejoin="round"/><g class="isl-rise">${islTown(n,h)}</g>${islTree(-98,23,.9)+islTree(-78,32,.73)+islTree(89,26,.84)+islTree(114,12,.65)}
+    <g transform="translate(-46 39)"><path d="M0 6h92" stroke="#fff7df" stroke-width="8" stroke-linecap="round"/>${p?`<path d="M0 6h${.92*p}" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`:""}</g></g>
+    <g transform="translate(0 97)"><rect class="plaque" x="-157" y="-16" width="314" height="57" rx="8" stroke="${sel?"var(--accent)":"var(--foam)"}" stroke-width="${sel?2:1}"/><circle cx="-140" cy="2" r="5" fill="${c}"/>
+      <text x="-128" y="7" font-size="15" font-weight="600" fill="var(--fg)">${esc(nm)}</text><text x="142" text-anchor="end" y="8" font-size="18" font-weight="600" font-family="var(--mono)" fill="var(--fg)">${v.pct==null?"—":v.pct+"%"}</text>
+      <text x="-128" y="28" font-size="13" fill="${islTone(v.cell.risk)}">${st}</text><text x="142" y="28" text-anchor="end" font-size="12" fill="var(--muted)">${esc(one||`${v.waiting.length?v.waiting.length+" waiting · ":""}${v.open.length} open`)}</text></g></g>`}
+function islSea(rows,Y,q,cur){
+  const n=rows.length,wide=n>4,W=wide?1480:1000,H=n<=2?420:620,still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const xy=i=>n===1?[W/2,170]:n===2?[[254,746][i],170]:wide?[[254,740,1226][i%3],[161,458][Math.floor(i/3)]]:[[254,746][i%2],[161,458][Math.floor(i/2)]];
+  const hub=!wide&&n>2,hx=W/2,hy=310;
+  return `<svg class="isl-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Goal islands, ${q} ${state.year}"><defs><pattern id="islRipples" width="106" height="67" patternUnits="userSpaceOnUse"><path d="M9 14q6 4 12 0t12 0M61 49q4 3 8 0t8 0" stroke="var(--foam)" stroke-width="1.5" fill="none" opacity=".6" stroke-linecap="round"/></pattern></defs>
+    <rect width="${W}" height="${H}" fill="url(#islRipples)"/>
+    ${hub?rows.map((_,i)=>{const [x,z]=xy(i),d=`M${x} ${z} Q${hx} ${z} ${hx} ${hy}`;return `<path d="${d}" stroke="var(--islandtext)" opacity=".35" stroke-width="1.7" fill="none" stroke-dasharray="4 7"/>${still?"":`<circle r="4" fill="${ISL_C[i%ISL_C.length]}" stroke="var(--surface)"><animateMotion dur="${7+i}s" repeatCount="indefinite" begin="-${i+2}s" path="${d}"/></circle>`}`}).join("")+
+      `<g transform="translate(${hx} ${hy})"><circle r="36" fill="var(--surface)" stroke="var(--foam)" stroke-width="2"/><text text-anchor="middle" y="1" font-size="20" font-weight="600" fill="var(--fg)">${q}</text><text text-anchor="middle" y="17" font-size="12" fill="var(--muted)">${state.year}</text></g>`:""}
+    ${wide?islBoat(497,310,.7)+islBoat(983,310,.8):n>2?islBoat(504,103,.8)+islBoat(86,326,.65)+islBoat(909,327,.86)+islBoat(498,545,.95):islBoat(W/2,350,.8)+islBoat(70,330,.65)}
+    ${rows.map((ln,i)=>{const [x,z]=xy(i);return islIsle(ln,i,x,z,islVal(Y,ln,q),ln.id===cur)}).join("")}</svg>`}
+function islSide(ln,n,Y,q){
+  const v=islVal(Y,ln,q),k=QS.indexOf(q),c=ISL_C[n%ISL_C.length];
+  const goal=g=>{const val=v.at(g,k),prev=k>0?v.at(g,k-1):null,p=val==null?null:v.pctOf(g,val),d=val!=null&&prev!=null?val-prev:null;
+    return `<div class="isl-goal"><div class="t">${esc(g.title)}</div>
+      <div class="isl-metric"><strong>${val==null?"—":fmtN(val)}</strong><span>/ ${fmtN(g.measure.target)} ${esc(g.measure.unit)}</span><b>${p==null?"—":p+"%"}</b></div>
+      <div class="bar"><i style="width:${p??0}%;background:${c}"></i></div>
+      <div class="isl-key">${val==null?"Not measured by "+q:d!=null?`${d>=0?"+":""}${fmtN(d)} since ${QS[k-1]}`:"first measurement"}</div>
+      <div class="isl-graph">${QS.map((x,j)=>{const w=v.at(g,j),has=(g.measure.series||[]).some(s=>s.period===x);return `<button data-mq="${x}" class="${j===k?"on":""}" title="${x}${has?"":w==null?": no measurement":": carried from an earlier quarter"}"><span>${has?fmtN(w):"·"}</span><i style="height:${w==null?3:Math.max(3,v.pctOf(g,w)*.42)}px;background:${has?c:"var(--line)"}"></i>${x}</button>`}).join("")}</div></div>`};
+  const sets={open:v.open,waiting:v.waiting,done:v.done},list=sets[isl.set]||v.open;
+  return `<div class="sys-h"><b>${esc(ln.name)}</b><span class="sp"></span><span class="n" style="white-space:nowrap">${q}</span><span style="color:${islTone(v.cell.risk)};font-size:12px;font-weight:600;white-space:nowrap">● ${riskPill[v.cell.risk][1]}</span></div>
+    <div class="isl-brief">${ln.sub?`<p class="muted">${esc(ln.sub)}</p>`:""}
+      ${v.gs.length?v.gs.map(goal).join(""):`<div class="isl-metric"><strong>${v.cell.progress}%</strong><span>from the quarter summary</span></div><div class="bar"><i style="width:${v.cell.progress}%;background:${c}"></i></div><div class="isl-key">No goal of this business line has a numeric measure yet.</div>`}
+      <div class="isl-sum"><span class="eyebrow">Quarter summary</span>${esc(v.cell.text)}</div>
+      <div class="isl-pills">${Object.entries(sets).map(([s,a])=>`<button data-mset="${s}" class="${isl.set===s?"on":""}"><strong>${a.length}</strong>${s}</button>`).join("")}</div></div>
+    <div class="sys-list">${list.slice(0,12).map(i=>{const w=waitingOn(i);return `<button class="sys-it" data-sysi="${esc(i.id)}"><span class="id">${rid(i)}</span><span class="ttl">${esc(i.title)}</span><span class="sub${w?" wait":""}">${esc(w||i.owner||"")}</span></button>`}).join("")||`<div class="none">No ${isl.set} items in ${q}.</div>`}${list.length>12?`<div class="none">${list.length-12} more in the quarter.</div>`:""}</div>
+    <div class="isl-foot"><button class="btn" data-q="${q}">Open ${q} →</button></div>`}
+function islHtml(){
+  const Y=PLAN.years[state.year],rows=islRows(),q=islQ(),nowQ=state.year===curYear()?curQ():null;
+  if(!rows.some(r=>r.id===isl.line))isl.line=rows[0].id;
+  const n=rows.findIndex(r=>r.id===isl.line),vals=rows.map(r=>islVal(Y,r,q).cell.risk),cnt=r=>vals.filter(x=>x===r).length;
+  const past=x=>state.year<curYear()||(nowQ&&QS.indexOf(x)<QS.indexOf(nowQ));
+  return `<section class="isl-main"><div class="sys-bar"><b>${q} · ${state.year}</b><span class="isl-dot" style="color:var(--ok)">● ${cnt("ok")} on track</span><span class="isl-dot" style="color:var(--warn)">● ${cnt("warn")} at risk</span><span class="isl-dot" style="color:var(--bad)">● ${cnt("bad")} critical</span><span class="sp"></span><span class="hint muted">An island is a business line; height and bar show progress by the selected quarter.</span></div>
+    <div class="isl-sea">${islSea(rows,Y,q,isl.line)}</div>
+    <div class="isl-story"><button class="isl-play" data-mplay title="${isl.timer?"Pause":"Play the year, quarter by quarter"}" aria-label="${isl.timer?"Pause":"Play the year"}">${isl.timer?"❚❚":"▶"}</button>
+      <div class="isl-qs">${QS.map(x=>`<button data-mq="${x}" class="${x===q?"on":past(x)?"done":""}"><b>${x}</b><small>${x===nowQ?"now":past(x)?"past":"planned"}</small></button>`).join("")}</div></div></section>
+    <aside class="isl-side">${islSide(rows[n],n,Y,q)}</aside>`}
+function islPaint(){const el=$("#islands");if(el)el.innerHTML=islHtml()}
+function islPlay(){if(isl.timer){islStop();islPaint();return}
+  isl.q="Q1";isl.timer=setInterval(()=>{const k=QS.indexOf(islQ());if(k>=3||iss.view!=="map"||state.level!==0||!$("#islands")){islStop();islPaint();return}isl.q=QS[k+1];if(k+1===3)islStop();islPaint()},1900);islPaint()}
+document.addEventListener("click",e=>{
+  const mv=e.target.closest("[data-mapv]");if(mv){store.set("clave.mapview",mv.dataset.mapv);islStop();render();return}
+  const mp=e.target.closest("[data-mplay]");if(mp){islPlay();return}
+  const mq=e.target.closest("[data-mq]");if(mq){islStop();isl.q=mq.dataset.mq;islPaint();return}
+  const ms=e.target.closest("[data-mset]");if(ms){isl.set=ms.dataset.mset;islPaint();return}
+  const ml=e.target.closest("[data-ml]");if(ml){islStop();isl.line=ml.dataset.ml;islPaint()}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("isl-region"))e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))});
+
 function L0(){
   const Y=PLAN.years[state.year];const nowQ=state.year===curYear()?curQ():null;
   let g=`<div class="grid0"><div class="hdr">${state.year}</div>`;
   const cols=colsOf(state.year),past=q=>nowQ&&QS.indexOf(q)<QS.indexOf(nowQ);
   g+=cols.map(q=>`<div class="hdr"><button data-q="${q}" class="${q===nowQ?"now":past(q)?"past":""}">${q}${q===nowQ?" · now":past(q)?" · past":""}</button></div>`).join("");
   // İşin iş kolu: hedefinin, hedef yoksa projesinin (ADR-0006).
-  const lineOfItem=i=>{const gl=Y.goals.find(x=>x.id===i.goal);const pj=!i.goal&&projOf(i.project);return gl?gl.line:pj?pj.line||projOf(pj.parent)?.line||null:null};
+  const lineOfItem=i=>itemLine(Y,i);
   // Süzgeç açıkken yalnız o yıl eşleşen işi olan satırlar.
   const rows=PLAN.lines.filter(live).filter(ln=>!scoped()||QS.some(q=>itemsOf(state.year,q).some(i=>lineOfItem(i)===ln.id)));
   if(!rows.length){const n=QS.reduce((a,q)=>a+itemsOf(state.year,q).length,0);
@@ -544,10 +755,13 @@ function L0(){
   g+=`</div>`;
   // Yıl hedefleri tam genişlikte, haritanın en altında: başlık önde, iş kolu ve anahtar altında küçük.
   const lineName=id=>(PLAN.lines.find(l=>l.id===id)||{}).name||id;
-  const goals=`<div class="panel ygoals"><h3>Goals for the year${LIVE?"":` <span class="muted mono" style="font-weight:400">company.md</span>`}</h3><ul class="goals">${Y.goals.filter(live).map(x=>`<li><span><span class="t"${x.desc?` title="${esc(x.desc)}"`:""}>${esc(x.title)}</span>${x.target?`<span class="id">target: ${esc(x.target)}</span>`:""}<span class="id" title="${esc(x.id)}">${esc(lineName(x.line))}${x.unit?` · ${esc((PLAN.units[x.unit]||{}).name||x.unit)}`:""} · ${esc(x.id)}</span></span><span class="n">%${x.progress}</span></li>`).join("")}</ul></div>`;
+  const goals=`<div class="panel ygoals"><h3>Goals for the year${LIVE?"":` <span class="muted mono" style="font-weight:400">company.md</span>`}</h3><ul class="goals">${Y.goals.filter(live).map(x=>`<li><span><span class="t"${x.desc?` title="${esc(x.desc)}"`:""}>${esc(x.title)}</span>${x.target?`<span class="id">target: ${esc(x.target)}</span>`:""}${measureLine(x)}<span class="id" title="${esc(x.id)}">${esc(lineName(x.line))}${x.unit?` · ${esc((PLAN.units[x.unit]||{}).name||x.unit)}`:""} · ${esc(x.id)}</span></span><span class="n">%${x.progress}</span></li>`).join("")}</ul></div>`;
   const delta=`<div class="panel"><h3>Since the last summary</h3>${Y.summary.delta.map(d=>`<p class="delta">${esc(d)}</p>`).join("")}</div>`;
   const warn=`<div class="panel"><h3>Warnings</h3><ul class="warnl">${Y.summary.warnings.map(w=>`<li class="${w.level}">${esc(w.text)}</li>`).join("")}</ul></div>`;
-  return `<div class="head"><h2>${state.year} at a glance</h2><span class="hx">${src(`plan/${state.year}/_summary.md`)}${cancelTgl(nCancelled(state.year))}</span></div>${g}
+  // Adalar ya da yıl ızgarası: seçim hatırlanır; 6'dan çok iş kolunda ve dar ekranda yalnız ızgara.
+  const can=islCan(rows.length),on=islOn(rows.length);if(!on)islStop();
+  const tgl=can?`<span class="years mapv"><button data-mapv="islands" class="${on?"on":""}">Islands</button><button data-mapv="grid" class="${on?"":"on"}">Year grid</button></span>`:rows.length>ISL_MAX?`<span class="muted" style="font-size:12px">Islands show up to ${ISL_MAX} business lines</span>`:"";
+  return `<div class="head"><h2>${state.year} at a glance</h2><span class="hx">${tgl}${src(`plan/${state.year}/_summary.md`)}${cancelTgl(nCancelled(state.year))}</span></div>${on?`<div id="islands" class="isl">${islHtml()}</div>`:g}
     <div class="two eq">${delta}${warn}</div>${goals}`;
 }
 
@@ -710,7 +924,7 @@ function filtered(){
   if(iss.search){const s=iss.search.toLowerCase();a=a.filter(i=>(i.title+" "+i.desc+" "+i.owner).toLowerCase().includes(s))}
   return a;
 }
-function setView(v){if(v==="departures"&&iss.view!=="departures"){depCells.clear();iss.depWave=Date.now()}iss.view=v;$("#issues").classList.toggle("dep-only",v==="departures");$("#scene").hidden=v!=="map";$("#issues").hidden=v==="map";
+function setView(v){if(v==="departures"&&iss.view!=="departures"){depCells.clear();iss.depWave=Date.now()}iss.view=v;$("#issues").classList.toggle("dep-only",v==="departures");$("#scene").hidden=v!=="map";$("#system").hidden=v!=="system";$("#issues").hidden=v==="map"||v==="system";
   document.querySelectorAll("#views button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   $("#crumbs").style.visibility=v==="map"?"":"hidden";document.querySelector(".zoom").style.visibility=v==="map"?"":"hidden";
   if(v!=="map")renderIssues();}
@@ -731,35 +945,285 @@ const waitingOn=i=>{
   if(i.agent&&(i.agent.state==="waiting_approval"||i.agent.state==="waiting_input"))return (i.agent.state==="waiting_input"?"answer: ":"approval: ")+waitWho(i);
   return null;
 };
+/* ===== Liman görseli (#323): panonun üstünde, sütun başına bir rıhtım; süs, veri taşımaz (aria-hidden). Kapatılabilir
+   (clave.harbor, bu tarayıcıda). Çizim docs/design/clave-redesign-2026-12-17.html maketinden; simülasyonu alınmadı. ===== */
+const timesH=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join("");
+function boxH(x,y,c,id='',z=1){return `<g transform="translate(${x} ${y}) scale(${z})"><path fill="${c}" d="M-29 0L-18-6H29V13L18 19H-29Z"/><path d="M-29 0H18L29-6H-18Z" fill="#fff" opacity=".33"/><path d="M18 0L29-6V13L18 19Z" fill="#11282d" opacity=".32"/><path d="${timesH(11,i=>'M'+(i*4-26)+' 2v15')}" stroke="#12282d" stroke-width="2" opacity=".18"/>${id?'<rect x="-26" y="2" width="42" height="15" rx="2" fill="#193438"/><text x="-5" y="14" fill="white" font-family="monospace" font-weight="bold" font-size="12" text-anchor="middle">#'+esc(id)+'</text>':''}</g>`}
+function harborShip(n,name){return `<g><g class="vessel"><path d="M5 141L43 125H253L216 158H32Z" fill="#214948" opacity=".45"/><path d="M6 115L43 101H253L225 119L39 128Z" fill="#d3bd91"/><path d="M6 115L39 124H221L253 101L242 126L214 149H32L10 135Z" fill="#203e44"/><path d="M11 134L36 142H214L244 120L240 130L214 151H34Z" fill="#bf512e"/><path d="M6 115L39 124H221L253 101" stroke="#fff0ce" stroke-width="3" fill="none"/><path d="M25 114V88H32V77H61V89H69V117Z" fill="#fff1ca"/><path d="M61 77L72 72V84L79 89V112L69 117V89H61" fill="#a6af98"/><path d="M32 77L43 72H72L61 77Z" fill="#e0d9bf"/><path d="M30 81H63M26 93H69M27 99H68" stroke="var(--glass)" stroke-width="4"/><path d="M43 75V59M37 65H51" stroke="#253d40" stroke-width="2"/><path d="M22 105V82" stroke="#c2512f" stroke-width="9"/>${timesH(Math.min(5,n),i=>boxH(i===4?135:97+i*37,i===4?87:105,['#358a8b','#e69544','#c95b38','#547d68','#d4a94e'][i],'',.73))}<text x="126" y="138" fill="#f8e7c2" font-size="11" font-weight="bold" letter-spacing="4" text-anchor="middle">${esc(name)}</text></g></g>`}
+function harborLight(l){const color={idle:"#c4c9d3",ok:"#7cdbad",wait:"#ffca65",over:"#ff8b7b"}[l.k];
+ return `<g transform="translate(64 9)"><rect x="-9" y="-8" width="18" height="17" rx="6" fill="#282a31" stroke="#b0a9a0"/><circle r="5.3" fill="${color}"/></g><g transform="translate(115 16)"><rect x="-32" y="-10" width="88" height="19" rx="9" fill="#22252e" opacity=".95"/><circle cx="-21" cy="-.5" r="4" fill="${color}"/><text x="13" y="3.2" fill="${color}" font-size="11" font-weight="600" text-anchor="middle">${l.t}</text></g>`}
+function harborSky(){
+ return `<svg class="hsky" viewBox="0 0 1300 180" preserveAspectRatio="none" aria-hidden="true">
+ <defs><linearGradient id="airT" x2="0" y2="1"><stop stop-color="var(--air)"/><stop offset="1" stop-color="var(--horizon)"/></linearGradient><linearGradient id="seaT" x2="0" y2="1"><stop stop-color="var(--surf)"/><stop offset="1" stop-color="var(--deep)"/></linearGradient></defs>
+ <path fill="url(#airT)" d="M0 0H1300V80H0Z"/>
+ <g class="noct">${timesH(90,i=>'<circle cx="'+(i*293%1300)+'" cy="'+(i*71%50)+'" r="'+(.4+i%3*.2)+'" fill="#f9f3d9"/>')}</g>
+ <g class="moonD" transform="translate(10 -3)"><defs><radialGradient id="haloD"><stop stop-color="#edd9b9" stop-opacity=".26"/><stop offset="1" stop-color="#edd9b9" stop-opacity="0"/></radialGradient></defs><circle cx="746" cy="29" r="62" fill="url(#haloD)"/><path d="M753 14A16 16 0 1 0 760 37A15 15 0 0 1 753 14" fill="#ead8b9"/></g><circle class="sunD" cx="732" cy="37" r="25" fill="var(--orb)" style="filter:drop-shadow(0 0 12px var(--orb))"/>
+ <g class="mist" fill="var(--cloud)">${timesH(6,i=>'<path transform="translate('+(i*214+90)+' '+(14+i*19%24)+')" d="M0 0h94q-9-6-21-5q-9-12-28-5q-12-2-18 6Z"/>')}</g>
+ <path fill="var(--ridge)" d="M0 53L80 34L193 64L290 42L367 57L440 24L501 48L590 39L663 62L733 55L799 45L890 58L1014 31L1110 61L1223 29L1300 55V79H0Z"/>
+ ${timesH(100,i=>{let h=6+(i*37%29)*(1+Math.sin(i*.44))*.56;return `<g transform="translate(${i*13} 76)"><rect width="14" y="-${h}" height="${h}" fill="${i%2?'var(--tower)':'var(--city)'}"/>${timesH(Math.floor(h/5),j=>'<path d="M'+(i*j%8+1)+' -'+(j*5+3)+'h3m2 0h1" stroke="var(--window)" stroke-width="1.3"/>')}</g>`})}
+ <path fill="url(#seaT)" d="M0 75H1300V180H0Z"/>
+ <g class="glitter">${timesH(360,i=>'<path d="M'+(i*179%1300)+' '+(76+i*61%104)+'h'+(3+i*7%22)+'" stroke="'+(i%8?'var(--wave)':'var(--orb)')+'" opacity="'+(.15+i%5*.1)+'" stroke-width="'+(.45+i%3*.35)+'"/>')}
+ ${timesH(28,i=>'<path d="M'+(730+Math.sin(i*17)*i*.9-i*.6)+' '+(76+i*3.3)+'h'+(7+i*.92)+'" stroke="var(--orb)" opacity=".53" stroke-width="1.6"/>')}</g>
+ <g class="gulls" fill="none" stroke="var(--bird)" stroke-width="1.5">${timesH(4,i=>'<path transform="translate('+(429+i*21)+' '+(15+i*19%23)+')" d="M-8 0q4-2 8 3q3-6 9-5"/>')}</g>
+ <g class="tug"><path d="M-46 94l54-6 31 6-47 2" fill="#d5f6e591"/><path d="M0 83h43l-8 9H7Z" fill="#233d49"/><path d="M4 89h34l-4 4H8Z" fill="#c65632"/><path d="M12 83v-9h15v9" fill="#ffe2aa"/><path d="M14 77h11M9 82v-7" stroke="#344858" stroke-width="3"/><circle cx="25" cy="74" r="2" fill="#ffd573"/></g></svg>`
+}
+function harborDock(n,c,list,v,light){
+ const busy=list.length>0;
+ return `<svg class="portArt" viewBox="0 0 260 180" preserveAspectRatio="none" aria-hidden="true">
+ <g opacity=".5" fill="var(--reflection)">${timesH(17,i=>'<rect x="'+(53+Math.sin(i)*7)+'" y="'+(79+i*6)+'" width="'+(17+i*2)+'" height="2"/>')}</g>
+ <g class="pierT"><path d="M8 142L90 99H253V114L173 161H8Z" fill="#233f43"/><path d="M8 137L86 96H250L173 137Z" fill="var(--concrete)"/><path d="M8 137H173V151H8Z" fill="#52625f"/><path d="M173 137L250 96V112L173 152Z" fill="#374b4c"/><path d="M9 137H173L250 96" stroke="#f1d393" stroke-width="3" fill="none"/><path d="M9 137H173L250 96" stroke="#343b38" stroke-width="3" stroke-dasharray="8 7" fill="none"/>${timesH(6,i=>'<rect x="'+(16+i*28)+'" y="140" width="8" height="16" rx="2" fill="#26363a"/>')}
+ <path d="M25 131L87 100M91 131L153 100M130 131L192 100" stroke="#626c60" stroke-width="2" opacity=".7"/>
+ <path d="M43 122L105 98L207 99L95 128Z" fill="#112e38" opacity=".23"/></g>
+ <g class="steelT">
+ <path d="M54 111L93 31L131 108M72 74H116" fill="none" stroke="#88422a" stroke-width="8"/>
+ <path d="M25 126L64 43L102 126M47 80H83M25 126L54 111M102 126L131 108M46 82L77 66H112L83 82M64 44V9" fill="none" stroke="#824125" stroke-width="8"/>
+ <path d="M23 124L62 41L100 124M45 80H83M24 123L53 108M101 123L130 105M63 43V9" fill="none" stroke="#e77331" stroke-width="5"/>
+ <path d="M36 99L68 84M46 78L75 64M77 78L107 63M88 101L118 85" stroke="#ba5427" stroke-width="3"/>
+ <path d="M17 127h18m57 0h18M47 111h15m58-2h17" stroke="#263b40" stroke-width="7"/>
+ <path d="M10 41L64 8L183 41M33 41L64 8L123 41M64 8L82 2L200 32" stroke="var(--wire)" fill="none" stroke-width="1.4"/>
+ <path d="M5 36L23 27H212L194 36Z" fill="#ffb35e"/><path d="M194 36L212 27V36L194 46Z" fill="#954028"/><path d="M5 41H194" stroke="#b54e20" stroke-width="10"/>
+ <path d="M5 36H194M5 45H194${timesH(14,i=>'M'+(7+i*13)+' 45l6-9 7 9')}" stroke="#ff9945" stroke-width="2" fill="none"/>
+ <path d="M6 23L21 16H51L36 23Z" fill="#ffae61"/><path d="M36 23L51 16V28L36 36Z" fill="#9b4626"/><path d="M6 23H36V36H6Z" fill="#b85023"/>
+ <text x="21" y="33" font-size="11" fill="#fff4de" font-family="monospace" font-weight="bold" text-anchor="middle">0${n+1}</text>
+ <path d="M77 48H98V67H77Z" fill="#fa8736"/><path d="M98 48L109 43V61L98 67Z" fill="#aa5429"/><path d="M80 50h15v10H80Z" fill="var(--glass)"/><path d="M87 50V60" stroke="#704029"/>
+ <circle class="beacon" style="animation-delay:-${n*.37}s" cx="64" cy="8" r="2.6" fill="${busy?'#ff5240':'#a09878'}"/>
+ <g class="noct"><path d="M95 47L152 135H43Z" fill="#ffcb6240"/><path d="M179 45L236 118H147Z" fill="#ffc96924"/><path d="M87 47h10m76 0h11" stroke="#ffdf8d" stroke-width="3" class="lamp"/></g></g>
+ ${v?'<g class="fleet">'+harborShip(list.length,curYear()+" "+curQ())+'</g>':timesH(Math.min(7,Math.ceil(list.length/4)),i=>boxH(213-i%3*25,99+i%3*13-Math.floor(i/3)*13,[c,'#b95533','#d8a64c','#577869','#436979'][(i+n)%5],'',.61))+boxH(46,117,c,'',.65)}
+ <g class="hookH" style="animation-delay:-${n*1.67}s;animation-duration:${list.length>20?3:5}s"><path d="M123 36V77M137 36V77" stroke="var(--wire)" stroke-width="1.8"/><path d="M113 76H147" stroke="#253b3d" stroke-width="5"/>${busy&&!v?boxH(130,83,c,rid(list[0]).slice(1),1.04):''}</g><rect x="117" y="41" width="26" height="9" fill="#344644" rx="1"/>
+ <path d="M10 172L46 154H249L216 172V180H10Z" fill="var(--concrete)"/><path d="M10 172H216L249 154V180H10Z" fill="#707e73"/><path d="M10 172H216L249 154" stroke="#f8d388" stroke-width="3" fill="none"/>${timesH(6,i=>'<rect x="'+(17+i*37)+'" y="169" width="9" height="9" rx="2" fill="#34403f"/><path d="M'+(17+i*37)+' 169h9" stroke="var(--window)" stroke-width="2"/>')}<g class="dockSignal">${harborLight(light)}</g></svg>`
+}
 const BOARD_COLS=[
-  {k:"planned",t:"Planned",c:STAT_COLOR.planned},{k:"active",t:"In progress",c:STAT_COLOR.active},
-  {k:"waiting",t:"Waiting · approval / review",c:"var(--warn)"},{k:"done",t:"Done",c:STAT_COLOR.done},
+  {k:"planned",t:"Planned",c:STAT_COLOR.planned,a:"#ad6746"},{k:"active",t:"In progress",c:STAT_COLOR.active,a:"#3a7893"},
+  {k:"running",t:"Running",c:"var(--accent)",a:"#21857d"},
+  {k:"waiting",t:"Waiting",c:"var(--warn)",a:"#ce8221"},{k:"done",t:"Done",c:STAT_COLOR.done,a:"#447b52"},
 ];
-const boardCol=i=>i.status==="cancelled"?"cancelled":waitingOn(i)?"waiting":i.status;
+const held=i=>!!i.agent&&(i.agent.state==="claimed"||i.agent.state==="running");
+/* "Running": agent işi tutuyor (claimed/running); durum değil, akıştan türetilir. Kart oraya sürüklenmez: işi agent alır. */
+const boardCol=i=>i.status==="cancelled"?"cancelled":waitingOn(i)?"waiting":i.status==="active"&&held(i)?"running":i.status;
 const dragOk=i=>i.type!=="approval"&&(i.allowed?i.allowed.some(t=>t in STATUS_T||t==="reopen"):boardCol(i)!=="waiting"&&!(i.agent&&(i.agent.state==="claimed"||i.agent.state==="running")));
-const dropOk=(it,k)=>!!it&&k!=="waiting"&&k!==boardCol(it)&&statusOk(it,k);
+const dropOk=(it,k)=>!!it&&k!=="waiting"&&k!=="running"&&k!==boardCol(it)&&k!==it.status&&statusOk(it,k);
 function boardItems(){const a=filtered();return iss.boardAll?a:a.filter(i=>i.year===curYear()&&i.q===curQ())}
 function boardCols(a){
-  const cols=(iss.filter.kind==="cancelled"?[]:BOARD_COLS).concat(showsC()?[{k:"cancelled",t:"Cancelled",c:STAT_COLOR.cancelled}]:[]);
+  const cols=(iss.filter.kind==="cancelled"?[]:BOARD_COLS).concat(showsC()?[{k:"cancelled",t:"Cancelled",c:STAT_COLOR.cancelled,a:"#8a8578"}]:[]);
   const byPri=(x,y)=>y.pri-x.pri||PLAN.items.indexOf(x)-PLAN.items.indexOf(y);
   return cols.map(c=>({...c,items:a.filter(i=>boardCol(i)===c.k).sort(byPri)}));
 }
+/* Taşıma animasyonu (#323): bir iş şerit değiştirince (Start, sürükle-bırak, canlıda agent'ın adımı) vinç konteyneri eski
+   rıhtımdan yenisine taşır. Yalnız görsel açıkken ve aynı anda en çok iki iş için; "hareketi azalt"ta çalışmaz. */
+let laneSeen=null;
+function harborSail(id,a,b,cols){
+  const board=document.querySelector(".board.harbor"),art=board?.querySelector(".portArt");if(!art||a<0||b<0||a===b)return;
+  const lanes=[...board.querySelectorAll(".bcol")],n=lanes.length,r=art.getBoundingClientRect(),d=Math.sign(b-a),count=Math.abs(b-a);
+  const ship=k=>cols[k]?.k==="done",it=PLAN.items.find(i=>i.id===id),label=it?rid(it).slice(1):"";
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox",`0 0 ${260*n} 180`);svg.setAttribute("preserveAspectRatio","none");svg.setAttribute("aria-hidden","true");
+  svg.style.width=r.width*n+"px";svg.style.height=r.height+"px";svg.classList.add("hmove");board.append(svg);
+  const dest=()=>board.querySelector(`.kcard[data-id="${CSS.escape(id)}"]`);dest()?.classList.add("moving");
+  const duration=1350+count*850,start=performance.now(),ease=t=>.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,t))),X=i=>130+260*i;
+  const draw=now=>{
+    if(!svg.isConnected)return;
+    const t=Math.min(1,(now-start)/duration),f=Math.min(count-.00001,Math.max(0,(t-.21)/.56*count)),k=Math.floor(f),u=f-k,i=a+d*k,j=i+d;
+    const x=X(i)+d*260*ease(u),y=74+(ship(a)?14:41)*(1-ease(t/.21))+(ship(b)?14:41)*ease((t-.77)/.23)+6*Math.pow(Math.sin(Math.PI*u),6);
+    let parts="";
+    lanes.forEach((lane,m)=>{const on=m===i||m===j;lane.classList.toggle("working",on||m===b);if(!on)return;
+      const grip=m===i?1-ease((u-.49)/.1):ease((u-.41)/.1),tx=X(m)+(x-X(m))*grip,ty=54+(y-60)*grip;
+      parts+=`<path d="M${X(m)} 42H${tx}" stroke="#874124" stroke-width="9"/><path d="M${X(m)} 40H${tx}" stroke="#f59a50" stroke-width="5"/><g transform="translate(${tx} 0)"><path d="M-7 43V${ty}M7 43V${ty}" stroke="#203a3b" stroke-width="1.8"/><rect x="-13" y="40" width="26" height="9" fill="#263e3f"/><path d="M-17 ${ty}h34" stroke="#263e3f" stroke-width="5"/></g>`});
+    svg.innerHTML=parts+boxH(x,y,cols[b].a,label,1);
+    if(t<1){requestAnimationFrame(draw);return}
+    svg.remove();lanes.forEach(l=>l.classList.remove("working"));const c=dest();c?.classList.remove("moving");c?.classList.add("landed");
+  };
+  requestAnimationFrame(draw);
+}
+function harborMoves(cols){
+  const now=new Map();cols.forEach((c,n)=>c.items.forEach(i=>now.set(i.id,c.k)));
+  const was=laneSeen;laneSeen=now;
+  if(!was||!harborOn()||matchMedia("(prefers-reduced-motion:reduce)").matches||document.querySelector(".board .hmove"))return;
+  const idx=k=>cols.findIndex(c=>c.k===k),moved=[...now].filter(([id,k])=>was.has(id)&&was.get(id)!==k&&idx(was.get(id))>=0);
+  if(moved.length&&moved.length<=2)moved.forEach(([id,k])=>harborSail(id,idx(was.get(id)),idx(k),cols));
+}
+/* ===== Sistem (#323): şimdiki çeyreğin tek bakışta resmi. Ortada organizasyon, çevresinde projeler; her projede o an iş tutan
+   agent'lar. Sağda seçime göre liste (varsayılan: karar bekleyenler), altta açık oturumlar. Hepsi var olan plan.json'dan türer:
+   yük/kapasite yüzdesi yok (sözleşmede kapasite yok; ADR ile gelecek), onun yerine sayılar yazılır. Sahne süs sayılır ve
+   "Scene" anahtarıyla kapanır (clave.harbor): kapalıyken ya da dar ekranda aynı veri kart ızgarası olarak görünür. ===== */
+const sys={sel:null,bucket:"waiting",agent:null,open:new Set(),view:{s:1,x:0,y:0},places:null,lay:null,nodes:[],drag:null,skipClick:false};
+/* ADR-0016: yük = yürüyen iş / kapasite (API hesaplar); eşikler yalnız gösterim. Ölçü: son değer / hedef, dönem serisiyle. */
+const loadOf=l=>{if(!l||!l.capacity)return null;const pct=Math.round(100*l.used/l.capacity);return {pct,used:l.used,capacity:l.capacity,tone:pct>=90?"var(--bad)":pct>=70?"var(--warn)":"var(--ok)"}};
+const fmtN=n=>new Intl.NumberFormat("en",{maximumFractionDigits:2}).format(n);
+const fmtAt=at=>{const d=new Date(at);if(isNaN(d))return "";const day=d.toISOString().slice(0,10)===String(PLAN.today).slice(0,10)||d.toDateString()===new Date().toDateString();
+  return day?d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})};
+function measureLine(g){const m=g.measure;if(!m)return "";
+  const cur=m.value==null?"not measured yet":`${fmtN(m.value)} / ${fmtN(m.target)} ${esc(m.unit)}`;
+  const tip=m.series.length?m.series.map(x=>`${x.period}: ${fmtN(x.value)}`).join(" · "):"";
+  return `<span class="id gm"${tip?` title="${esc(tip)}"`:""}>measured: ${cur}${m.at?` · ${fmtAt(m.at)}`:""}</span>`}
+function sysSlab(y,w,h,c){let d=w*.45;return `<g transform="translate(0 ${y})"><path d="M${-w} 0L0 ${d} ${w} 0v${h}L0 ${d+h} ${-w} ${h}Z" fill="${c}"/><path d="M${-w} 0L0 ${d}v${h}L${-w} ${h}Z" fill="#0002"/><path d="M0 ${d}L${w} 0v${h}L0 ${d+h}Z" fill="#0004"/><path class="outline" d="M${-w} 0L0 ${-d} ${w} 0 0 ${d}Z" fill="${c}" stroke="#fff9" stroke-width="1.5"/></g>`}
+function sysRobot(x,y,s=1){return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="16" rx="17" ry="6" fill="#191816" opacity=".18"/><rect x="-12" y="-4" width="24" height="18" rx="6" fill="#bd5b2d"/><path d="M0-21v-10" stroke="#6a5244" stroke-width="2"/><circle cy="-32" r="3" fill="#d56834" class="botLight"/><rect x="-18" y="-23" width="36" height="24" rx="8" fill="#fff9ea" stroke="#a09583" stroke-width="1.4"/><rect x="-13" y="-18" width="26" height="13" rx="6" fill="#312e2a"/><g fill="#abf1ac" class="botLight"><circle cx="-6" cy="-12" r="2.6"/><circle cx="6" cy="-12" r="2.6"/></g><path stroke="#f6e7ca" stroke-width="3" d="M-6 5h12"/></g>`}
+const SYS_PAINT=["#dc986c","#a6bd94","#92b7ce","#ca9e8b","#b4aed2","#dcb16c","#86b9b1","#c9bc8a"];
+const sysItems=()=>PLAN.items.filter(i=>shown(i)&&inScope(i)&&i.year===curYear()&&i.q===curQ());
+const sysHolder=i=>i.working?.agent||i.owner;
+function sysNodes(a){
+  const of=id=>a.filter(i=>id?inProj(i,id):!i.project);
+  const node=(id,name,sub,n)=>{const it=of(id),col=k=>it.filter(i=>boardCol(i)===k);
+    const agents=[...new Set(it.filter(held).map(sysHolder).concat(id?(PLAN.workers||[]).filter(w=>w.state==="working"&&w.project===id).map(w=>w.agent):[]))];
+    return {id:id||"",name,sub,items:it,agents,open:col("active").length+col("running").length,running:col("running").length,waiting:col("waiting").length,planned:col("planned").length,done:col("done").length,load:loadOf(id?projOf(id)?.load:null),c:id?SYS_PAINT[n%SYS_PAINT.length]:"#b9b3a4"}};
+  const top=liveOr(PROJECTS(),state.fp).filter(p=>!p.parent&&(!state.fp||p.id===state.fp||projOf(state.fp)?.parent===p.id));
+  const nodes=top.map((p,n)=>node(p.id,p.name,p.sub||"",n)).filter(x=>x.items.length||!scoped());
+  const loose=node(null,"No project","Items without a project",0);
+  return loose.items.length?nodes.concat(loose):nodes;
+}
+const sysTone=x=>x.load?x.load.tone:x.waiting?"var(--warn)":x.open?"var(--ok)":"var(--muted)";
+const sysLine=x=>x.load?`Load ${x.load.pct}% · ${x.load.used}/${x.load.capacity}`:x.open||x.waiting?`${x.open} open${x.waiting?" · "+x.waiting+" waiting":""}`:"quiet";
+/* Sahne yerleşimi (#323): hub ortada, project'ler çevresinde; açılan project'in agent'ları uydu olarak dışına dizilir.
+   Düğüm sürüklenir (yeri bu tarayıcıda hatırlanır; uydu parent'ına göre), boşluktan tutunca sahne kayar, yakınlaşır. */
+const sysPlaces=()=>{if(!sys.places){try{sys.places=JSON.parse(store.get("clave.sysplaces")||"{}")||{}}catch{sys.places={}}}return sys.places};
+function sysLayout(nodes){
+  const n=nodes.length,W=1000,H=n>8?600:540,cx=W/2,cy=H/2-6,two=n>8,P=sysPlaces(),hub=P.hub||[cx,cy];
+  const at=k=>{const t=-Math.PI/2+2*Math.PI*(k+.5)/n,out=!two||k%2===0;return [cx+Math.cos(t)*(out?372:215),cy+Math.sin(t)*(out?(two?222:178):118)-10]};
+  const objs=[{kind:"hub",key:"hub",x:hub[0],y:hub[1],w:70,t:22,b:22}];
+  nodes.forEach((x,k)=>{const p=P["p:"+x.id]||at(k),o={kind:"proj",key:"p:"+x.id,node:x,k,x:p[0],y:p[1],w:94,t:82,b:86};objs.push(o);
+    if(sys.open.has(x.id)){const ang=Math.atan2((o.y-hub[1])*1.6,o.x-hub[0])||0;
+      // Uydular birbirine binmesin: project hub'ın yanındaysa dışa doğru dikey sütun, üstünde ya da altındaysa yatay sıra.
+      const side=Math.abs(Math.cos(ang))>=Math.abs(Math.sin(ang)),m=x.agents.length;
+      x.agents.forEach((a,j)=>{const s=j-(m-1)/2,key=`a:${x.id}/${a}`,off=P[key]||(side?[Math.sign(Math.cos(ang))*215,s*76+4]:[s*162,Math.sin(ang)<0?-150:160]);
+        objs.push({kind:"agent",key,agent:a,parent:o,x:o.x+off[0],y:o.y+off[1],w:77,t:35,b:35})})}});
+  return {W,H,objs}}
+function sysLinksSvg(L){const hub=L.objs[0],calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  return L.objs.slice(1).map((o,i)=>{const p=o.kind==="agent"?o.parent:hub,y1=o.kind==="agent"?o.y:o.y+18,dx=o.x-p.x,dy=y1-p.y,d=`M${p.x} ${p.y}Q${(p.x+o.x)/2+dy*.12} ${(p.y+y1)/2-dx*.12} ${o.x} ${y1}`;
+    const live=o.kind==="agent"||o.node.running;
+    return `<path d="${d}" fill="none" stroke="${o.kind==="agent"?"var(--accent)":"var(--muted)"}" stroke-opacity="${o.kind==="agent"?.7:.45}" stroke-width="${o.kind==="agent"?1.4:1.2}"${o.kind==="agent"?' stroke-dasharray="5 4"':""}/>${live&&!calm?`<circle r="3" fill="var(--accent)"><animateMotion dur="${5+i%3}s" repeatCount="indefinite" path="${d}"/></circle>`:""}`}).join("")}
+const sysViewT=L=>`translate(${L.W/2+sys.view.x} ${L.H/2+sys.view.y}) scale(${sys.view.s}) translate(${-L.W/2} ${-L.H/2})`;
+function sysApplyView(){const L=sys.lay,w=$("#sysworld");if(!L||!w)return;w.setAttribute("transform",sysViewT(L));const z=$("#syszoom");if(z)z.textContent=Math.round(sys.view.s*100)+"%"}
+function sysZoom(f,x,y){const L=sys.lay;if(!L)return;x??=L.W/2;y??=L.H/2;const z=Math.max(.3,Math.min(3,sys.view.s*f)),r=z/sys.view.s;
+  sys.view.x=(x-L.W/2)*(1-r)+sys.view.x*r;sys.view.y=(y-L.H/2)*(1-r)+sys.view.y*r;sys.view.s=z;sysApplyView()}
+function sysFit(){const L=sys.lay;if(!L)return;const o=L.objs,l=Math.min(...o.map(n=>n.x-n.w-12)),r=Math.max(...o.map(n=>n.x+n.w+12)),t=Math.min(...o.map(n=>n.y-n.t-10)),b=Math.max(...o.map(n=>n.y+n.b+10));
+  const s=Math.min(1,L.W/(r-l),L.H/(b-t));sys.view={s,x:(L.W/2-(l+r)/2)*s,y:(L.H/2-(t+b)/2)*s};sysApplyView()}
+/* Sürükleme sırasında yalnız yerler ve bağlar güncellenir; sahne yeniden çizilmez. */
+function sysMoveNodes(){const L=sys.lay=sysLayout(sys.nodes);for(const o of L.objs){const el=document.querySelector(`.sys-iso [data-sysn="${CSS.escape(o.key)}"]`);if(el)el.setAttribute("transform",`translate(${o.x} ${o.y})`)}
+  const g=$("#syslinks");if(g)g.innerHTML=sysLinksSvg(L)}
+function sysScene(nodes,org){
+  for(const id of [...sys.open])if(!nodes.some(x=>x.id===id&&x.agents.length))sys.open.delete(id);
+  sys.nodes=nodes;const L=sys.lay=sysLayout(nodes);
+  const objs=L.objs.slice(1).map(o=>{
+    if(o.kind==="agent"){const pid=o.parent.node.id,sel=sys.sel===pid&&sys.agent===o.agent,l=loadOf(PLAN.agents?.[o.agent]?.load),n=o.parent.node.items.filter(i=>held(i)&&sysHolder(i)===o.agent).length;
+      const nm=o.agent.length>13?o.agent.slice(0,12)+"…":o.agent,title=`${o.parent.node.name} / ${o.agent} · ${l?`${l.used} of ${l.capacity} in work`:`${n} ${n===1?"item":"items"} held here`}`;
+      return `<g class="sys-node sys-sat${sel?" sel":""}" data-sysn="${esc(o.key)}" data-sysa="${esc(o.agent)}" data-sysap="${esc(pid)}" transform="translate(${o.x} ${o.y})" tabindex="0" role="button" aria-pressed="${sel}" aria-label="${esc(title)}"><title>${esc(title)}</title>
+        <rect x="-75" y="-33" width="150" height="66" rx="13" class="card"/>${sysRobot(-48,4,.92)}<text x="-21" y="-8" class="name">${esc(nm)}</text>
+        ${l?`<text x="-21" y="10" class="load" style="fill:${l.tone}">${l.pct}% load</text><rect x="-21" y="17" width="78" height="4" rx="2" fill="var(--line)"/><rect x="-21" y="17" width="${Math.min(100,l.pct)*.78}" height="4" rx="2" fill="${l.tone}"/>`:`<text x="-21" y="12" class="desc">${n} ${n===1?"item":"items"}</text>`}</g>`}
+    const x=o.node,ag=x.agents.length,sel=sys.sel===x.id,open=sys.open.has(x.id);
+    let art=sysSlab(3,56,8,"#9b917e")+sysSlab(-5,56,7,x.c)+sysSlab(-16,42,11,x.c);
+    for(let j=0;j<Math.min(8,ag);j++){const m=ag<=3?ag:Math.ceil(ag/2),b=j<m?m:ag-m;art+=sysRobot((j%m-(b-1)/2)*(ag>6?16:21),ag<=3?-22:j<m?-32:-13,ag<=3?.58:ag>6?.4:.48)}
+    const name=x.name.length>(ag?17:22)?x.name.slice(0,ag?16:21)+"…":x.name,title=`${x.name} · ${ag} ${ag===1?"agent":"agents"} working · ${sysLine(x)}`;
+    return `<g class="sys-node${sel?" sel":""}" data-sysn="${esc(o.key)}" data-sysp="${esc(x.id)}" transform="translate(${o.x} ${o.y})" tabindex="0" role="button" aria-pressed="${sel}" aria-label="${esc(title)}"><title>${esc(title)}</title>
+      <g class="plate">${art}</g>
+      <g transform="translate(-78 -79)"><rect width="156" height="24" rx="12" class="tag"/>${x.load?`<rect x="10" y="9" width="36" height="6" rx="3" fill="var(--line)"/><rect x="10" y="9" width="${Math.min(100,x.load.pct)*.36}" height="6" rx="3" fill="${x.load.tone}"/><text class="load" x="53" y="16" style="fill:${x.load.tone}">${esc(sysLine(x))}</text>`:`<circle cx="14" cy="12" r="4" fill="${sysTone(x)}"/><text class="load" x="25" y="16">${esc(sysLine(x))}</text>`}</g>
+      <rect x="-94" y="35" width="188" height="49" rx="10" class="card"/><text x="-81" y="54" class="name">${esc(name)}</text><text x="-81" y="73" class="desc">${ag} ${ag===1?"agent":"agents"} · ${x.items.length} items</text>
+      ${ag?`<g class="sys-x" data-sysx="${esc(x.id)}" role="button" aria-expanded="${open}"><title>${open?"Hide":"Show"} agents</title><rect x="53" y="43" width="33" height="33" rx="9"/><path d="M62 59.5h15${open?"":"M69.5 52v15"}" fill="none" stroke-width="2.5" stroke-linecap="round"/></g>`:""}</g>`}).join("");
+  const hub=L.objs[0];
+  return `<svg class="sys-iso" viewBox="0 0 ${L.W} ${L.H}" role="group" aria-label="Projects around ${esc(org)}"><defs><pattern id="sysgrid" width="46" height="23" patternUnits="userSpaceOnUse"><path d="M0 0L46 23M0 23L46 0" fill="none" stroke="var(--line)" stroke-width=".8"/></pattern></defs>
+    <g id="sysworld" transform="${sysViewT(L)}"><rect x="-4000" y="-4000" width="9000" height="9000" fill="url(#sysgrid)"/><g id="syslinks">${sysLinksSvg(L)}</g>
+    <g class="sys-node sys-hub${sys.sel===null?" sel":""}" data-sysn="hub" data-sysp="*" transform="translate(${hub.x} ${hub.y})" tabindex="0" role="button" aria-label="${esc(org)} · all projects"><rect x="-70" y="-22" width="140" height="44" rx="22" class="card"/><text y="5" class="name" text-anchor="middle">${esc(org.length>16?org.slice(0,15)+"…":org)}</text></g>${objs}</g></svg>`;
+}
+document.addEventListener("click",e=>{
+  if(sys.skipClick){sys.skipClick=false;if(e.target.closest(".sys-iso")){e.stopImmediatePropagation();e.preventDefault();return}}
+  const z=e.target.closest("[data-sysz]");
+  if(z){const k=z.dataset.sysz;if(k==="in")sysZoom(1.2);else if(k==="out")sysZoom(1/1.2);else if(k==="fit")sysFit();else{sys.places={};store.set("clave.sysplaces","{}");sys.view={s:1,x:0,y:0};renderSystem();if(sys.open.size)sysFit()}return}
+  const x=e.target.closest("[data-sysx]");
+  if(x){e.stopImmediatePropagation();const id=x.dataset.sysx;if(sys.open.has(id)){sys.open.delete(id);if(sys.sel===id)sys.agent=null}else sys.open.add(id);renderSystem();sysFit();return}
+  const a=e.target.closest("[data-sysa]");
+  if(a){e.stopImmediatePropagation();const same=sys.sel===a.dataset.sysap&&sys.agent===a.dataset.sysa;sys.sel=a.dataset.sysap;sys.agent=same?null:a.dataset.sysa;if(!same)sys.bucket="running";renderSystem();return}
+  if(e.target.closest("[data-sysp]"))sys.agent=null;
+});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest(".sys-iso")&&e.target.classList.contains("sys-node")){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+document.addEventListener("pointerdown",e=>{const svg=e.target.closest&&e.target.closest(".sys-iso");if(!svg||e.button!==0||e.target.closest("[data-sysx]"))return;
+  const el=e.target.closest("[data-sysn]"),o=el&&sys.lay?.objs.find(n=>n.key===el.dataset.sysn);
+  sys.drag={x:e.clientX,y:e.clientY,vx:sys.view.x,vy:sys.view.y,key:o?o.key:null,ox:o?o.x:0,oy:o?o.y:0,k:svg.getScreenCTM().a,moved:false}});
+document.addEventListener("pointermove",e=>{const d=sys.drag;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.moved&&Math.hypot(dx,dy)<5)return;
+  if(!d.moved){d.moved=true;$("#system").classList.add("dragging")}
+  if(!d.key){sys.view.x=d.vx+dx/d.k;sys.view.y=d.vy+dy/d.k;sysApplyView();return}
+  const o=sys.lay.objs.find(n=>n.key===d.key);if(!o){sys.drag=null;return}
+  const x=Math.round(d.ox+dx/d.k/sys.view.s),y=Math.round(d.oy+dy/d.k/sys.view.s);
+  sysPlaces()[d.key]=o.kind==="agent"?[x-o.parent.x,y-o.parent.y]:[x,y];sysMoveNodes()});
+function sysDrop(){const d=sys.drag;sys.drag=null;$("#system").classList.remove("dragging");if(!d||!d.moved)return;
+  if(d.key)store.set("clave.sysplaces",JSON.stringify(sysPlaces()));sys.skipClick=true;setTimeout(()=>{sys.skipClick=false},0)}
+document.addEventListener("pointerup",sysDrop);document.addEventListener("pointercancel",()=>{sys.drag=null;$("#system").classList.remove("dragging")});
+/* Sayfa kaydırmasını bozmamak için yakınlaştırma yalnız Ctrl/⌘ + tekerlek (trackpad'de iki parmakla açma). */
+document.addEventListener("wheel",e=>{const svg=(e.ctrlKey||e.metaKey)&&e.target.closest&&e.target.closest(".sys-iso");if(!svg)return;e.preventDefault();
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());sysZoom(e.deltaY<0?1.12:.89,p.x,p.y)},{passive:false});
+const sysGrid=nodes=>`<div class="sys-grid">${nodes.map(x=>`<button class="sys-pc${sys.sel===x.id?" sel":""}" data-sysp="${esc(x.id)}" style="--lane:${x.c}">
+    <b>${esc(x.name)}</b><span class="muted">${esc(x.sub)}</span>
+    <span class="row1"><i class="dot" style="background:${sysTone(x)}"></i>${esc(sysLine(x))}</span>${x.load?`<span class="bar"><i style="width:${Math.min(100,x.load.pct)}%;background:${x.load.tone}"></i></span>`:""}
+    <span class="row1">${x.agents.length?x.agents.map(a=>`<span class="av bot" title="${esc(a)}">${ini(a)}</span>`).join(""):'<span class="muted">no agent working</span>'}<span class="mono n">${x.items.length} items</span></span></button>`).join("")}</div>`;
+function renderSystem(){
+  const a=sysItems(),nodes=sysNodes(a),org=($("#brand").firstChild?.textContent||"Plan").trim();
+  if(sys.sel!==null&&!nodes.some(x=>x.id===sys.sel))sys.sel=null;
+  const cur=sys.sel===null?null:nodes.find(x=>x.id===sys.sel);
+  if(sys.agent&&!(cur&&sys.open.has(cur.id)&&cur.agents.includes(sys.agent)))sys.agent=null;
+  // Uydu seçiliyse sağdaki liste o agent'ın bu project'te tuttuğu işler.
+  const inSel=sys.agent?cur.items.filter(i=>held(i)&&sysHolder(i)===sys.agent):cur?cur.items:a;
+  const art=harborOn()&&nodes.length<=16&&!matchMedia("(max-width:760px)").matches;
+  const working=new Set(nodes.flatMap(x=>x.agents)).size,np=nodes.filter(x=>x.id).length;
+  const list=inSel.filter(i=>boardCol(i)===sys.bucket).sort((x,y)=>y.pri-x.pri||PLAN.items.indexOf(x)-PLAN.items.indexOf(y));
+  const bt=BOARD_COLS.find(c=>c.k===sys.bucket).t,wk=(PLAN.workers||[]).filter(w=>(!cur||(cur.id?w.project===cur.id||w.items.some(id=>cur.items.some(i=>i.id===id)):!w.project))&&(!state.fu||w.unit===state.fu));
+  const wst={working:"var(--ok)",waiting:"var(--warn)",idle:"var(--muted)"};
+  const inView=new Set(inSel.map(i=>i.id)),evs=(PLAN.events||[]).filter(e=>cur||scoped()?inView.has(e.item):PLAN.items.some(i=>i.id===e.item));
+  $("#system").innerHTML=`<section class="sys-main">
+    <div class="sys-bar"><b>${np} ${np===1?"project":"projects"} · ${working} ${working===1?"agent":"agents"} working</b><span class="muted">${curYear()} ${curQ()}</span><span class="sp"></span>
+      ${art?`<span class="sys-zoom" role="group" aria-label="Scene zoom"><button data-sysz="reset" title="Reset layout: default places and zoom">Reset</button><button data-sysz="out" title="Zoom out" aria-label="Zoom out">−</button><button data-sysz="fit" id="syszoom" title="Fit everything">${Math.round(sys.view.s*100)}%</button><button data-sysz="in" title="Zoom in (Ctrl or ⌘ + wheel)" aria-label="Zoom in">+</button></span>`:""}
+      <label class="csw" title="Remembered in this browser"><input type="checkbox" data-harbor${harborOn()?" checked":""}> Scene</label></div>
+    <div class="sys-metrics">${BOARD_COLS.map(c=>`<button class="${sys.bucket===c.k?"on":""}" data-sysb="${c.k}" style="--lane:${c.a}" aria-pressed="${sys.bucket===c.k}">${esc(c.t)}<b>${inSel.filter(i=>boardCol(i)===c.k).length}</b></button>`).join("")}</div>
+    ${!nodes.length?'<div class="none">No projects yet. Add one in the plan setup.</div>':art?sysScene(nodes,org):sysGrid(nodes)}
+  </section>
+  <aside class="sys-side" aria-label="${esc(bt)}">
+    <div class="sys-h"><b>${esc(cur?cur.name:org)}${sys.agent?` / ${esc(sys.agent)}`:""}</b><span class="muted">${esc(bt)}</span><span class="n">${list.length}</span>${cur?'<button class="tg" data-sysp="*">all projects</button>':""}</div>
+    ${cur&&cur.sub?`<p class="muted sys-sub">${esc(cur.sub)}</p>`:""}
+    ${cur&&cur.load?`<div class="sys-load"><div class="row1"><b style="color:${cur.load.tone}">${cur.load.pct}% load</b><span class="mono">${cur.load.used} / ${cur.load.capacity} in work</span></div><div class="bar"><i style="width:${Math.min(100,cur.load.pct)}%;background:${cur.load.tone}"></i></div><small class="muted">Capacity is a guide, not a limit.</small></div>`:""}
+    <div class="sys-list">${list.slice(0,40).map(i=>{const w=waitingOn(i);return `<button class="sys-it" data-sysi="${esc(i.id)}"><span class="id">${rid(i)}</span><span class="ttl">${esc(i.title)}</span>
+      <span class="sub">${w?`<span class="wait">${esc(w)}</span>`:held(i)?`${esc(sysHolder(i))}${i.agent.state==="running"?" · "+i.agent.progress+"%":""}`:esc(i.owner||"")}</span></button>`}).join("")||`<div class="none">Nothing in ${esc(bt)}.</div>`}
+      ${list.length>40?`<button class="tg" data-sysmore>all ${list.length} on the board</button>`:""}</div>
+  </aside>
+  <section class="sys-agents" aria-label="Agent sessions">
+    <div class="sys-h"><b>Agent sessions</b><span class="n">${wk.length}</span><span class="sp"></span><span class="hint">who is working now, from open sessions</span></div>
+    ${wk.map(w=>`<button class="sys-wk" data-syswk="${esc(w.id)}"><i class="dot" style="background:${wst[w.state]||"var(--muted)"}"></i><b>${esc(w.agent)}${(l=>l?` <span class="mono" style="color:${l.tone};font-weight:500" title="${l.pct}% load">${l.used}/${l.capacity}</span>`:"")(loadOf(PLAN.agents[w.agent]?.load))}</b><span class="muted">${esc(w.person||"")}</span>
+      <span class="topic">${esc(w.topic||"—")}</span><span class="muted">${esc(projOf(w.project)?.name||"")}</span><span class="mono">${w.items.map(id=>{const it=PLAN.items.find(i=>i.id===id);return it?rid(it):""}).join(" ")}</span><span class="mono muted">${esc(w.state)} · ${esc(w.seen||"")}</span></button>`).join("")||'<div class="none">No open agent session.</div>'}
+  </section>
+  ${PLAN.events?`<section class="sys-agents sys-events" aria-label="Event stream">
+    <div class="sys-h"><b>Event stream</b><span class="n">${evs.length}</span><span class="sp"></span><span class="hint">last 7 days, newest first</span></div>
+    ${evs.slice(0,30).map(e=>{const it=PLAN.items.find(i=>i.id===e.item);return `<button class="sys-ev" data-sysi="${esc(e.item)}"><span class="mono muted">${esc(fmtAt(e.at))}</span><b>${esc(e.who)}</b><span class="topic">${esc(e.what)}</span><span class="muted">${esc(projOf(e.project)?.name||"")}</span><span class="mono">${it?rid(it):e.no?"#"+e.no:""}</span></button>`}).join("")||'<div class="none">Nothing happened in the last 7 days.</div>'}
+  </section>`:""}`;
+}
+let sysNarrow=matchMedia("(max-width:760px)").matches;
+window.addEventListener("resize",()=>{const n=matchMedia("(max-width:760px)").matches;if(n!==sysNarrow){sysNarrow=n;if(iss.view==="system")renderSystem();else if(iss.view==="map"&&state.level===0)render()}});
+const harborOn=()=>store.get("clave.harbor")!=="0";
+/* Kartın sağ altındaki adım: yalnız `allowed` izin veriyorsa (mock'ta hepsi). "Start" durumu değiştirir; diğerleri kartı açar,
+   karar detay panelinde verilir. Kart bir <button> olduğu için bu bir <span>'dir: klavyeyle Enter kartı açar. */
+function kact(i,k){
+  if(i.type==="approval")return i.decision?"":`<span class="kact">${i.kind==="question"?"Reply":"Decide"} →</span>`;
+  if(k==="planned"&&may(i,"activate"))return `<span class="kact" data-kact="active" title="Move to In progress">Start →</span>`;
+  if(i.agent?.state==="review"&&may(i,"review"))return `<span class="kact">Review →</span>`;
+  return "";
+}
 function renderBoard(name){
-  const a=boardItems();const cols=boardCols(a);const nCancel=a.filter(i=>i.status==="cancelled").length;
+  const a=boardItems();const cols=boardCols(a);const nCancel=a.filter(i=>i.status==="cancelled").length;const art=harborOn();
   $("#iss-bar").innerHTML=`<span class="chip"><b>${esc(name)}</b></span>${iss.search?`<span class="chip">search: <b>${esc(iss.search)}</b><button data-clear>×</button></span>`:""}
     <span class="chip">period: <b>${iss.boardAll?"all":curYear()+" "+curQ()}</b><button class="tg" data-board="all">${iss.boardAll?"current period":"all"}</button></span>
     ${cancelSw(nCancel)}
+    <label class="csw" title="Remembered in this browser"><input type="checkbox" data-harbor${art?" checked":""}> Harbor</label>
     <span class="sp"></span><span class="hint">open a card: click / Enter · status: drag the card to a column</span>`;
-  $("#iss-list").innerHTML=`<div class="board">${cols.map(c=>`<section class="bcol" data-col="${c.k}" aria-label="${esc(c.t)}">
+  // Rıhtım ışığı: proje süzgeci açıksa ve projenin kapasitesi varsa yürüyen şeritler yükü söyler (ADR-0016); yoksa iş sayısı.
+  const pl=loadOf(state.fp?projOf(state.fp)?.load:null);
+  const light=c=>pl&&(c.k==="active"||c.k==="running")?{k:pl.pct>=90?"over":pl.pct>=70?"wait":"ok",t:pl.pct>=90?"At limit":pl.pct>=70?"Near limit":"Normal"}
+    :!c.items.length?{k:"idle",t:"Idle"}:c.k==="waiting"?{k:"wait",t:"Waiting"}:{k:"ok",t:c.items.length+(c.items.length===1?" item":" items")};
+  $("#iss-list").innerHTML=`<div class="board${art?" harbor":""}">${art?harborSky():""}${cols.map((c,n)=>`<section class="bcol" data-col="${c.k}" aria-label="${esc(c.t)}" style="--lane:${c.a}">
+    ${art?harborDock(n,c.a,c.items,c.k==="done",light(c)):""}
     <div class="bcol-h"><span class="dot" style="background:${c.c}"></span>${esc(c.t)}<span class="n">${c.items.length}</span></div>
-    ${c.items.map(i=>{const w=waitingOn(i);return `<button class="kcard ${i.id===iss.sel?"sel":""} ${i.type==="approval"?"appr":""}" data-id="${i.id}" draggable="${dragOk(i)}">
-      <span class="kt"><span class="pri" data-p="${i.pri}"><i></i><i></i><i></i></span><span class="id">${rid(i)}</span>${kref(i)}</span>
+    <div class="bcol-l">${c.items.map(i=>{const w=waitingOn(i);const act=kact(i,c.k);const run=held(i)&&i.agent.state==="running";return `<button class="kcard ${i.id===iss.sel?"sel":""} ${i.type==="approval"?"appr":""}" data-id="${i.id}" draggable="${dragOk(i)}">
+      <span class="kt"><span class="id">${rid(i)}</span><span class="pri" data-p="${i.pri}"><i></i><i></i><i></i></span>${kref(i)}</span>
       <span class="ttl">${i.type==="approval"?'<span class="muted">⤷</span> ':""}${esc(i.title)}</span>
       ${i.labels?.length?`<span class="klb">${lbChips(i)}</span>`:""}
-      ${i.agent&&i.agent.state==="running"?`<div class="bar"><i style="width:${i.agent.progress}%"></i></div>`:""}
+      ${run?`<span class="kpr"><span class="bar"><i style="width:${i.agent.progress}%"></i></span><span class="mono">${i.agent.progress}%</span></span>`:""}
       ${w?`<span class="wait">${esc(w)}</span>`:i.stalled?`<span class="wait" style="color:var(--bad)">stalled: nobody is working on it</span>`:""}
-      <span class="km"><span class="u">${esc(PLAN.units[i.unit].name)}</span><span class="av ${isAgent(i.owner)?"bot":""}" title="${esc(i.owner)}">${ini(i.owner)}</span></span>
-    </button>`}).join("")||'<div class="none">—</div>'}</section>`).join("")}</div>`;
+      <span class="km"><span class="av ${isAgent(i.owner)?"bot":""}" title="${esc(i.owner)}">${ini(i.owner)}</span><span class="u">${esc(PLAN.units[i.unit].name)}</span>${act}</span>
+    </button>`}).join("")||'<div class="none">—</div>'}</div></section>`).join("")}</div>`;
+  harborMoves(cols);
   renderDetail();
 }
 /* ===== Departures: aynı süzgeç (kenar çubuğu, Project/Team/Label, arama), aynı detay paneli; durum plan-map'in kurallarından.
@@ -926,6 +1390,7 @@ function workingHtml(it){
   return v?`<span class="label">Working now</span>${v}`:"";
 }
 function renderIssues(){
+  if(iss.view==="system"){renderFilter();renderSystem();return}
   renderFilter();
   const cnt=fn=>PLAN.items.filter(i=>shown(i)&&inScope(i)&&fn(i)).length;const f=iss.filter;
   // Takım ve proje düğmeleri genel süzgeci açar/kapar; sayıları öbür boyutun süzgeciyle.
@@ -1099,8 +1564,15 @@ function review(id,r){const it=PLAN.items.find(i=>i.id===id);if(!it||!it.agent)r
   renderIssues();}
 document.addEventListener("click",e=>{
   const v=e.target.closest("#views button");if(v){setView(v.dataset.v);return}
+  const yp=e.target.closest("[data-sysp]");if(yp){sys.sel=yp.dataset.sysp==="*"?null:yp.dataset.sysp;renderSystem();return}
+  const yb=e.target.closest("[data-sysb]");if(yb){sys.bucket=yb.dataset.sysb;renderSystem();return}
+  const yi=e.target.closest("[data-sysi]");if(yi){iss.filter={kind:"all"};iss.sel=iss.open=yi.dataset.sysi;setView("issues");return}
+  const yw=e.target.closest("[data-syswk]");if(yw){detailOf=null;iss.sel=iss.open=yw.dataset.syswk;setView("issues");return}
+  if(e.target.closest("[data-sysmore]")){setView("board");return}
+
   if(iss.view==="map")return;
   const bt=e.target.closest("[data-board]");if(bt){iss.boardAll=!iss.boardAll;renderIssues();return}
+  const ka=e.target.closest(".kact[data-kact]");if(ka){const id=ka.closest(".kcard").dataset.id;iss.sel=id;patch(id,"status",ka.dataset.kact);return}
   const wk=e.target.closest("[data-wk]");if(wk){detailOf=null;iss.sel=iss.open=wk.dataset.wk;renderIssues();return}
   const wm=e.target.closest("[data-wm]");if(wm){const k=wm.dataset.wm;wkOpen.has(k)?wkOpen.delete(k):wkOpen.add(k);renderIssues();return}
   const sb=e.target.closest("#iss-side button[data-f]");if(sb){iss.filter={kind:sb.dataset.f,goal:sb.dataset.g,person:sb.dataset.pn,project:sb.dataset.p};if(sb.dataset.f==="loops")iss.open=null;renderIssues();return}
@@ -1121,6 +1593,8 @@ document.addEventListener("change",e=>{if(e.target.matches("[data-csw]"))toggleC
 document.addEventListener("change",e=>{if(e.target.matches("[data-wkv]")){store.set("clave.wk",e.target.value);renderIssues()}});
 document.addEventListener("change",e=>{const el=e.target.closest("#iss-detail [data-k]");if(el)patch(iss.open,el.dataset.k,el.value)});
 document.addEventListener("change",e=>{if(e.target.id==="f-proj")setScope("fp",e.target.value);else if(e.target.id==="f-unit")setScope("fu",e.target.value);else if(e.target.id==="f-lbl")setScope("fl",e.target.value)});
+document.addEventListener("change",e=>{if(e.target.matches("[data-harbor]")){store.set("clave.harbor",e.target.checked?"1":"0");renderIssues()}});
+document.addEventListener("keydown",e=>{const n=e.target.closest?.(".sys-node");if(n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();n.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
 document.addEventListener("change",e=>{if(e.target.matches("#iss-detail [data-lbl-add]")&&e.target.value)setLabels(iss.open,[e.target.value],[])});
 /* Pano sürükle-bırak: bırakınca patch(id,"status") — canlıda PUT /items/:id (akış tablosu REST'te), mock'ta yerinde. */
 let drag=null;
@@ -1145,7 +1619,7 @@ let palSel=0;
 function palItems(){
   const q=$("#pal-in").value.trim();const ql=q.toLowerCase();const out=[];
   const cmds=[
-    {t:"View: Map",k:"g h",f:()=>setView("map")},{t:"View: Board",k:"g p",f:()=>setView("board")},{t:"View: Items",k:"g i",f:()=>setView("issues")},
+    {t:"View: System",k:"g s",f:()=>setView("system")},{t:"View: Map",k:"g h",f:()=>setView("map")},{t:"View: Board",k:"g p",f:()=>setView("board")},{t:"View: Items",k:"g i",f:()=>setView("issues")},
     {t:"Inbox: approvals & reviews",k:"",f:()=>{iss.filter={kind:"inbox"};setView("issues")}},
     {t:"Loops",k:"",f:()=>{iss.filter={kind:"loops"};iss.open=null;setView("issues")}},
     {t:"Filter: Triage",k:"",f:()=>{iss.filter={kind:"triage"};setView("issues")}},
@@ -1180,8 +1654,8 @@ document.addEventListener("keydown",e=>{
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#pal").hidden?openPal():closePal();return}
   if(!$("#pal").hidden||e.target.closest("input,select,textarea"))return;
   if(e.key==="g"){window._g=true;setTimeout(()=>window._g=false,600);return}
-  if(window._g){if(e.key==="h")setView("map");if(e.key==="i")setView("issues");if(e.key==="p")setView("board");if(e.key==="d")setView("departures");window._g=false;return}
-  if(iss.view==="map")return;
+  if(window._g){if(e.key==="s")setView("system");if(e.key==="h")setView("map");if(e.key==="i")setView("issues");if(e.key==="p")setView("board");if(e.key==="d")setView("departures");window._g=false;return}
+  if(iss.view==="map"||iss.view==="system")return;
   const sorted=iss.view==="board"?boardCols(boardItems()).flatMap(c=>c.items):iss.view==="departures"?depList().map(x=>x.i):itemsSorted();const idx=sorted.findIndex(i=>i.id===iss.sel);
   // Listede seçim yoksa bulunulan sayfanın ilk işinden başla; seçim başka sayfaya geçerse sayfa da geçer.
   const list=iss.view==="issues",from=list?Math.min(iss.page*PAGE,Math.max(sorted.length-1,0)):0;

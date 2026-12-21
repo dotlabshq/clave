@@ -12,6 +12,7 @@ import { Agent, Session, agentIdOfStream, parseAgentId, streamIds } from '@clave
 import type { FoldBaseSource } from './foldbase'
 import { actorOf, realmTokenOf } from './principal'
 import { Invalid, emit, readSetup, str, text, version } from './setup'
+import { capacityOf } from './load'
 import type { BaseContext } from '@baseworks/extensions'
 import { guard, type ClaveExtensions } from './extensions'
 import { secretLike } from './memory'
@@ -149,7 +150,7 @@ export function agentRoutes(fbSource: FoldBaseSource, liveSession: LiveSession) 
     const agents = rows.map((a) => ({
       id: idOf(a), name: str(a.name), handle: str(a.handle), owner: str(a.owner) || null,
       sessions: sessions.filter((s) => s.agent === idOf(a)),
-      unit: str(a.unit), kind: str(a.kind), description: str(a.description),
+      unit: str(a.unit), kind: str(a.kind), description: str(a.description), capacity: capacityOf(a.capacity),
     })).sort((a, b) => a.id.localeCompare(b.id))
     return c.json({ agents, manage: manager(c), me: me(c) })
   })
@@ -178,9 +179,15 @@ export function agentRoutes(fbSource: FoldBaseSource, liveSession: LiveSession) 
     const kind = b.kind === undefined ? str(row.kind) : str(b.kind)
     if (!['unit', 'worker', 'research', 'periodic'].includes(kind)) throw new Invalid('invalid_kind', 'kind must be unit, worker, research or periodic')
     const description = b.description === undefined ? str(row.description) : text(b.description, 'desc', 0, 300)
+    // Kapasite (ADR-0016): aynı anda kaldırabileceği iş sayısı; null temizler. Sınır değil, yük gösterimi.
+    const capacity = b.capacity === undefined ? capacityOf(row.capacity) : capacityOf(b.capacity)
+    if (b.capacity !== undefined && b.capacity !== null && (capacity === null || capacity > 999)) throw new Invalid('invalid_capacity', 'capacity must be a whole number from 1 to 999, or null')
     const { name, handle } = parseAgentId(id)
-    await emit(fb, Agent, row.id, 'AgentRegistered', { name, unit, kind: kind as 'unit', tools: [], description, owner: str(row.owner), handle, state: 'active' }, actorOf(c), await version(fb, row.id))
-    return c.json({ id, unit, kind, description })
+    if (b.unit !== undefined || b.kind !== undefined || b.description !== undefined || b.capacity === undefined)
+      await emit(fb, Agent, row.id, 'AgentRegistered', { name, unit, kind: kind as 'unit', tools: [], description, owner: str(row.owner), handle, state: 'active' }, actorOf(c), await version(fb, row.id))
+    if (b.capacity !== undefined && capacity !== capacityOf(row.capacity))
+      await emit(fb, Agent, row.id, 'AgentCapacitySet', { capacity, by: actorOf(c), at: Date.now() }, actorOf(c), await version(fb, row.id))
+    return c.json({ id, unit, kind, description, capacity })
   })
 
   // Profili kaldırma (sahip/yönetici): plandan düşer; iam'daki agent ve org'daki durumu yerinde kalır.

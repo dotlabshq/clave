@@ -81,8 +81,8 @@ describe.skipIf(!ready)('yorum, kanıt, via (ADR-0010 faz 4)', () => {
     await json(a1, 'POST', `/items/${id}/progress`, { pct: 50, note: 'yarı', via: 'claude-code' })
     const it1 = await item(id)
     expect(it1.evidenceItems).toEqual([
-      { kind: 'commit', ref: 'abc123', note: 'faz 4', who: ID('a1'), when: expect.any(String), via: 'claude-code', by: expect.objectContaining({ person: expect.any(String) }) },
-      { kind: 'pr', ref: 'https://github.com/x/y/pull/7', note: '', who: expect.any(String), when: expect.any(String) },
+      { kind: 'commit', ref: 'abc123', note: 'faz 4', who: ID('a1'), when: expect.any(String), at: expect.any(String), via: 'claude-code', by: expect.objectContaining({ person: expect.any(String) }) },
+      { kind: 'pr', ref: 'https://github.com/x/y/pull/7', note: '', who: expect.any(String), when: expect.any(String), at: expect.any(String) },
     ])
     expect(it1.journal.map((e) => e.what)).toEqual(expect.arrayContaining(['added evidence (commit): abc123 — faz 4', 'added evidence (pr): https://github.com/x/y/pull/7']))
     expect(it1.journal.filter((e) => e.via === 'claude-code').map((e) => e.what)).toEqual(expect.arrayContaining([expect.stringMatching(/^claimed/), 'progress 50%: yarı']))

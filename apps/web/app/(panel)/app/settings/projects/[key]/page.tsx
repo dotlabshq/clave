@@ -11,7 +11,7 @@ import "../../plan/setup.css";
 export const dynamic = "force-dynamic";
 
 const OK: Record<string, string> = {
-  people: "People saved.", targets: "Ask and handoff targets saved.", freeze: "Freeze saved.", memory: "Memory policy saved.",
+  people: "People saved.", targets: "Ask and handoff targets saved.", freeze: "Freeze saved.", memory: "Memory policy saved.", capacity: "Capacity saved.",
   brief: "Brief saved.", "mem-add": "Memory added.", "mem-verify": "Marked as still true.", "mem-forget": "Memory forgotten.", "mem-accept": "Rule accepted.",
 };
 
@@ -117,6 +117,22 @@ export default async function ProjectSettingsPage({ params, searchParams }: {
             <label>Reason<input name="reason" maxLength={200} defaultValue={own.freeze?.reason ?? ""} placeholder="Required when on, e.g. Nomad upgrade" /></label>
             <label>Lift automatically at (UTC)<input name="until" type="datetime-local" defaultValue={own.freeze?.until ? until : ""} /></label>
             {s.parent && <label className="setup-check"><input type="checkbox" name="inherit" /> Clear and use the parent&apos;s freeze</label>}
+            <button className="app-btn">Save</button>
+          </form>
+        )}
+      </section>
+
+      <section id="capacity" className="setup-sec">
+        <h2>Capacity</h2>
+        <p className="setup-hint">How many items this project can carry at once. The System view and the board show the load against it: items in progress in the current period that are not waiting on a person. It is a guide, never a limit, and sub-projects do not inherit it; their items count here.</p>
+        <dl className="settings-dl">
+          <dt>Capacity</dt><dd>{e.capacity ?? "Not set"}</dd>
+          {me?.load && <><dt>In work now</dt><dd>{me.load.used}{me.load.capacity ? ` of ${me.load.capacity} (${Math.round((100 * me.load.used) / me.load.capacity)}%)` : ""}</dd></>}
+        </dl>
+        {edit && (
+          <form className="setup-form" method="post" action={action}>
+            <Op op="capacity" />
+            <label>Items at once<input name="capacity" type="number" min={1} max={999} step={1} defaultValue={own.capacity ?? ""} placeholder="Empty: no capacity" /></label>
             <button className="app-btn">Save</button>
           </form>
         )}

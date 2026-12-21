@@ -358,5 +358,25 @@
   "agent_required": {
     "status": 403,
     "meaning": "Only an agent (a session started with as) can do this."
+  },
+  "goal_not_measurable": {
+    "status": 409,
+    "meaning": "The goal has no numeric measure; an owner or admin sets one first."
+  },
+  "invalid_measure": {
+    "status": 400,
+    "meaning": "measure needs a numeric target that differs from start, and a unit of at most 16 characters."
+  },
+  "invalid_value": {
+    "status": 400,
+    "meaning": "value must be a number."
+  },
+  "invalid_at": {
+    "status": 400,
+    "meaning": "at must be a time that is not in the future."
+  },
+  "invalid_capacity": {
+    "status": 400,
+    "meaning": "capacity must be a whole number from 1 to 999, or null."
   }
 }
