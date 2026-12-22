@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@/components/site/Analytics";
 import "./site.css";
 
 // Public site root (landing, pricing, docs): English, dotlabs brand tokens. The panel (/app) has its own root.
@@ -15,7 +16,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
       </head>
-      <body className="site">{children}</body>
+      <body className="site">{children}<Analytics /></body>
     </html>
   );
 }

@@ -3,6 +3,7 @@
 // Location'ı tarayıcı bulunduğu adrese göre çözer.
 import { NextResponse } from "next/server";
 import { ORG_COOKIE } from "@/lib/orgs";
+import { SIGNUP_COOKIE } from "@/lib/signup";
 
 /** 303: POST'tan sonra GET ile `path`'e. */
 export const seeOther = (path: string) => new NextResponse(null, { status: 303, headers: { Location: path } });
@@ -24,6 +25,12 @@ export function setFlash(res: NextResponse, message: string, path: string): Next
   res.cookies.set(FLASH_COOKIE, message.slice(0, 500), {
     httpOnly: true, sameSite: "lax", path, secure: process.env.NODE_ENV === "production", maxAge: 60,
   });
+  return res;
+}
+
+/** Kayıt bitti işareti (lib/signup, SignupMark): 10 dakika, yalnız "1". */
+export function setSignupMark(res: NextResponse): NextResponse {
+  res.cookies.set(SIGNUP_COOKIE, "1", { sameSite: "lax", path: "/", secure: process.env.NODE_ENV === "production", maxAge: 600 });
   return res;
 }
 

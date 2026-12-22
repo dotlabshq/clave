@@ -3,6 +3,19 @@
 Versions of the clave-api and clave-web images (`ghcr.io/dotlabshq/clave-api`, `clave-web`); both
 move together. The command line tool (`@dotlabshq/clave`) and the plugins have their own versions.
 
+## 0.20.3
+
+### Added
+
+- Public pages have a place for a visit counter: `components/site/Analytics.tsx`, empty in this
+  repository, so a self-hosted install loads nothing. A hosted build can replace the file.
+- When a person creates their first org, the panel renders that counter once with the event `signup`
+  (a one-time `clave_signup` cookie; no person, org or other property). A second org is not a sign-up.
+
+### Upgrading
+
+No settings change.
+
 ## 0.20.2
 
 The panel reacts faster: decisions and live changes reload one item, not the whole plan.

@@ -1,5 +1,8 @@
 import { BrandMark } from "@/components/BrandMark";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { SignupMark } from "@/components/SignupMark";
+import { SIGNUP_COOKIE } from "@/lib/signup";
 import { Menu } from "@/components/Menu";
 import { loadStatus, settingsLinks } from "@/lib/extensions";
 import { dataMode } from "@/lib/data";
@@ -26,6 +29,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // Eklentilerin rozeti (ör. barındırılan serviste plan) org adının yanında; eklenti yoksa ya da cevap vermezse yok.
   const [status, links] = live && org ? await Promise.all([loadStatus(), settingsLinks()]) : [[], []];
   const realm = realmPages() && live;
+  const signedUp = (await cookies()).get(SIGNUP_COOKIE)?.value === "1";
   const back = "/app";
   const out = <span className="menu-out" aria-hidden>↗</span>;
   return (
@@ -69,6 +73,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </Menu>
       </header>
       {children}
+      {signedUp && <SignupMark />}
     </>
   );
 }
