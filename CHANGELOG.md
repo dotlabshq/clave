@@ -3,6 +3,19 @@
 Versions of the clave-api and clave-web images (`ghcr.io/dotlabshq/clave-api`, `clave-web`); both
 move together. The command line tool (`@dotlabshq/clave`) and the plugins have their own versions.
 
+## 0.20.5
+
+### Changed
+
+- System view: three modes. **Live** (the default) shows only the projects where an agent holds work, each agent at
+  its desk with its current item, state and progress; **Projects** is the earlier scene; **Focus** shows one project.
+  Selecting an agent opens an inspector (item, state, last checkpoint, recent events). Motion can be paused and
+  follows reduced-motion settings; the event stream can be folded.
+
+### Upgrading
+
+No settings change.
+
 ## 0.20.4
 
 ### Changed

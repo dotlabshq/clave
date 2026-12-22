@@ -488,6 +488,40 @@ pre.md{margin:0;background:var(--surface);border:1px solid var(--line);border-ra
 .kcard .bar{height:3px}
 .foot{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 24px}
 kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:3px;padding:0 5px}
+
+.wrap:has(#system:not([hidden])),body:has(#system:not([hidden])) .top .in{max-width:1860px}
+.sys .sys-side .sys-h{flex-wrap:wrap;overflow-wrap:anywhere}
+.sys-events.folded .sys-ev{display:none}
+.sys-live .sys-person.sel .card{stroke:var(--accent);stroke-width:3}
+.sys-live .sys-person.sel .name{fill:var(--accent)}
+.sys-live .sys-person.sel .sys-headbot{filter:drop-shadow(0 0 7px var(--accent))}
+.sys-live .sys-node .desc{font-size:12px}
+.sys{--sys-blue:#367394}
+.sys-bar{flex-wrap:wrap}
+.sys [data-sysmode][aria-pressed="true"]{color:var(--accent);background:var(--accent-soft)}
+.sys-live .sys-person .name{font-size:15px}
+.sys-live .sys-person .desc,.sys-live .sys-proj .desc{font-size:12px}
+.sys-live .sys-person .load{font-size:13px}
+.sys-live .sys-node{cursor:grab}
+.sys-live .sys-x{cursor:pointer}
+.sys-now{padding:12px;display:grid;gap:6px;background:var(--bg);border-bottom:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}
+.sys-now .tg{justify-self:start}
+.sys-now .mono{font-size:12px}
+.sys-events .sys-ev:nth-child(n+7){display:none}
+.sys-events.expanded:not(.folded) .sys-ev{display:grid}
+@media (prefers-reduced-motion:no-preference){
+ .sys-live:not(.paused) .busy .sys-headbot{animation:sysNod 2.6s ease-in-out infinite;transform-origin:0 -15px}
+ .sys-live:not(.paused) .sys-eyes{animation:sysBlink 4.8s infinite;transform-origin:0 -30px}
+ .sys-live:not(.paused) .busy .sys-hand{animation:sysTap .52s ease-in-out infinite}
+ .sys-live:not(.paused) .busy .sys-typing{animation:sysTrace 1.6s linear infinite alternate;stroke-dasharray:36}
+ .sys-live:not(.paused) .sys-pulse{animation:hPulse 2.5s ease-in-out infinite}
+}
+@keyframes sysNod{50%{transform:translateY(3px) rotate(-3deg)}}
+@keyframes sysBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.06)}}
+@keyframes sysTap{50%{transform:translateY(-5px)}}
+@keyframes sysTrace{from{stroke-dashoffset:19}to{stroke-dashoffset:0}}
+:root[data-theme="dark"]:has(#system:not([hidden])),:root[data-theme="dark"] .sys{--sys-blue:#94c9f3;--bg:#212530;--surface:#2a2d36;--fg:#e0dfe3;--muted:#b0b1bd;--line:#404451;--accent:#e7ae89;--accent-soft:#443630;--ok:#8bd7b5;--warn:#f2b582;--bad:#e9a297;}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]):has(#system:not([hidden])),:root:not([data-theme="light"]) .sys{--sys-blue:#94c9f3;--bg:#212530;--surface:#2a2d36;--fg:#e0dfe3;--muted:#b0b1bd;--line:#404451;--accent:#e7ae89;--accent-soft:#443630;--ok:#8bd7b5;--warn:#f2b582;--bad:#e9a297;}}
 </style>
 
 <div class="top"><div class="in">
@@ -1052,7 +1086,7 @@ function harborMoves(cols){
    agent'lar. Sağda seçime göre liste (varsayılan: karar bekleyenler), altta açık oturumlar. Hepsi var olan plan.json'dan türer:
    yük/kapasite yüzdesi yok (sözleşmede kapasite yok; ADR ile gelecek), onun yerine sayılar yazılır. Sahne süs sayılır ve
    "Scene" anahtarıyla kapanır (clave.harbor): kapalıyken ya da dar ekranda aynı veri kart ızgarası olarak görünür. ===== */
-const sys={sel:null,bucket:"waiting",agent:null,open:new Set(),view:{s:1,x:0,y:0},places:null,lay:null,nodes:[],drag:null,skipClick:false};
+const sys={mode:"live",closed:new Set(),paused:false,eventsOpen:false,sel:null,bucket:"waiting",agent:null,open:new Set(),view:{s:1,x:0,y:0},places:null,lay:null,nodes:[],drag:null,skipClick:false};
 /* ADR-0016: yük = yürüyen iş / kapasite (API hesaplar); eşikler yalnız gösterim. Ölçü: son değer / hedef, dönem serisiyle. */
 const loadOf=l=>{if(!l||!l.capacity)return null;const pct=Math.round(100*l.used/l.capacity);return {pct,used:l.used,capacity:l.capacity,tone:pct>=90?"var(--bad)":pct>=70?"var(--warn)":"var(--ok)"}};
 const fmtN=n=>new Intl.NumberFormat("en",{maximumFractionDigits:2}).format(n);
@@ -1070,7 +1104,7 @@ const sysHolder=i=>i.working?.agent||i.owner;
 function sysNodes(a){
   const of=id=>a.filter(i=>id?inProj(i,id):!i.project);
   const node=(id,name,sub,n)=>{const it=of(id),col=k=>it.filter(i=>boardCol(i)===k);
-    const agents=[...new Set(it.filter(held).map(sysHolder).concat(id?(PLAN.workers||[]).filter(w=>w.state==="working"&&w.project===id).map(w=>w.agent):[]))];
+    const agents=[...new Set(it.filter(sysWork).map(sysHolder).filter(Boolean))];
     return {id:id||"",name,sub,items:it,agents,open:col("active").length+col("running").length,running:col("running").length,waiting:col("waiting").length,planned:col("planned").length,done:col("done").length,load:loadOf(id?projOf(id)?.load:null),c:id?SYS_PAINT[n%SYS_PAINT.length]:"#b9b3a4"}};
   const top=liveOr(PROJECTS(),state.fp).filter(p=>!p.parent&&(!state.fp||p.id===state.fp||projOf(state.fp)?.parent===p.id));
   const nodes=top.map((p,n)=>node(p.id,p.name,p.sub||"",n)).filter(x=>x.items.length||!scoped());
@@ -1099,7 +1133,113 @@ function sysRows(groups,cols){const at=[];let v=.85,w=0;
     for(const x of g.nodes){const n=sysNeed(x);if(u>SYS_U0&&u+n>SYS_U0+cols){u=SYS_U0;v+=1}row.ps.push({x,u,v});u+=n;w=Math.max(w,u)}
     v+=1.12}
   return {at,W:w,H:v-.12}}
+/* Live and Focus reuse the System controls. Only held work drives motion;
+   a session can span projects or quarters and is not evidence of a running item here. */
+const sysWork=i=>i.status==="active"&&(!!i.working||held(i)||(["waiting_input","waiting_approval"].includes(i.agent?.state)&&!!PLAN.agents?.[i.owner]));
+const sysWait=i=>!!(i.working?.waiting||waitingOn(i));
+const sysJobs=(p,a)=>p.items.filter(i=>sysWork(i)&&sysHolder(i)===a)
+  .sort((a,b)=>Number(sysWait(a))-Number(sysWait(b))||Number(held(b))-Number(held(a)));
+const sysLiveMode=()=>sys.mode!=="projects";
+const sysExpanded=id=>sysLiveMode()?!sys.closed.has(id):sys.open.has(id);
+const sysShort=(s,n)=>s.length>n?s.slice(0,n-1)+"…":s;
+function sysActivity(p,a){
+  const jobs=sysJobs(p,a),item=jobs[0],waiting=sysWait(item),running=item.agent?.state==="running"&&!waiting;
+  const pct=Number.isFinite(item.agent?.progress)?Math.max(0,Math.min(100,item.agent.progress)):null;
+  return {item,jobs,waiting,running,pct,label:waiting?"Waiting":running?"Running":"Claimed",
+    color:waiting?"var(--warn)":running?"var(--ok)":"var(--sys-blue)"}
+}
+function sysLiveLayout(nodes){
+  // Pack the tallest project groups first, trying several column counts.
+  // One agent needs only one side of a project, so its column can be narrower.
+  const P=sysPlaces(),objs=[],vw=sys.vw||1000,vh=sys.vh||620;
+  const groups=nodes.map(node=>{
+    const agents=sysExpanded(node.id)?node.agents:[];
+    return {node,agents,h:Math.max(1,Math.ceil(agents.length/2))*218,w:agents.length>1?682:agents.length?452:228}
+  }).sort((a,b)=>b.h-a.h||b.w-a.w);
+  let best;
+  for(let c=1;c<=Math.min(12,groups.length);c++){
+    const columns=Array.from({length:c},()=>({h:0,w:0,groups:[]}));
+    for(const g of groups){
+      const col=columns.reduce((a,b)=>a.h<=b.h?a:b);
+      col.groups.push(g);col.h+=g.h;col.w=Math.max(col.w,g.w)
+    }
+    const fit=Math.min(vw/columns.reduce((w,col)=>w+col.w,0),vh/Math.max(...columns.map(col=>col.h)));
+    if(!best||fit>best.fit)best={fit,columns}
+  }
+  let left=0;
+  for(const col of best.columns){
+    let top=-col.h/2;
+    for(const {node,agents,h} of col.groups){
+      const key="live:p:"+node.id;
+      const [x,y]=P[key]||[left+col.w/2-(agents.length===1?113:0),top+h/2+18];
+      const parent={kind:"proj",key,node,x,y,w:101,t:87,b:91};objs.push(parent);
+      agents.forEach((agent,j)=>{
+        const key="live:a:"+JSON.stringify([node.id,agent]),dir=agents.length===1||j%2?1:-1;
+        const [dx,dy]=P[key]||[dir*226,(Math.floor(j/2)-(Math.ceil(agents.length/2)-1)/2)*218-46+dir*6];
+        objs.push({kind:"agent",key,parent,agent,x:x+dx,y:y+dy,w:105,t:71,b:129,activity:sysActivity(node,agent)})
+      });top+=h
+    }
+    left+=col.w
+  }
+  return {objs,cols:"live"+best.columns.length}
+}
+function sysLiveLinks(L){
+  const calm=sys.paused||matchMedia("(prefers-reduced-motion:reduce)").matches;
+  return L.objs.filter(o=>o.parent).map(o=>{
+    const p=o.parent,{waiting,color,running}=o.activity;
+    const d=`M${o.x} ${o.y}Q${(o.x+p.x)/2} ${(o.y+p.y)/2-44} ${p.x} ${p.y}`;
+    return `<path d="${d}" stroke="${color}" stroke-opacity=".65" stroke-width="1.8" fill="none" stroke-dasharray="${waiting?"3 7":"7 5"}"/>${calm||!running?"":[0,1,2].map(j=>`<g><circle r="9" fill="${color}" opacity=".15"/><circle r="4" fill="${color}"/><animateMotion path="${d}" dur="3.6s" begin="-${j*1.2}s" repeatCount="indefinite"/></g>`).join("")}`
+  }).join("")
+}
+function sysLiveAgent(o){
+  const p=o.parent.node,{item,jobs,label,color,waiting,running,pct}=o.activity;
+  const title=p.name+" / "+o.agent+" · "+rid(item)+" "+item.title,sel=sys.sel===p.id&&sys.agent===o.agent;
+  const load=loadOf(PLAN.agents?.[o.agent]?.load),caption=rid(item)+" "+item.title;
+  return `<g class="sys-node sys-person${sel?" sel":""}${running?" busy":""}" data-sysn="${esc(o.key)}" data-sysa="${esc(o.agent)}" data-sysap="${esc(p.id)}" transform="translate(${o.x} ${o.y})" role="button" tabindex="0" aria-label="${esc(title)} · ${label}" aria-pressed="${sel}"><title>${esc(title)}</title>
+    <ellipse cy="25" rx="78" ry="23" fill="${color}" opacity=".11"/>
+    ${sysDesk(color,o.x>o.parent.x?-1:1,waiting)}
+    <g transform="translate(0 50)"><rect class="card" width="206" height="78" x="-103" rx="10"/>
+    <text x="-90" y="22" class="name" ${o.agent.length>10?'textLength="101" lengthAdjust="spacingAndGlyphs"':""}>${esc(sysShort(o.agent,13))}</text>
+    <text x="92" y="22" text-anchor="end" font-size="13" font-weight="600" fill="${color}">● ${label}</text>
+    <text x="-90" y="44" font-size="13" ${caption.length>22?'textLength="179" lengthAdjust="spacingAndGlyphs"':""} fill="var(--fg)">${esc(sysShort(caption,25))}</text>
+    ${pct!==null?`<rect x="-90" y="57" width="110" height="5" rx="2.5" fill="var(--line)"/><rect x="-90" y="57" width="${pct*1.1}" height="5" rx="2.5" fill="${color}"/><text x="28" y="64" class="load">${pct}%</text>`:`<text x="-90" y="64" class="desc">${load?load.pct+"% load":"Progress not reported"}</text>`}
+    ${jobs.length>1?`<text x="92" y="64" text-anchor="end" class="desc">+${jobs.length-1}</text>`:""}</g></g>`
+}
+function sysLiveProject(o){
+  const p=o.node,n=p.agents.length,open=sysExpanded(p.id),title=p.name+" · "+sysLine(p);
+  const working=p.agents.filter(a=>!sysActivity(p,a).waiting).length;
+  return `<g class="sys-node sys-proj${p.id===sys.sel?" sel":""}" data-sysn="${esc(o.key)}" data-sysp="${esc(p.id)}" transform="translate(${o.x} ${o.y})" tabindex="0" role="button" aria-label="${esc(title)}"><title>${esc(title)}</title>
+    <text y="-62" text-anchor="middle" class="load" style="fill:${sysTone(p)}">${esc(sysLine(p))}</text>
+    <g class="plate">${[12,-4,-20].map(y=>sysSlab(y,60,12,p.c)).join("")}<path d="M-15-19v-11h18m-8 16v-10h16" fill="none" stroke="#383742" stroke-width="3"/><rect x="3" y="-20" width="13" height="10" rx="2" fill="#383742"/></g>
+    <rect class="card" x="-100" y="46" width="200" height="44" rx="10"/><text class="name" x="-88" y="64" ${p.name.length>15?'textLength="136" lengthAdjust="spacingAndGlyphs"':""}>${esc(sysShort(p.name,17))}</text>
+    <text class="desc" x="-88" y="80" textLength="139" lengthAdjust="spacingAndGlyphs">${working} working · ${n-working} waiting</text>
+    ${n?`<g class="sys-x" transform="translate(61 53)" role="button" tabindex="0" data-sysx="${esc(p.id)}" aria-expanded="${open}" aria-label="Toggle agents"><rect width="30" height="30" rx="7"/><text x="15" y="20" text-anchor="middle">${open?"−":"+"}</text></g>`:""}</g>`
+}
+function sysLiveScene(nodes){
+  sys.nodes=nodes;const L=sys.lay=sysLayout(nodes);
+  return `<svg class="sys-iso sys-live${sys.paused?" paused":""}" role="group" aria-label="Agent activity" viewBox="0 0 ${sys.vw||1000} ${sys.vh||620}">
+    <defs><pattern id="sysgrid" width="64" height="32" patternUnits="userSpaceOnUse"><path d="M0 0L64 32M0 32L64 0" stroke="var(--muted)" opacity=".12" fill="none"/></pattern>
+    <linearGradient id="sysShell" x2=".3" y2="1"><stop stop-color="#fff8e8"/><stop offset="1" stop-color="#c1bab5"/></linearGradient></defs>
+    <g id="sysworld" transform="${sysViewT()}"><rect x="-10000" y="-10000" width="20000" height="20000" fill="url(#sysgrid)"/><g id="syslinks">${sysLinksSvg(L)}</g>
+    ${L.objs.map(o=>o.parent?sysLiveAgent(o):sysLiveProject(o)).join("")}</g></svg>
+    <div class="sys-legend"><span>Drag to move · Wheel to zoom</span><span class="sp"></span><button class="tg" data-sysmotion>${sys.paused?"Resume motion":"Pause motion"}</button></div>`
+}
+function sysDesk(c,flip,wait){
+return `<g transform="scale(${flip} 1)"><ellipse cy="28" rx="62" ry="18" fill="#0b0e18" opacity=".35"/>
+<path d="M-24 17v-20q0-11 12-11h24q12 0 12 11v20q-1 8-24 8t-24-8" fill="url(#sysShell)"/><rect x="-13" y="-3" width="26" height="15" rx="5" fill="#4e5363"/><rect x="-8" y="2" width="16" height="4" rx="2" fill="${c}" class="sys-pulse"/>
+<g class="sys-headbot" style="animation-delay:0s"><path d="M-10-49l-5-13" stroke="#888d9d" stroke-width="3"/><circle cx="-15" cy="-63" r="4" fill="${c}" class="sys-pulse"/>
+<rect x="-34" y="-43" width="68" height="25" rx="9" fill="${c}"/><rect x="-29" y="-54" width="58" height="45" rx="16" fill="url(#sysShell)"/><rect x="-21" y="-47" width="46" height="30" rx="11" fill="#171e29" stroke="#737783" stroke-width="2"/>
+<g class="sys-eyes" fill="${c}" style="animation-delay:0s"><rect x="-9" y="-37" width="6" height="12" rx="3"/><rect x="9" y="-37" width="6" height="12" rx="3"/></g></g>
+${wait?`<g class="sys-pulse"><path d="M31-68h36q6 0 6 7v20q0 6-6 6H48L36-26v-9h-5q-6 0-6-6v-20q0-7 6-7" fill="${c}"/><g fill="#43352f"><circle cx="39" cy="-51" r="3"/><circle cx="49" cy="-51" r="3"/><circle cx="59" cy="-51" r="3"/></g></g>`:`
+<path d="M-30 21L14 9L67 22L24 37Z" fill="#4a5267" stroke="#8790aa"/><path d="M-30 21v5l54 16v-5Z" fill="#303848"/><path d="M24 37L67 22v5L24 42" fill="#1b212d"/>
+<path d="M-13 22L9 16L37 23L15 30Z" fill="#202937" stroke="#8e99ae"/><path d="M-6 22l22 5m-14-7 21 5" stroke="#8490a9" stroke-dasharray="3 2"/>
+<g transform="translate(27 -6) skewY(-15)"><rect width="51" height="35" rx="4" fill="#17202c" stroke="${c}" stroke-width="2"/><path d="M6 7H35M6 13H22M10 19H43M10 25H30" class="sys-typing" stroke="${c}" stroke-width="2.5" fill="none" style="animation-delay:0s"/></g>
+<g class="sys-hand" style="animation-delay:0s"><rect x="-25" y="10" width="21" height="12" rx="6" fill="url(#sysShell)"/></g><g class="sys-hand" style="animation-delay:-.26s"><rect x="8" y="11" width="17" height="11" rx="5" fill="url(#sysShell)"/></g>`}
+</g>`
+}
+
 function sysLayout(nodes){
+  if(sysLiveMode())return sysLiveLayout(nodes);
   const P=sysPlaces(),objs=[],groups=sysGroups(nodes),vw=sys.vw||1000,vh=sys.vh||620;
   // Sahneyi en büyük ölçekte gösteren sütun sayısı; eşitlikte geniş olan.
   let best=null;for(let c=2;c<=12;c++){const r=sysRows(groups,c),k=Math.min(vw/(r.W*SYS_CW+60),vh/(r.H*SYS_RH+150));if(!best||k>best.k+.001)best={k,c,r}}
@@ -1115,12 +1255,12 @@ function sysElbow(a,b){const [au,av]=sysUV(a.x,a.y),[bu,bv]=sysUV(b.x,b.y),[cx,c
   const near=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])<2;if(near([cx,cy],[a.x,a.y])||near([cx,cy],[b.x,b.y]))return `M${a.x} ${a.y}L${b.x} ${b.y}`;
   const cut=(p,q,r)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1])||1,k=Math.min(r,d/2)/d;return [q[0]+(p[0]-q[0])*k,q[1]+(p[1]-q[1])*k]};
   const p1=cut([a.x,a.y],[cx,cy],14),p2=cut([b.x,b.y],[cx,cy],14);return `M${a.x} ${a.y}L${p1[0]} ${p1[1]}Q${cx} ${cy} ${p2[0]} ${p2[1]}L${b.x} ${b.y}`}
-function sysLinksSvg(L){const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;let out="";
+function sysLinksSvg(L){if(sysLiveMode())return sysLiveLinks(L);const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;let out="";
   const dots=(d,n,col,back,i)=>calm?"":Array.from({length:Math.min(3,n)},(_,j)=>`<circle r="3.6" fill="${col}" stroke="var(--bg)" stroke-width="1.2"><animateMotion dur="${4.5+i%3*.7}s" begin="${-j*1.5}s" repeatCount="indefinite" path="${d}"${back?' keyPoints="1;0" keyTimes="0;1" calcMode="linear"':""}/></circle>`).join("");
   L.objs.forEach((o,i)=>{if(!o.parent)return;const d=sysElbow(o.parent,o),ag=o.kind==="agent";
     out+=`<path d="${d}" fill="none" stroke="${ag?"var(--accent)":"var(--fg)"}" stroke-opacity="${ag?.75:o.kind==="line"?.5:.32}" stroke-width="${o.kind==="line"?1.8:1.4}"${ag?' stroke-dasharray="5 4"':""}/>`;
     if(o.kind==="proj")out+=dots(d,o.node.running,"var(--accent)",false,i)+dots(d,o.node.waiting,"var(--warn)",true,i+1);
-    if(ag)out+=dots(d,1,"var(--accent)",false,i)});
+    if(ag&&!sysActivity(o.parent.node,o.agent).waiting)out+=dots(d,1,"var(--accent)",false,i)});
   return out}
 const SYS_MAX=40;
 const sysW=s=>s.length*7.3;
@@ -1130,11 +1270,11 @@ function sysApplyView(){const w=$("#sysworld");if(!w)return;w.setAttribute("tran
 function sysMount(){const s=document.querySelector(".sys-iso");if(!s)return;const r=s.getBoundingClientRect();if(!r.width)return;
   sys.vw=Math.round(r.width);sys.vh=Math.round(r.height);s.setAttribute("viewBox",`0 0 ${sys.vw} ${sys.vh}`);
   const was=sys.lay.cols;sys.lay=sysLayout(sys.nodes);if(sys.lay.cols!==was&&!sys.remount){sys.remount=true;renderSystem();sys.remount=false;return}
-  const key=sys.lay.objs.map(o=>o.key).join("|")+"#"+sys.lay.cols;if(key!==sys.fitKey){sys.fitKey=key;sysFit()}else sysApplyView()}
+  const key=JSON.stringify([sys.vw,sys.vh,sys.lay.cols,sys.lay.objs.map(o=>o.key)]);if(key!==sys.fitKey){sys.fitKey=key;sysFit()}else sysApplyView()}
 function sysZoom(f,x,y){x??=sys.vw/2;y??=sys.vh/2;const v=sys.view,z=Math.max(.25,Math.min(3,v.s*f));
   v.x=x-(x-v.x)*z/v.s;v.y=y-(y-v.y)*z/v.s;v.s=z;sysApplyView()}
 function sysFit(){const L=sys.lay;if(!L||!sys.vw)return;const o=L.objs,l=Math.min(...o.map(n=>n.x-n.w)),r=Math.max(...o.map(n=>n.x+n.w)),t=Math.min(...o.map(n=>n.y-n.t)),b=Math.max(...o.map(n=>n.y+n.b));
-  const s=Math.max(.25,Math.min(1.1,(sys.vw-48)/(r-l),(sys.vh-40)/(b-t)));sys.view={s,x:sys.vw/2-(l+r)/2*s,y:sys.vh/2-(t+b)/2*s};sysApplyView()}
+  const s=Math.max(.25,Math.min(sysLiveMode()?1.45:1.1,(sys.vw-48)/(r-l),(sys.vh-40)/(b-t)));sys.view={s,x:sys.vw/2-(l+r)/2*s,y:sys.vh/2-(t+b)/2*s};sysApplyView()}
 /* Sürükleme sırasında yalnız yerler ve bağlar güncellenir; sahne yeniden çizilmez. */
 function sysMoveNodes(){const L=sys.lay=sysLayout(sys.nodes);for(const o of L.objs){const el=document.querySelector(`.sys-iso [data-sysn="${CSS.escape(o.key)}"]`);if(el)el.setAttribute("transform",`translate(${o.x} ${o.y})`)}
   const g=$("#syslinks");if(g)g.innerHTML=sysLinksSvg(L)}
@@ -1145,7 +1285,7 @@ function sysScene(nodes,org){
     if(o.kind==="line"){const g=o.group,n=g.nodes.filter(x=>x.id).length,nm=g.name.length>19?g.name.slice(0,18)+"…":g.name,w=Math.max(sysW(nm)+34,96);
       return `<g class="sys-node sys-line" data-sysn="${esc(o.key)}" transform="translate(${o.x} ${o.y})" aria-label="${esc(g.name)} · ${n} projects"><title>${esc(g.name)} · ${n} ${n===1?"project":"projects"}</title>
         ${sysSlab(-4,50,6,o.c)}<g transform="translate(${-w/2} 22)"><rect width="${w}" height="24" rx="12" class="tag"/><circle cx="13" cy="12" r="4" fill="${o.c}"/><text x="23" y="16.5" class="lname">${esc(nm)}</text></g></g>`}
-    if(o.kind==="agent"){const pid=o.parent.node.id,sel=sys.sel===pid&&sys.agent===o.agent,l=loadOf(PLAN.agents?.[o.agent]?.load),n=o.parent.node.items.filter(i=>held(i)&&sysHolder(i)===o.agent).length;
+    if(o.kind==="agent"){const pid=o.parent.node.id,sel=sys.sel===pid&&sys.agent===o.agent,l=loadOf(PLAN.agents?.[o.agent]?.load),n=o.parent.node.items.filter(i=>sysWork(i)&&sysHolder(i)===o.agent).length;
       const nm=o.agent.length>14?o.agent.slice(0,13)+"…":o.agent,title=`${o.parent.node.name} / ${o.agent} · ${l?`${l.used} of ${l.capacity} in work`:`${n} ${n===1?"item":"items"} held here`}`;
       return `<g class="sys-node sys-sat${sel?" sel":""}" data-sysn="${esc(o.key)}" data-sysa="${esc(o.agent)}" data-sysap="${esc(pid)}" transform="translate(${o.x} ${o.y})" tabindex="0" role="button" aria-pressed="${sel}" aria-label="${esc(title)}"><title>${esc(title)}</title>
         <rect x="-70" y="-22" width="140" height="44" rx="22" class="card"/>${sysRobot(-48,4,.62)}<text x="-32" y="-2" class="aname">${esc(nm)}</text>
@@ -1154,7 +1294,7 @@ function sysScene(nodes,org){
     let art=sysSlab(3,56,8,"#9b917e")+sysSlab(-5,56,7,x.c)+sysSlab(-16,42,11,x.c);
     for(let j=0;j<Math.min(8,ag);j++){const m=ag<=3?ag:Math.ceil(ag/2),b=j<m?m:ag-m;art+=sysRobot((j%m-(b-1)/2)*(ag>6?16:21),ag<=3?-22:j<m?-32:-13,ag<=3?.58:ag>6?.4:.48)}
     const name=x.name.length>19?x.name.slice(0,18)+"…":x.name,cnt=String(x.items.length),nw=sysW(name)+sysW(cnt)*.9+30,line=x.load?`${x.load.pct}% · ${x.load.used}/${x.load.capacity}`:sysLine(x),cw=sysW(line)*.92+(x.load?62:30);
-    const title=`${x.name} · ${ag} ${ag===1?"agent":"agents"} working · ${line} · ${x.items.length} items`;
+    const title=`${x.name} · ${ag} ${ag===1?"agent":"agents"} · ${line} · ${x.items.length} items`;
     return `<g class="sys-node sys-proj${sel?" sel":""}${q?" quiet":""}" data-sysn="${esc(o.key)}" data-sysp="${esc(x.id)}" transform="translate(${o.x} ${o.y})" tabindex="0" role="button" aria-pressed="${sel}" aria-label="${esc(title)}"><title>${esc(title)}</title>
       <g class="plate">${art}</g>
       ${q?"":`<g transform="translate(${-cw/2} -84)"><rect width="${cw}" height="22" rx="11" class="tag"/>${x.load?`<rect x="10" y="8" width="36" height="6" rx="3" fill="var(--line)"/><rect x="10" y="8" width="${Math.min(100,x.load.pct)*.36}" height="6" rx="3" fill="${x.load.tone}"/><text class="load" x="53" y="15" style="fill:${x.load.tone}">${esc(line)}</text>`:`<circle cx="13" cy="11" r="4" fill="${sysTone(x)}"/><text class="load" x="23" y="15">${esc(line)}</text>`}</g>`}
@@ -1168,22 +1308,30 @@ function sysScene(nodes,org){
 }
 document.addEventListener("click",e=>{
   if(sys.skipClick){sys.skipClick=false;if(e.target.closest(".sys-iso")){e.stopImmediatePropagation();e.preventDefault();return}}
+  const mode=e.target.closest("[data-sysmode]");
+  if(mode){sys.mode=mode.dataset.sysmode;sys.fitKey=null;
+    if(sys.mode==="focus"&&sys.sel!==null)sys.closed.delete(sys.sel);
+    if(sys.mode==="live"){sys.sel=sys.agent=null;sys.closed.clear()}
+    renderSystem();return}
+  if(e.target.closest("[data-sysmotion]")){sys.paused=!sys.paused;renderSystem();return}
+  if(e.target.closest("[data-sysfold]")){sys.eventsHidden=!sys.eventsHidden;renderSystem();return}
+  if(e.target.closest("[data-sysevents]")){sys.eventsOpen=!sys.eventsOpen;renderSystem();return}
   const z=e.target.closest("[data-sysz]");
-  if(z){const k=z.dataset.sysz;if(k==="in")sysZoom(1.2);else if(k==="out")sysZoom(1/1.2);else if(k==="fit")sysFit();else{sys.places={};store.set("clave.sysplaces2","{}");sys.fitKey=null;renderSystem()}return}
+  if(z){const k=z.dataset.sysz;if(k==="in")sysZoom(1.2);else if(k==="out")sysZoom(1/1.2);else if(k==="fit")sysFit();else{for(const key of Object.keys(sysPlaces()))if(key.startsWith("live:")===sysLiveMode())delete sys.places[key];store.set("clave.sysplaces2",JSON.stringify(sys.places));sys.fitKey=null;renderSystem()}return}
   const x=e.target.closest("[data-sysx]");
-  if(x){e.stopImmediatePropagation();const id=x.dataset.sysx;if(sys.open.has(id)){sys.open.delete(id);if(sys.sel===id)sys.agent=null}else sys.open.add(id);renderSystem();return}
+  if(x){e.stopImmediatePropagation();const id=x.dataset.sysx;const set=sysLiveMode()?sys.closed:sys.open;if(set.has(id))set.delete(id);else set.add(id);if(sys.sel===id)sys.agent=null;renderSystem();return}
   const a=e.target.closest("[data-sysa]");
-  if(a){e.stopImmediatePropagation();const same=sys.sel===a.dataset.sysap&&sys.agent===a.dataset.sysa;sys.sel=a.dataset.sysap;sys.agent=same?null:a.dataset.sysa;if(!same)sys.bucket="running";renderSystem();return}
+  if(a){e.stopImmediatePropagation();const same=sys.sel===a.dataset.sysap&&sys.agent===a.dataset.sysa;sys.sel=a.dataset.sysap;sys.agent=same?null:a.dataset.sysa;if(!same){const p=sys.nodes.find(n=>n.id===sys.sel);sys.bucket=boardCol(sysActivity(p,sys.agent).item)}renderSystem();return}
   if(e.target.closest("[data-sysp]"))sys.agent=null;
 });
-document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest(".sys-iso")&&e.target.classList.contains("sys-node")){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest(".sys-iso")&&e.target.matches(".sys-node,.sys-x")){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
 document.addEventListener("pointerdown",e=>{const svg=e.target.closest&&e.target.closest(".sys-iso");if(!svg||e.button!==0||e.target.closest("[data-sysx]"))return;
   const el=e.target.closest("[data-sysn]"),o=el&&sys.lay?.objs.find(n=>n.key===el.dataset.sysn);
   sys.drag={x:e.clientX,y:e.clientY,vx:sys.view.x,vy:sys.view.y,key:o?o.key:null,ox:o?o.x:0,oy:o?o.y:0,k:svg.getScreenCTM().a,moved:false}});
 document.addEventListener("pointermove",e=>{const d=sys.drag;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.moved&&Math.hypot(dx,dy)<5)return;
   if(!d.moved){d.moved=true;$("#system").classList.add("dragging")}
   if(!d.key){sys.view.x=d.vx+dx/d.k;sys.view.y=d.vy+dy/d.k;sysApplyView();return}
-  const o=sys.lay.objs.find(n=>n.key===d.key);if(!o){sys.drag=null;return}
+  const o=sys.lay?.objs.find(n=>n.key===d.key);if(!o){sys.drag=null;return}
   const x=Math.round(d.ox+dx/d.k/sys.view.s),y=Math.round(d.oy+dy/d.k/sys.view.s);
   sysPlaces()[d.key]=o.kind==="agent"?[x-o.parent.x,y-o.parent.y]:[x,y];sysMoveNodes()});
 function sysDrop(){const d=sys.drag;sys.drag=null;$("#system").classList.remove("dragging");if(!d||!d.moved)return;
@@ -1196,44 +1344,59 @@ const sysGrid=nodes=>`<div class="sys-grid">${nodes.map(x=>`<button class="sys-p
     <b>${esc(x.name)}</b><span class="muted">${esc(x.sub)}</span>
     <span class="row1"><i class="dot" style="background:${sysTone(x)}"></i>${esc(sysLine(x))}</span>${x.load?`<span class="bar"><i style="width:${Math.min(100,x.load.pct)}%;background:${x.load.tone}"></i></span>`:""}
     <span class="row1">${x.agents.length?x.agents.map(a=>`<span class="av bot" title="${esc(a)}">${ini(a)}</span>`).join(""):'<span class="muted">no agent working</span>'}<span class="mono n">${x.items.length} items</span></span></button>`).join("")}</div>`;
+function sysInspector({item,label,color,pct},events){
+  const checkpoint=item.agent?.log?.at(-1),load=loadOf(PLAN.agents?.[sys.agent]?.load);
+  return `<div class="sys-now"><span class="muted mono">Agent inspector</span><b style="color:${color}">● ${label}${pct===null?"":" · "+pct+"%"}</b>
+    <b>${rid(item)} · ${esc(item.title)}</b>
+    ${load?`<span class="muted">${load.pct}% agent load</span>`:""}
+    ${item.working?.when?`<span class="muted">Last claim or progress · ${esc(item.working.when)}</span>`:""}
+    ${checkpoint?`<span>Last checkpoint · ${esc(checkpoint)}</span>`:""}
+    ${events.slice(0,3).map(e=>`<span class="mono muted">${esc(fmtAt(e.at))} · ${esc(e.what)}</span>`).join("")}
+    <button class="tg" data-sysi="${esc(item.id)}">Open item →</button></div>`
+}
 function renderSystem(){
   const a=sysItems(),nodes=sysNodes(a),org=($("#brand").firstChild?.textContent||"Plan").trim();
   if(sys.sel!==null&&!nodes.some(x=>x.id===sys.sel))sys.sel=null;
   const cur=sys.sel===null?null:nodes.find(x=>x.id===sys.sel);
-  if(sys.agent&&!(cur&&sys.open.has(cur.id)&&cur.agents.includes(sys.agent)))sys.agent=null;
+  if(sys.agent&&!(cur&&sysExpanded(cur.id)&&cur.agents.includes(sys.agent)))sys.agent=null;
   // Uydu seçiliyse sağdaki liste o agent'ın bu project'te tuttuğu işler.
-  const inSel=sys.agent?cur.items.filter(i=>held(i)&&sysHolder(i)===sys.agent):cur?cur.items:a;
-  const many=nodes.length>SYS_MAX,art=harborOn()&&!many&&!matchMedia("(max-width:760px)").matches;
-  const working=new Set(nodes.flatMap(x=>x.agents)).size,np=nodes.filter(x=>x.id).length;
+  const inSel=sys.agent?sysJobs(cur,sys.agent):cur?cur.items:a;
+  if(!cur&&sys.mode==="focus")sys.mode="live";
+  const sceneNodes=sys.mode==="focus"?[cur]:sys.mode==="live"?nodes.filter(p=>p.agents.length):nodes;
+  const many=sceneNodes.length>SYS_MAX,art=harborOn()&&!many&&!matchMedia("(max-width:760px)").matches;
+  const working=new Set(inSel.filter(i=>sysWork(i)&&!sysWait(i)).map(sysHolder)).size,np=nodes.filter(x=>x.id).length;
   const list=inSel.filter(i=>boardCol(i)===sys.bucket).sort((x,y)=>y.pri-x.pri||PLAN.items.indexOf(x)-PLAN.items.indexOf(y));
   const bt=BOARD_COLS.find(c=>c.k===sys.bucket).t,wk=(PLAN.workers||[]).filter(w=>(!cur||(cur.id?w.project===cur.id||w.items.some(id=>cur.items.some(i=>i.id===id)):!w.project))&&(!state.fu||w.unit===state.fu));
   const wst={working:"var(--ok)",waiting:"var(--warn)",idle:"var(--muted)"};
-  const inView=new Set(inSel.map(i=>i.id)),evs=(PLAN.events||[]).filter(e=>cur||scoped()?inView.has(e.item):PLAN.items.some(i=>i.id===e.item));
+  const inView=new Set(inSel.map(i=>i.id)),evs=(PLAN.events||[]).filter(e=>inView.has(e.item));
+  const activity=sys.agent?sysActivity(cur,sys.agent):null;
   $("#system").innerHTML=`<section class="sys-main">
-    <div class="sys-bar"><b>${np} ${np===1?"project":"projects"} · ${working} ${working===1?"agent":"agents"} working</b><span class="muted">${curYear()} ${curQ()}</span><span class="sp"></span>
-      ${art?`<span class="sys-zoom" role="group" aria-label="Scene zoom"><button data-sysz="reset" title="Reset layout: default places and zoom">Reset</button><button data-sysz="out" title="Zoom out" aria-label="Zoom out">−</button><button data-sysz="fit" id="syszoom" title="Fit everything">${Math.round(sys.view.s*100)}%</button><button data-sysz="in" title="Zoom in (or wheel over the scene)" aria-label="Zoom in">+</button></span>`:""}
+    <div class="sys-bar"><b>${cur?esc(sys.agent||cur.name):np+" "+(np===1?"project":"projects")} · ${working} ${working===1?"agent":"agents"} working</b><span class="muted">${curYear()} ${curQ()}</span><span class="sp"></span>
+      <span class="sys-zoom" role="group" aria-label="System view">${["live","projects","focus"].map(m=>`<button data-sysmode="${m}" aria-pressed="${m===sys.mode}" ${m==="focus"&&!cur?'disabled title="Select a project or agent first"':""}>${m[0].toUpperCase()+m.slice(1)}</button>`).join("")}</span>
+      ${art&&sceneNodes.length?`<span class="sys-zoom" role="group" aria-label="Scene zoom"><button data-sysz="reset" title="Reset layout: default places and zoom">Reset</button><button data-sysz="out" title="Zoom out" aria-label="Zoom out">−</button><button data-sysz="fit" id="syszoom" title="Fit everything">${Math.round(sys.view.s*100)}%</button><button data-sysz="in" title="Zoom in (or wheel over the scene)" aria-label="Zoom in">+</button></span>`:""}
       <label class="csw" title="Remembered in this browser"><input type="checkbox" data-harbor${harborOn()?" checked":""}> Scene</label>${harborOn()&&many?`<span class="muted">scene shows up to ${SYS_MAX} projects: filter by team or project</span>`:""}</div>
     <div class="sys-metrics">${BOARD_COLS.map(c=>`<button class="${sys.bucket===c.k?"on":""}" data-sysb="${c.k}" style="--lane:${c.a}" aria-pressed="${sys.bucket===c.k}">${esc(c.t)}<b>${inSel.filter(i=>boardCol(i)===c.k).length}</b></button>`).join("")}</div>
-    ${!nodes.length?'<div class="none">No projects yet. Add one in the plan setup.</div>':art?sysScene(nodes,org):sysGrid(nodes)}
+    ${!nodes.length?'<div class="none">No projects yet. Add one in the plan setup.</div>':!sceneNodes.length?'<div class="none">No agent holds work in this quarter and filter. <button class="tg" data-sysmode="projects">All projects</button></div>':art?(sysLiveMode()?sysLiveScene(sceneNodes):sysScene(sceneNodes,org)):sysGrid(sceneNodes)}
   </section>
   <aside class="sys-side" aria-label="${esc(bt)}">
     <div class="sys-h"><b>${esc(cur?cur.name:org)}${sys.agent?` / ${esc(sys.agent)}`:""}</b><span class="muted">${esc(bt)}</span><span class="n">${list.length}</span>${cur?'<button class="tg" data-sysp="*">all projects</button>':""}</div>
+    ${activity?sysInspector(activity,evs):""}
     ${cur&&cur.sub?`<p class="muted sys-sub">${esc(cur.sub)}</p>`:""}
     ${cur&&cur.load?`<div class="sys-load"><div class="row1"><b style="color:${cur.load.tone}">${cur.load.pct}% load</b><span class="mono">${cur.load.used} / ${cur.load.capacity} in work</span></div><div class="bar"><i style="width:${Math.min(100,cur.load.pct)}%;background:${cur.load.tone}"></i></div><small class="muted">Capacity is a guide, not a limit.</small></div>`:""}
     <div class="sys-list">${list.slice(0,40).map(i=>{const w=waitingOn(i);return `<button class="sys-it" data-sysi="${esc(i.id)}"><span class="id">${rid(i)}</span><span class="ttl">${esc(i.title)}</span>
       <span class="sub">${w?`<span class="wait">${esc(w)}</span>`:held(i)?`${esc(sysHolder(i))}${i.agent.state==="running"?" · "+i.agent.progress+"%":""}`:esc(i.owner||"")}</span></button>`}).join("")||`<div class="none">Nothing in ${esc(bt)}.</div>`}
       ${list.length>40?`<button class="tg" data-sysmore>all ${list.length} on the board</button>`:""}</div>
   </aside>
+  ${PLAN.events?`<section class="sys-agents sys-events${sys.eventsHidden?" folded":""}${sys.eventsOpen?" expanded":""}" aria-label="Event stream">
+    <div class="sys-h"><b>Event stream</b><span class="n">${evs.length}</span><span class="sp"></span><span class="hint">last 7 days, newest first</span><button class="tg" data-sysfold aria-expanded="${!sys.eventsHidden}">${sys.eventsHidden?"Show":"Hide"}</button>${!sys.eventsHidden&&evs.length>5?`<button data-sysevents class="tg">${sys.eventsOpen?"Show less":"Show more"}</button>`:""}</div>
+    ${evs.slice(0,30).map(e=>{const it=PLAN.items.find(i=>i.id===e.item);return `<button class="sys-ev" data-sysi="${esc(e.item)}"><span class="mono muted">${esc(fmtAt(e.at))}</span><b>${esc(e.who)}</b><span class="topic">${esc(e.what)}</span><span class="muted">${esc(projOf(e.project)?.name||"")}</span><span class="mono">${it?rid(it):e.no?"#"+e.no:""}</span></button>`}).join("")||'<div class="none">Nothing happened in the last 7 days.</div>'}
+  </section>`:""}
   <section class="sys-agents" aria-label="Agent sessions">
-    <div class="sys-h"><b>Agent sessions</b><span class="n">${wk.length}</span><span class="sp"></span><span class="hint">who is working now, from open sessions</span></div>
+    <div class="sys-h"><b>Agent sessions</b><span class="n">${wk.length}</span><span class="sp"></span><span class="hint">across periods · last reported state</span></div>
     ${wk.map(w=>`<button class="sys-wk" data-syswk="${esc(w.id)}"><i class="dot" style="background:${wst[w.state]||"var(--muted)"}"></i><b>${esc(w.agent)}${(l=>l?` <span class="mono" style="color:${l.tone};font-weight:500" title="${l.pct}% load">${l.used}/${l.capacity}</span>`:"")(loadOf(PLAN.agents[w.agent]?.load))}</b><span class="muted">${esc(w.person||"")}</span>
       <span class="topic">${esc(w.topic||"—")}</span><span class="muted">${esc(projOf(w.project)?.name||"")}</span><span class="mono">${w.items.map(id=>{const it=PLAN.items.find(i=>i.id===id);return it?rid(it):""}).join(" ")}</span><span class="mono muted">${esc(w.state)} · ${esc(w.seen||"")}</span></button>`).join("")||'<div class="none">No open agent session.</div>'}
-  </section>
-  ${PLAN.events?`<section class="sys-agents sys-events" aria-label="Event stream">
-    <div class="sys-h"><b>Event stream</b><span class="n">${evs.length}</span><span class="sp"></span><span class="hint">last 7 days, newest first</span></div>
-    ${evs.slice(0,30).map(e=>{const it=PLAN.items.find(i=>i.id===e.item);return `<button class="sys-ev" data-sysi="${esc(e.item)}"><span class="mono muted">${esc(fmtAt(e.at))}</span><b>${esc(e.who)}</b><span class="topic">${esc(e.what)}</span><span class="muted">${esc(projOf(e.project)?.name||"")}</span><span class="mono">${it?rid(it):e.no?"#"+e.no:""}</span></button>`}).join("")||'<div class="none">Nothing happened in the last 7 days.</div>'}
-  </section>`:""}`;
-  if(art)sysMount();
+  </section>`;
+  if(art&&sceneNodes.length)sysMount();else sys.lay=null;
 }
 let sysNarrow=matchMedia("(max-width:760px)").matches;
 window.addEventListener("resize",()=>{const n=matchMedia("(max-width:760px)").matches;if(n===sysNarrow&&iss.view==="system"&&sys.lay)sysMount();if(n!==sysNarrow){sysNarrow=n;if(iss.view==="system")renderSystem();else if(iss.view==="map"&&state.level===0)render()}});
@@ -1629,7 +1792,7 @@ function review(id,r){const it=PLAN.items.find(i=>i.id===id);if(!it||!it.agent)r
   renderIssues();closeDecided(iss.open,r==="ok"?"Accepted; the item is closed":"Sent back; the agent picks it up again")}
 document.addEventListener("click",e=>{
   const v=e.target.closest("#views button");if(v){setView(v.dataset.v);return}
-  const yp=e.target.closest("[data-sysp]");if(yp){sys.sel=yp.dataset.sysp==="*"?null:yp.dataset.sysp;renderSystem();return}
+  const yp=e.target.closest("[data-sysp]");if(yp){sys.sel=yp.dataset.sysp==="*"?null:yp.dataset.sysp;if(sys.sel===null&&sys.mode==="focus")sys.mode="projects";renderSystem();return}
   const yb=e.target.closest("[data-sysb]");if(yb){sys.bucket=yb.dataset.sysb;renderSystem();return}
   const yi=e.target.closest("[data-sysi]");if(yi){iss.filter={kind:"all"};iss.sel=iss.open=yi.dataset.sysi;setView("issues");return}
   const yw=e.target.closest("[data-syswk]");if(yw){detailOf=null;iss.sel=iss.open=yw.dataset.syswk;setView("issues");return}
@@ -1659,7 +1822,6 @@ document.addEventListener("change",e=>{if(e.target.matches("[data-wkv]")){store.
 document.addEventListener("change",e=>{const el=e.target.closest("#iss-detail [data-k]");if(el)patch(iss.open,el.dataset.k,el.value)});
 document.addEventListener("change",e=>{if(e.target.id==="f-proj")setScope("fp",e.target.value);else if(e.target.id==="f-unit")setScope("fu",e.target.value);else if(e.target.id==="f-lbl")setScope("fl",e.target.value)});
 document.addEventListener("change",e=>{if(e.target.matches("[data-harbor]")){store.set("clave.harbor",e.target.checked?"1":"0");renderIssues()}});
-document.addEventListener("keydown",e=>{const n=e.target.closest?.(".sys-node");if(n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();n.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
 document.addEventListener("change",e=>{if(e.target.matches("#iss-detail [data-lbl-add]")&&e.target.value)setLabels(iss.open,[e.target.value],[])});
 /* Pano sürükle-bırak: bırakınca patch(id,"status") — canlıda PUT /items/:id (akış tablosu REST'te), mock'ta yerinde. */
 let drag=null;
