@@ -3,6 +3,18 @@
 Versions of the clave-api and clave-web images (`ghcr.io/dotlabshq/clave-api`, `clave-web`); both
 move together. The command line tool (`@dotlabshq/clave`) and the plugins have their own versions.
 
+## 0.20.4
+
+### Changed
+
+- The sign-up mark is a one-time `?signup=1` in the panel's address, removed as soon as it is read; the
+  `clave_signup` cookie from 0.20.3 is gone. clave sets no cookie for counting.
+- Update `@baseworks/mcp` to 0.4.0.
+
+### Upgrading
+
+No settings change.
+
 ## 0.20.3
 
 ### Added

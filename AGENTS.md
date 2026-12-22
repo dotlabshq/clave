@@ -42,7 +42,7 @@ summarizer beside it (`tools/summarize`). People and agents work the same items.
 8. @must **MCP tools hold no rules.** A tool calls the REST route with the same token. A new capability
    is a REST route first, then a tool.
    - watch: `apps/api/src/mcp.ts`
-   - pin: 5f0fc60f1485
+   - pin: 6001759965f9
 9. **The realm is not re-implemented here.** People, invitations, roles, agents and keys belong to
    the baseworks services (auth, org, iam); clave calls them through `@baseworks/org`,
    `@baseworks/iam` and `@baseworks/auth` and adds no rules on top.

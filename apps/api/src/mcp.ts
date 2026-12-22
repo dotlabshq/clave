@@ -240,7 +240,7 @@ function claveTools(app: () => Hono, web = 'https://clave.one'): McpTool[] {
 
   server.registerTool('create_items', {
     title: 'Create items',
-    description: 'Create 1–50 items at once; if one is invalid, none is created. key (idempotency): a second call with the same key creates nothing and returns the same ids (replay: true). Fields as in create_item.',
+    description: 'Create 1–50 items at once; if one is invalid, none is created. key (idempotency): a second call with the same key creates nothing and returns the same ids (replay: true). Fields as in create_item. One call takes at most 256 KB: with long descriptions, send fewer items per call.',
     inputSchema: {
       key: z.string().min(1).max(120).optional().describe('Idempotency key, e.g. "plan-2026q4-v1"'),
       items: z.array(z.object({
@@ -649,7 +649,7 @@ function claveTools(app: () => Hono, web = 'https://clave.one'): McpTool[] {
   }, run(async () => JSON.stringify(await call('GET', '/backup'))))
   server.registerTool('import_org', {
     title: 'Restore from backup',
-    description: 'Load an export_org file into this org. The org must be empty (no events: create it from a backup in the web\'s new-org form, or with POST /orgs { empty: true }). Validates first, then appends the events in the same order. Owner/admin.',
+    description: 'Load an export_org file into this org. The org must be empty (no events: create it from a backup in the web\'s new-org form, or with POST /orgs { empty: true }). Validates first, then appends the events in the same order. One call takes at most 256 KB and 1000 entries per list, so most backups go through the web\'s new-org form instead. Owner/admin.',
     inputSchema: { backup: z.record(z.string(), z.unknown()).describe('The export_org output (a JSON object)') },
   }, run(async ({ backup }: { backup: Record<string, unknown> }) => call('POST', '/restore', backup)))
 

@@ -17,7 +17,7 @@
     "@baseworks/extensions": "0.1.0",
     "@baseworks/foldbase": "0.3.0",
     "@baseworks/iam": "1.11.2",
-    "@baseworks/mcp": "0.3.2",
+    "@baseworks/mcp": "0.4.0",
     "@baseworks/org": "2.10.0",
     "@clave/schema": "workspace:*",
     "@hono/node-server": "^1.19.0",

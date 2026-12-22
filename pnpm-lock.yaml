@@ -23,8 +23,8 @@ importers:
         specifier: 1.11.2
         version: 1.11.2
       '@baseworks/mcp':
-        specifier: 0.3.2
-        version: 0.3.2(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(hono@4.13.14)(zod@3.25.76)
+        specifier: 0.4.0
+        version: 0.4.0(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(hono@4.13.14)(zod@3.25.76)
       '@baseworks/org':
         specifier: 2.10.0
         version: 2.10.0(hono@4.13.14)
@@ -163,8 +163,8 @@ packages:
   '@baseworks/iam@1.11.2':
     resolution: {integrity: sha512-9eyb7umSlVXPQMkC3Q0vhswJSpkW7SxC/fXnOZQGU/t07lUUQCFcAXhirNMFF8JGAzRlNxzyajc/wsfxsjp7Iw==}
 
-  '@baseworks/mcp@0.3.2':
-    resolution: {integrity: sha512-6pwvgmlS0yAGc1pDgtjR3PipI9AJiUTKnPikg3Gv5CNDb777RK6Qeo9NXnhlEFW2wZMBxbfOfYNHpw/LM8Ohig==}
+  '@baseworks/mcp@0.4.0':
+    resolution: {integrity: sha512-0HDZESQ27HTXZ18EInsYgXZ40/iHwHMJ7ew1cyESddIq0Qr/XikUT06CBeXaGFjAJ6F9ay8ZUhwDgfT79yvn2w==}
     peerDependencies:
       '@modelcontextprotocol/sdk': ^1.32.0
       hono: '>=4.0.0'
@@ -1813,7 +1813,7 @@ snapshots:
       commander: 15.0.0
       zod: 3.25.76
 
-  '@baseworks/mcp@0.3.2(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(hono@4.13.14)(zod@3.25.76)':
+  '@baseworks/mcp@0.4.0(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(hono@4.13.14)(zod@3.25.76)':
     dependencies:
       '@baseworks/auth': 3.1.0(hono@4.13.14)
       '@modelcontextprotocol/sdk': 1.32.2(zod@3.25.76)

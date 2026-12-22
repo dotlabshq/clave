@@ -1,12 +1,13 @@
 // Yeni org (form POST'u): API POST /orgs, yeni org tercih edilir, panele dönülür. Hata formla (/start) geri döner.
 // Barındırılan sürümün limiti (402 limit_reached) mesajıyla forma döner. Plan seçimi yok (#285).
 // Yedek dosyası varsa (ADR-0009): önce dosya okunur, org `empty: true` ile açılır, sonra POST /restore.
-// Kişinin ilk org'u açılınca kayıt işareti bırakılır (lib/signup): panel sayaca bir `signup` olayı gönderir.
+// Kişinin ilk org'u açılınca dönüş adresine kayıt işareti eklenir (lib/signup): panel sayaca bir `signup` olayı gönderir.
 // Başka siteden gelen POST'ta oturum cookie'si (SameSite=Lax) gitmez, token alınamaz, istek düşer.
 import type { NextRequest } from "next/server";
 import { getAccessToken } from "@/lib/session";
-import { seeOther, setFlash, setOrgCookie, setSignupMark } from "@/lib/http";
+import { seeOther, setFlash, setOrgCookie } from "@/lib/http";
 import { listOrgs } from "@/lib/orgs";
+import { withSignupFlag } from "@/lib/signup";
 
 export async function POST(req: NextRequest) {
   const token = await getAccessToken();
@@ -47,6 +48,5 @@ export async function POST(req: NextRequest) {
     // Org bu noktada açık ve boş (ya da yarım); clave org silmez, kullanıcıya söylenir.
     if (!rr.ok) return back("restore_failed");
   }
-  const res = setOrgCookie(seeOther(firstStop), org.slug);
-  return first ? setSignupMark(res) : res;
+  return setOrgCookie(seeOther(first ? withSignupFlag(firstStop) : firstStop), org.slug);
 }
