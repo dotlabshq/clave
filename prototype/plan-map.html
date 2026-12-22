@@ -5,7 +5,8 @@
 <style>
 [hidden]{display:none!important}
 /* Layout: semantik zoom. Üstte sabit şerit (yıl + breadcrumb + zoom), altında tek sahne; L0 ızgara, L1 kartlar, L2 liste, L3 form. */
-/* Renkler sitenin paletinden (app/(site)/site.css): dark = ink/bone/ash/clay birebir, light = aynı ailenin kâğıt tonu.
+/* Light: sitenin paletinden (app/(site)/site.css), aynı ailenin kâğıt tonu. Dark: System görünümünün paleti (0.20.7'den beri
+   bütün panelde; önce yalnız System açıkken geçerliydi), sitenin ink/clay tonlarından daha yumuşak.
    Light'ta clay metin olarak okunmaz (beyazda ~2.4:1), vurgu koyu clay. --on-accent: vurgu dolgusunun üstündeki metin. */
 :root{
   --bg:#f4f2ea; --surface:#ffffff; --fg:#141412; --muted:#6b6a62; --line:#e2ded1;
@@ -15,14 +16,14 @@
   --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0b0b0b; --surface:#141412; --fg:#eceae0; --muted:#9a9a92; --line:#262623;
-  --accent:#f08c5a; --accent-soft:#2b1d16; --on-accent:#0b0b0b;
-  --ok:#8fcb8a; --warn:#ffb000; --bad:#f2766b; --ok-soft:#1d261d; --warn-soft:#2d220b; --bad-soft:#2b1a18;
+  --bg:#212530; --surface:#2a2d36; --fg:#e0dfe3; --muted:#b0b1bd; --line:#404451;
+  --accent:#e7ae89; --accent-soft:#443630; --on-accent:#1c1e25; --sys-blue:#94c9f3;
+  --ok:#8bd7b5; --warn:#f2b582; --bad:#e9a297; --ok-soft:#28372f; --warn-soft:#3d3126; --bad-soft:#3e2b2b;
   color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0b0b0b; --surface:#141412; --fg:#eceae0; --muted:#9a9a92; --line:#262623;
-  --accent:#f08c5a; --accent-soft:#2b1d16; --on-accent:#0b0b0b;
-  --ok:#8fcb8a; --warn:#ffb000; --bad:#f2766b; --ok-soft:#1d261d; --warn-soft:#2d220b; --bad-soft:#2b1a18;
+  --bg:#212530; --surface:#2a2d36; --fg:#e0dfe3; --muted:#b0b1bd; --line:#404451;
+  --accent:#e7ae89; --accent-soft:#443630; --on-accent:#1c1e25; --sys-blue:#94c9f3;
+  --ok:#8bd7b5; --warn:#f2b582; --bad:#e9a297; --ok-soft:#28372f; --warn-soft:#3d3126; --bad-soft:#3e2b2b;
   color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.5;margin:0}
@@ -498,7 +499,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-r
 .sys-live .sys-person.idle .desk{opacity:.5;filter:saturate(.35)}
 .sys-live .sys-person.idle .sys-pulse{animation:none!important}
 .sys-live .sys-node .desc{font-size:12px}
-.sys{--sys-blue:#367394}
+:root{--sys-blue:#367394}
 .sys-bar{flex-wrap:wrap}
 .sys [data-sysmode][aria-pressed="true"]{color:var(--accent);background:var(--accent-soft)}
 .sys-live .sys-person .name{font-size:15px}
@@ -522,8 +523,6 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-r
 @keyframes sysBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.06)}}
 @keyframes sysTap{50%{transform:translateY(-5px)}}
 @keyframes sysTrace{from{stroke-dashoffset:19}to{stroke-dashoffset:0}}
-:root[data-theme="dark"]:has(#system:not([hidden])),:root[data-theme="dark"] .sys{--sys-blue:#94c9f3;--bg:#212530;--surface:#2a2d36;--fg:#e0dfe3;--muted:#b0b1bd;--line:#404451;--accent:#e7ae89;--accent-soft:#443630;--ok:#8bd7b5;--warn:#f2b582;--bad:#e9a297;}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]):has(#system:not([hidden])),:root:not([data-theme="light"]) .sys{--sys-blue:#94c9f3;--bg:#212530;--surface:#2a2d36;--fg:#e0dfe3;--muted:#b0b1bd;--line:#404451;--accent:#e7ae89;--accent-soft:#443630;--ok:#8bd7b5;--warn:#f2b582;--bad:#e9a297;}}
 </style>
 
 <div class="top"><div class="in">
@@ -1108,7 +1107,7 @@ function sysNodes(a){
   if(live){for(const i of a.filter(sysLiveJob)){const h=sysHolder(i);(jobs.get(h)??jobs.set(h,[]).get(h)).push(i)}
     for(const js of jobs.values())js.sort((x,y)=>sysRank(x)-sysRank(y)||y.pri-x.pri||PLAN.items.indexOf(x)-PLAN.items.indexOf(y))}
   const node=(id,name,sub,n)=>{const it=of(id),col=k=>it.filter(i=>boardCol(i)===k);
-    const agents=live?[...jobs].filter(([,js])=>it.includes(js[0])).map(([ag])=>ag):[...new Set(it.filter(sysWork).map(sysHolder).filter(Boolean))];
+    const agents=live?[...jobs].filter(([,js])=>sysOnce()?it.includes(js[0]):js.some(i=>it.includes(i))).map(([ag])=>ag):[...new Set(it.filter(sysWork).map(sysHolder).filter(Boolean))];
     return {id:id||"",name,sub,items:it,agents,open:col("active").length+col("running").length,running:col("running").length,waiting:col("waiting").length,planned:col("planned").length,done:col("done").length,load:loadOf(id?projOf(id)?.load:null),c:id?SYS_PAINT[n%SYS_PAINT.length]:"#b9b3a4"}};
   const top=liveOr(PROJECTS(),state.fp).filter(p=>!p.parent&&(!state.fp||p.id===state.fp||projOf(state.fp)?.parent===p.id));
   const nodes=top.map((p,n)=>node(p.id,p.name,p.sub||"",n)).filter(x=>x.items.length||!scoped());
@@ -1145,10 +1144,13 @@ const sysWait=i=>!!(i.working?.waiting||waitingOn(i));
    held and running first, then waiting for a person, then assigned (active, nobody holds it: dimmed, no motion). */
 const sysLiveJob=i=>sysWork(i)||(i.status==="active"&&isAgent(sysHolder(i)));
 const sysRank=i=>sysWait(i)?1:held(i)||i.working?0:sysWork(i)?1:2;
-const sysJobs=(p,a)=>sysLiveMode()?(sys.jobs?.get(a)||[]):p.items.filter(i=>sysWork(i)&&sysHolder(i)===a)
+const sysJobs=(p,a)=>sysLiveMode()?(sys.jobs?.get(a)||[]).filter(i=>sysOnce()||p.items.includes(i)):p.items.filter(i=>sysWork(i)&&sysHolder(i)===a)
   .sort((a,b)=>Number(sysWait(a))-Number(sysWait(b))||Number(held(b))-Number(held(a)));
-const sysLiveMode=()=>sys.mode!=="projects";
-const sysExpanded=id=>sysLiveMode()?!sys.closed.has(id):sys.open.has(id);
+/* All three modes draw the agent scene (0.20.7). Live: open, each agent once. Projects: every project with agent work,
+   closed until "+". Focus: one project, open. In Projects and Focus an agent shows at each project where it has work. */
+const sysLiveMode=()=>true;
+const sysOnce=()=>sys.mode==="live";
+const sysExpanded=id=>sys.mode==="projects"?sys.open.has(id):!sys.closed.has(id);
 const sysShort=(s,n)=>s.length>n?s.slice(0,n-1)+"…":s;
 function sysActivity(p,a){
   const jobs=sysJobs(p,a),item=jobs[0],waiting=sysWait(item),running=item.agent?.state==="running"&&!waiting,idle=!waiting&&!sysWork(item);
@@ -1327,7 +1329,7 @@ document.addEventListener("click",e=>{
   const z=e.target.closest("[data-sysz]");
   if(z){const k=z.dataset.sysz;if(k==="in")sysZoom(1.2);else if(k==="out")sysZoom(1/1.2);else if(k==="fit")sysFit();else{for(const key of Object.keys(sysPlaces()))if(key.startsWith("live:")===sysLiveMode())delete sys.places[key];store.set("clave.sysplaces2",JSON.stringify(sys.places));sys.fitKey=null;renderSystem()}return}
   const x=e.target.closest("[data-sysx]");
-  if(x){e.stopImmediatePropagation();const id=x.dataset.sysx;const set=sysLiveMode()?sys.closed:sys.open;if(set.has(id))set.delete(id);else set.add(id);if(sys.sel===id)sys.agent=null;renderSystem();return}
+  if(x){e.stopImmediatePropagation();const id=x.dataset.sysx;const set=sys.mode==="projects"?sys.open:sys.closed;if(set.has(id))set.delete(id);else set.add(id);if(sys.sel===id)sys.agent=null;renderSystem();return}
   const a=e.target.closest("[data-sysa]");
   if(a){e.stopImmediatePropagation();const same=sys.sel===a.dataset.sysap&&sys.agent===a.dataset.sysa;sys.sel=a.dataset.sysap;sys.agent=same?null:a.dataset.sysa;if(!same){const p=sys.nodes.find(n=>n.id===sys.sel);sys.bucket=boardCol(sysActivity(p,sys.agent).item)}renderSystem();return}
   if(e.target.closest("[data-sysp]"))sys.agent=null;
@@ -1370,7 +1372,7 @@ function renderSystem(){
   // Uydu seçiliyse sağdaki liste o agent'ın bu project'te tuttuğu işler.
   const inSel=sys.agent?sysJobs(cur,sys.agent):cur?cur.items:a;
   if(!cur&&sys.mode==="focus")sys.mode="live";
-  const sceneNodes=sys.mode==="focus"?[cur]:sys.mode==="live"?nodes.filter(p=>p.agents.length):nodes;
+  const sceneNodes=sys.mode==="focus"?[cur]:nodes.filter(p=>p.agents.length);
   const many=sceneNodes.length>SYS_MAX,art=harborOn()&&!many&&!matchMedia("(max-width:760px)").matches;
   const working=new Set(inSel.filter(i=>sysWork(i)&&!sysWait(i)).map(sysHolder)).size,np=nodes.filter(x=>x.id).length;
   const list=inSel.filter(i=>boardCol(i)===sys.bucket).sort((x,y)=>y.pri-x.pri||PLAN.items.indexOf(x)-PLAN.items.indexOf(y));
@@ -1384,7 +1386,7 @@ function renderSystem(){
       ${art&&sceneNodes.length?`<span class="sys-zoom" role="group" aria-label="Scene zoom"><button data-sysz="reset" title="Reset layout: default places and zoom">Reset</button><button data-sysz="out" title="Zoom out" aria-label="Zoom out">−</button><button data-sysz="fit" id="syszoom" title="Fit everything">${Math.round(sys.view.s*100)}%</button><button data-sysz="in" title="Zoom in (or wheel over the scene)" aria-label="Zoom in">+</button></span>`:""}
       <label class="csw" title="Remembered in this browser"><input type="checkbox" data-harbor${harborOn()?" checked":""}> Scene</label>${harborOn()&&many?`<span class="muted">scene shows up to ${SYS_MAX} projects: filter by team or project</span>`:""}</div>
     <div class="sys-metrics">${BOARD_COLS.map(c=>`<button class="${sys.bucket===c.k?"on":""}" data-sysb="${c.k}" style="--lane:${c.a}" aria-pressed="${sys.bucket===c.k}">${esc(c.t)}<b>${inSel.filter(i=>boardCol(i)===c.k).length}</b></button>`).join("")}</div>
-    ${!nodes.length?'<div class="none">No projects yet. Add one in the plan setup.</div>':!sceneNodes.length?'<div class="none">No agent has active work in this quarter and filter. <button class="tg" data-sysmode="projects">All projects</button></div>':art?(sysLiveMode()?sysLiveScene(sceneNodes):sysScene(sceneNodes,org)):sysGrid(sceneNodes)}
+    ${!nodes.length?'<div class="none">No projects yet. Add one in the plan setup.</div>':!sceneNodes.length?'<div class="none">No agent has active work in this quarter and filter.</div>':art?(sysLiveMode()?sysLiveScene(sceneNodes):sysScene(sceneNodes,org)):sysGrid(sceneNodes)}
   </section>
   <aside class="sys-side" aria-label="${esc(bt)}">
     <div class="sys-h"><b>${esc(cur?cur.name:org)}${sys.agent?` / ${esc(sys.agent)}`:""}</b><span class="muted">${esc(bt)}</span><span class="n">${list.length}</span>${cur?'<button class="tg" data-sysp="*">all projects</button>':""}</div>

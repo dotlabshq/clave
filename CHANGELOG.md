@@ -3,6 +3,20 @@
 Versions of the clave-api and clave-web images (`ghcr.io/dotlabshq/clave-api`, `clave-web`); both
 move together. The command line tool (`@dotlabshq/clave`) and the plugins have their own versions.
 
+## 0.20.7
+
+### Changed
+
+- System view: **Projects** lists every project with agent work, each closed until you open it with +, and
+  **Focus** shows every agent with work in the chosen project; both use the same agent states as Live. Projects no
+  longer shows the business-line tree; the Map view gives the overview of all projects.
+- Dark theme: the softer System colors now apply to the whole panel (Board, Map, Items, settings). The light theme
+  and the public site are unchanged.
+
+### Upgrading
+
+No settings change.
+
 ## 0.20.6
 
 ### Changed
