@@ -495,6 +495,8 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-r
 .sys-live .sys-person.sel .card{stroke:var(--accent);stroke-width:3}
 .sys-live .sys-person.sel .name{fill:var(--accent)}
 .sys-live .sys-person.sel .sys-headbot{filter:drop-shadow(0 0 7px var(--accent))}
+.sys-live .sys-person.idle .desk{opacity:.5;filter:saturate(.35)}
+.sys-live .sys-person.idle .sys-pulse{animation:none!important}
 .sys-live .sys-node .desc{font-size:12px}
 .sys{--sys-blue:#367394}
 .sys-bar{flex-wrap:wrap}
@@ -1102,9 +1104,11 @@ const SYS_PAINT=["#dc986c","#a6bd94","#92b7ce","#ca9e8b","#b4aed2","#dcb16c","#8
 const sysItems=()=>PLAN.items.filter(i=>shown(i)&&inScope(i)&&i.year===curYear()&&i.q===curQ());
 const sysHolder=i=>i.working?.agent||i.owner;
 function sysNodes(a){
-  const of=id=>a.filter(i=>id?inProj(i,id):!i.project);
+  const of=id=>a.filter(i=>id?inProj(i,id):!i.project),live=sysLiveMode(),jobs=sys.jobs=new Map();
+  if(live){for(const i of a.filter(sysLiveJob)){const h=sysHolder(i);(jobs.get(h)??jobs.set(h,[]).get(h)).push(i)}
+    for(const js of jobs.values())js.sort((x,y)=>sysRank(x)-sysRank(y)||y.pri-x.pri||PLAN.items.indexOf(x)-PLAN.items.indexOf(y))}
   const node=(id,name,sub,n)=>{const it=of(id),col=k=>it.filter(i=>boardCol(i)===k);
-    const agents=[...new Set(it.filter(sysWork).map(sysHolder).filter(Boolean))];
+    const agents=live?[...jobs].filter(([,js])=>it.includes(js[0])).map(([ag])=>ag):[...new Set(it.filter(sysWork).map(sysHolder).filter(Boolean))];
     return {id:id||"",name,sub,items:it,agents,open:col("active").length+col("running").length,running:col("running").length,waiting:col("waiting").length,planned:col("planned").length,done:col("done").length,load:loadOf(id?projOf(id)?.load:null),c:id?SYS_PAINT[n%SYS_PAINT.length]:"#b9b3a4"}};
   const top=liveOr(PROJECTS(),state.fp).filter(p=>!p.parent&&(!state.fp||p.id===state.fp||projOf(state.fp)?.parent===p.id));
   const nodes=top.map((p,n)=>node(p.id,p.name,p.sub||"",n)).filter(x=>x.items.length||!scoped());
@@ -1137,16 +1141,20 @@ function sysRows(groups,cols){const at=[];let v=.85,w=0;
    a session can span projects or quarters and is not evidence of a running item here. */
 const sysWork=i=>i.status==="active"&&(!!i.working||held(i)||(["waiting_input","waiting_approval"].includes(i.agent?.state)&&!!PLAN.agents?.[i.owner]));
 const sysWait=i=>!!(i.working?.waiting||waitingOn(i));
-const sysJobs=(p,a)=>p.items.filter(i=>sysWork(i)&&sysHolder(i)===a)
+/* Live and Focus show every agent with active work in the period, once, next to the project of its first job:
+   held and running first, then waiting for a person, then assigned (active, nobody holds it: dimmed, no motion). */
+const sysLiveJob=i=>sysWork(i)||(i.status==="active"&&isAgent(sysHolder(i)));
+const sysRank=i=>sysWait(i)?1:held(i)||i.working?0:sysWork(i)?1:2;
+const sysJobs=(p,a)=>sysLiveMode()?(sys.jobs?.get(a)||[]):p.items.filter(i=>sysWork(i)&&sysHolder(i)===a)
   .sort((a,b)=>Number(sysWait(a))-Number(sysWait(b))||Number(held(b))-Number(held(a)));
 const sysLiveMode=()=>sys.mode!=="projects";
 const sysExpanded=id=>sysLiveMode()?!sys.closed.has(id):sys.open.has(id);
 const sysShort=(s,n)=>s.length>n?s.slice(0,n-1)+"…":s;
 function sysActivity(p,a){
-  const jobs=sysJobs(p,a),item=jobs[0],waiting=sysWait(item),running=item.agent?.state==="running"&&!waiting;
+  const jobs=sysJobs(p,a),item=jobs[0],waiting=sysWait(item),running=item.agent?.state==="running"&&!waiting,idle=!waiting&&!sysWork(item);
   const pct=Number.isFinite(item.agent?.progress)?Math.max(0,Math.min(100,item.agent.progress)):null;
-  return {item,jobs,waiting,running,pct,label:waiting?"Waiting":running?"Running":"Claimed",
-    color:waiting?"var(--warn)":running?"var(--ok)":"var(--sys-blue)"}
+  return {item,jobs,waiting,running,idle,pct,label:waiting?"Waiting":running?"Running":idle?"Assigned":"Claimed",
+    color:waiting?"var(--warn)":running?"var(--ok)":idle?"var(--muted)":"var(--sys-blue)"}
 }
 function sysLiveLayout(nodes){
   // Pack the tallest project groups first, trying several column counts.
@@ -1192,27 +1200,27 @@ function sysLiveLinks(L){
   }).join("")
 }
 function sysLiveAgent(o){
-  const p=o.parent.node,{item,jobs,label,color,waiting,running,pct}=o.activity;
+  const p=o.parent.node,{item,jobs,label,color,waiting,running,idle,pct}=o.activity;
   const title=p.name+" / "+o.agent+" · "+rid(item)+" "+item.title,sel=sys.sel===p.id&&sys.agent===o.agent;
   const load=loadOf(PLAN.agents?.[o.agent]?.load),caption=rid(item)+" "+item.title;
-  return `<g class="sys-node sys-person${sel?" sel":""}${running?" busy":""}" data-sysn="${esc(o.key)}" data-sysa="${esc(o.agent)}" data-sysap="${esc(p.id)}" transform="translate(${o.x} ${o.y})" role="button" tabindex="0" aria-label="${esc(title)} · ${label}" aria-pressed="${sel}"><title>${esc(title)}</title>
+  return `<g class="sys-node sys-person${sel?" sel":""}${running?" busy":""}${idle?" idle":""}" data-sysn="${esc(o.key)}" data-sysa="${esc(o.agent)}" data-sysap="${esc(p.id)}" transform="translate(${o.x} ${o.y})" role="button" tabindex="0" aria-label="${esc(title)} · ${label}" aria-pressed="${sel}"><title>${esc(title)}</title>
     <ellipse cy="25" rx="78" ry="23" fill="${color}" opacity=".11"/>
-    ${sysDesk(color,o.x>o.parent.x?-1:1,waiting)}
+    <g class="desk">${sysDesk(color,o.x>o.parent.x?-1:1,waiting)}</g>
     <g transform="translate(0 50)"><rect class="card" width="206" height="78" x="-103" rx="10"/>
     <text x="-90" y="22" class="name" ${o.agent.length>10?'textLength="101" lengthAdjust="spacingAndGlyphs"':""}>${esc(sysShort(o.agent,13))}</text>
     <text x="92" y="22" text-anchor="end" font-size="13" font-weight="600" fill="${color}">● ${label}</text>
     <text x="-90" y="44" font-size="13" ${caption.length>22?'textLength="179" lengthAdjust="spacingAndGlyphs"':""} fill="var(--fg)">${esc(sysShort(caption,25))}</text>
-    ${pct!==null?`<rect x="-90" y="57" width="110" height="5" rx="2.5" fill="var(--line)"/><rect x="-90" y="57" width="${pct*1.1}" height="5" rx="2.5" fill="${color}"/><text x="28" y="64" class="load">${pct}%</text>`:`<text x="-90" y="64" class="desc">${load?load.pct+"% load":"Progress not reported"}</text>`}
+    ${pct!==null?`<rect x="-90" y="57" width="110" height="5" rx="2.5" fill="var(--line)"/><rect x="-90" y="57" width="${pct*1.1}" height="5" rx="2.5" fill="${color}"/><text x="28" y="64" class="load">${pct}%</text>`:`<text x="-90" y="64" class="desc">${esc(sysShort(waiting?waitingOn(item)||"waiting":idle?"nobody holds it":load?load.pct+"% load":"progress not reported",26))}</text>`}
     ${jobs.length>1?`<text x="92" y="64" text-anchor="end" class="desc">+${jobs.length-1}</text>`:""}</g></g>`
 }
 function sysLiveProject(o){
   const p=o.node,n=p.agents.length,open=sysExpanded(p.id),title=p.name+" · "+sysLine(p);
-  const working=p.agents.filter(a=>!sysActivity(p,a).waiting).length;
+  const acts=p.agents.map(a=>sysActivity(p,a)),working=acts.filter(x=>!x.waiting&&!x.idle).length,waits=acts.filter(x=>x.waiting).length,idle=n-working-waits;
   return `<g class="sys-node sys-proj${p.id===sys.sel?" sel":""}" data-sysn="${esc(o.key)}" data-sysp="${esc(p.id)}" transform="translate(${o.x} ${o.y})" tabindex="0" role="button" aria-label="${esc(title)}"><title>${esc(title)}</title>
     <text y="-62" text-anchor="middle" class="load" style="fill:${sysTone(p)}">${esc(sysLine(p))}</text>
     <g class="plate">${[12,-4,-20].map(y=>sysSlab(y,60,12,p.c)).join("")}<path d="M-15-19v-11h18m-8 16v-10h16" fill="none" stroke="#383742" stroke-width="3"/><rect x="3" y="-20" width="13" height="10" rx="2" fill="#383742"/></g>
     <rect class="card" x="-100" y="46" width="200" height="44" rx="10"/><text class="name" x="-88" y="64" ${p.name.length>15?'textLength="136" lengthAdjust="spacingAndGlyphs"':""}>${esc(sysShort(p.name,17))}</text>
-    <text class="desc" x="-88" y="80" textLength="139" lengthAdjust="spacingAndGlyphs">${working} working · ${n-working} waiting</text>
+    <text class="desc" x="-88" y="80">${[[working,"working"],[waits,"waiting"],[idle,"assigned"]].filter(([k])=>k).map(([k,t])=>k+" "+t).join(" · ")||"quiet"}</text>
     ${n?`<g class="sys-x" transform="translate(61 53)" role="button" tabindex="0" data-sysx="${esc(p.id)}" aria-expanded="${open}" aria-label="Toggle agents"><rect width="30" height="30" rx="7"/><text x="15" y="20" text-anchor="middle">${open?"−":"+"}</text></g>`:""}</g>`
 }
 function sysLiveScene(nodes){
@@ -1376,7 +1384,7 @@ function renderSystem(){
       ${art&&sceneNodes.length?`<span class="sys-zoom" role="group" aria-label="Scene zoom"><button data-sysz="reset" title="Reset layout: default places and zoom">Reset</button><button data-sysz="out" title="Zoom out" aria-label="Zoom out">−</button><button data-sysz="fit" id="syszoom" title="Fit everything">${Math.round(sys.view.s*100)}%</button><button data-sysz="in" title="Zoom in (or wheel over the scene)" aria-label="Zoom in">+</button></span>`:""}
       <label class="csw" title="Remembered in this browser"><input type="checkbox" data-harbor${harborOn()?" checked":""}> Scene</label>${harborOn()&&many?`<span class="muted">scene shows up to ${SYS_MAX} projects: filter by team or project</span>`:""}</div>
     <div class="sys-metrics">${BOARD_COLS.map(c=>`<button class="${sys.bucket===c.k?"on":""}" data-sysb="${c.k}" style="--lane:${c.a}" aria-pressed="${sys.bucket===c.k}">${esc(c.t)}<b>${inSel.filter(i=>boardCol(i)===c.k).length}</b></button>`).join("")}</div>
-    ${!nodes.length?'<div class="none">No projects yet. Add one in the plan setup.</div>':!sceneNodes.length?'<div class="none">No agent holds work in this quarter and filter. <button class="tg" data-sysmode="projects">All projects</button></div>':art?(sysLiveMode()?sysLiveScene(sceneNodes):sysScene(sceneNodes,org)):sysGrid(sceneNodes)}
+    ${!nodes.length?'<div class="none">No projects yet. Add one in the plan setup.</div>':!sceneNodes.length?'<div class="none">No agent has active work in this quarter and filter. <button class="tg" data-sysmode="projects">All projects</button></div>':art?(sysLiveMode()?sysLiveScene(sceneNodes):sysScene(sceneNodes,org)):sysGrid(sceneNodes)}
   </section>
   <aside class="sys-side" aria-label="${esc(bt)}">
     <div class="sys-h"><b>${esc(cur?cur.name:org)}${sys.agent?` / ${esc(sys.agent)}`:""}</b><span class="muted">${esc(bt)}</span><span class="n">${list.length}</span>${cur?'<button class="tg" data-sysp="*">all projects</button>':""}</div>

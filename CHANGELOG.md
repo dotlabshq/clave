@@ -3,6 +3,18 @@
 Versions of the clave-api and clave-web images (`ghcr.io/dotlabshq/clave-api`, `clave-web`); both
 move together. The command line tool (`@dotlabshq/clave`) and the plugins have their own versions.
 
+## 0.20.6
+
+### Changed
+
+- System view, Live mode: every agent with active work in the period now shows at its desk, next to the project of
+  its first item, also when nobody holds the item right now. States: Running, Claimed, Waiting (for a review,
+  approval or answer) and Assigned (dimmed, no motion). Before, Live was empty whenever no agent held a lease.
+
+### Upgrading
+
+No settings change.
+
 ## 0.20.5
 
 ### Changed
