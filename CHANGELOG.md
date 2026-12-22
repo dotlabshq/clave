@@ -3,6 +3,19 @@
 Versions of the clave-api and clave-web images (`ghcr.io/dotlabshq/clave-api`, `clave-web`); both
 move together. The command line tool (`@dotlabshq/clave`) and the plugins have their own versions.
 
+## 0.20.1
+
+### Fixed
+
+- Panel, **System**: the scene now draws up to 40 projects on rings; it used to fall back to cards
+  above 16, so the Scene switch seemed to do nothing. Above 40 the cards stay, with a note.
+- Panel: after accepting or sending back a review, approving, rejecting or answering, the item's
+  detail closes and the result shows as a short notice.
+
+### Upgrading
+
+No settings change.
+
 ## 0.20.0
 
 A new look for the panel's Board, System and Map, and goals you can measure with a number.

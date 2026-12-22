@@ -254,6 +254,7 @@ pre.md{margin:0;background:var(--surface);border:1px solid var(--line);border-ra
 .iss-detail .act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .iss-detail .act .ok{color:var(--ok);font-size:12px}
 .iss-detail .act .ok.err{color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
 .iss-detail .jr{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}
 .iss-detail .jr b{color:var(--fg);font-weight:500}
 .iss-detail .jr summary{cursor:pointer;width:max-content}
@@ -507,6 +508,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-r
     <section class="iss-main"><div class="iss-bar" id="iss-bar"></div><div class="iss-list" id="iss-list"></div></section>
     <aside class="iss-detail" id="iss-detail" hidden></aside>
   </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <div class="pal" id="pal" hidden><div class="pal-box"><input id="pal-in" placeholder="Type a command or search items…" autocomplete="off"><div class="pal-list" id="pal-list"></div></div></div>
   <div class="foot">
     <span id="foot-src">Data: <code class="mono">clave summarize</code> output (<code class="mono">plan.json</code>; source <code class="mono">data/plan.mock.json</code>)</span>
@@ -1076,8 +1078,14 @@ const sysLine=x=>x.load?`Load ${x.load.pct}% · ${x.load.used}/${x.load.capacity
    Düğüm sürüklenir (yeri bu tarayıcıda hatırlanır; uydu parent'ına göre), boşluktan tutunca sahne kayar, yakınlaşır. */
 const sysPlaces=()=>{if(!sys.places){try{sys.places=JSON.parse(store.get("clave.sysplaces")||"{}")||{}}catch{sys.places={}}}return sys.places};
 function sysLayout(nodes){
-  const n=nodes.length,W=1000,H=n>8?600:540,cx=W/2,cy=H/2-6,two=n>8,P=sysPlaces(),hub=P.hub||[cx,cy];
-  const at=k=>{const t=-Math.PI/2+2*Math.PI*(k+.5)/n,out=!two||k%2===0;return [cx+Math.cos(t)*(out?372:215),cy+Math.sin(t)*(out?(two?222:178):118)-10]};
+  // 16'ya kadar iki halka. Daha çoğunda halkalar çevrelerine göre doldurulur (kart başına ~225 birim), her halka yarım adım
+  // kaydırılır; sahne büyür, viewBox onu panele sığdırır. Sınır SYS_MAX'ta; üstünde kartlar kalır.
+  const n=nodes.length,P=sysPlaces(),ring=r=>[300+r*235,175+r*172],per=([a,b])=>Math.PI*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b)));
+  let R=0,cap=[];if(n>16){while(cap.reduce((x,y)=>x+y,0)<n)cap.push(Math.floor(per(ring(cap.length))/225));R=cap.length}
+  const tot=cap.reduce((x,y)=>x+y,0),cnt=cap.map(c=>Math.round(n*c/tot));if(R)cnt[R-1]+=n-cnt.reduce((x,y)=>x+y,0);
+  const [ox,oy]=R?ring(R-1):[0,0],W=R?2*(ox+125):1000,H=R?2*(oy+120):n>8?600:540,cx=W/2,cy=H/2-6,two=n>8,hub=P.hub||[cx,cy];
+  const at=k=>{if(R){let r=0,j=k;while(j>=cnt[r]){j-=cnt[r];r++}const [a,b]=ring(r),t=-Math.PI/2+2*Math.PI*(j+(r%2?0:.5))/cnt[r];return [cx+Math.cos(t)*a,cy+Math.sin(t)*b-10]}
+    const t=-Math.PI/2+2*Math.PI*(k+.5)/n,out=!two||k%2===0;return [cx+Math.cos(t)*(out?372:215),cy+Math.sin(t)*(out?(two?222:178):118)-10]};
   const objs=[{kind:"hub",key:"hub",x:hub[0],y:hub[1],w:70,t:22,b:22}];
   nodes.forEach((x,k)=>{const p=P["p:"+x.id]||at(k),o={kind:"proj",key:"p:"+x.id,node:x,k,x:p[0],y:p[1],w:94,t:82,b:86};objs.push(o);
     if(sys.open.has(x.id)){const ang=Math.atan2((o.y-hub[1])*1.6,o.x-hub[0])||0;
@@ -1090,6 +1098,7 @@ function sysLinksSvg(L){const hub=L.objs[0],calm=matchMedia("(prefers-reduced-mo
   return L.objs.slice(1).map((o,i)=>{const p=o.kind==="agent"?o.parent:hub,y1=o.kind==="agent"?o.y:o.y+18,dx=o.x-p.x,dy=y1-p.y,d=`M${p.x} ${p.y}Q${(p.x+o.x)/2+dy*.12} ${(p.y+y1)/2-dx*.12} ${o.x} ${y1}`;
     const live=o.kind==="agent"||o.node.running;
     return `<path d="${d}" fill="none" stroke="${o.kind==="agent"?"var(--accent)":"var(--muted)"}" stroke-opacity="${o.kind==="agent"?.7:.45}" stroke-width="${o.kind==="agent"?1.4:1.2}"${o.kind==="agent"?' stroke-dasharray="5 4"':""}/>${live&&!calm?`<circle r="3" fill="var(--accent)"><animateMotion dur="${5+i%3}s" repeatCount="indefinite" path="${d}"/></circle>`:""}`}).join("")}
+const SYS_MAX=40;
 const sysViewT=L=>`translate(${L.W/2+sys.view.x} ${L.H/2+sys.view.y}) scale(${sys.view.s}) translate(${-L.W/2} ${-L.H/2})`;
 function sysApplyView(){const L=sys.lay,w=$("#sysworld");if(!L||!w)return;w.setAttribute("transform",sysViewT(L));const z=$("#syszoom");if(z)z.textContent=Math.round(sys.view.s*100)+"%"}
 function sysZoom(f,x,y){const L=sys.lay;if(!L)return;x??=L.W/2;y??=L.H/2;const z=Math.max(.3,Math.min(3,sys.view.s*f)),r=z/sys.view.s;
@@ -1159,7 +1168,7 @@ function renderSystem(){
   if(sys.agent&&!(cur&&sys.open.has(cur.id)&&cur.agents.includes(sys.agent)))sys.agent=null;
   // Uydu seçiliyse sağdaki liste o agent'ın bu project'te tuttuğu işler.
   const inSel=sys.agent?cur.items.filter(i=>held(i)&&sysHolder(i)===sys.agent):cur?cur.items:a;
-  const art=harborOn()&&nodes.length<=16&&!matchMedia("(max-width:760px)").matches;
+  const many=nodes.length>SYS_MAX,art=harborOn()&&!many&&!matchMedia("(max-width:760px)").matches;
   const working=new Set(nodes.flatMap(x=>x.agents)).size,np=nodes.filter(x=>x.id).length;
   const list=inSel.filter(i=>boardCol(i)===sys.bucket).sort((x,y)=>y.pri-x.pri||PLAN.items.indexOf(x)-PLAN.items.indexOf(y));
   const bt=BOARD_COLS.find(c=>c.k===sys.bucket).t,wk=(PLAN.workers||[]).filter(w=>(!cur||(cur.id?w.project===cur.id||w.items.some(id=>cur.items.some(i=>i.id===id)):!w.project))&&(!state.fu||w.unit===state.fu));
@@ -1168,7 +1177,7 @@ function renderSystem(){
   $("#system").innerHTML=`<section class="sys-main">
     <div class="sys-bar"><b>${np} ${np===1?"project":"projects"} · ${working} ${working===1?"agent":"agents"} working</b><span class="muted">${curYear()} ${curQ()}</span><span class="sp"></span>
       ${art?`<span class="sys-zoom" role="group" aria-label="Scene zoom"><button data-sysz="reset" title="Reset layout: default places and zoom">Reset</button><button data-sysz="out" title="Zoom out" aria-label="Zoom out">−</button><button data-sysz="fit" id="syszoom" title="Fit everything">${Math.round(sys.view.s*100)}%</button><button data-sysz="in" title="Zoom in (Ctrl or ⌘ + wheel)" aria-label="Zoom in">+</button></span>`:""}
-      <label class="csw" title="Remembered in this browser"><input type="checkbox" data-harbor${harborOn()?" checked":""}> Scene</label></div>
+      <label class="csw" title="Remembered in this browser"><input type="checkbox" data-harbor${harborOn()?" checked":""}> Scene</label>${harborOn()&&many?`<span class="muted">scene shows up to ${SYS_MAX} projects: filter by team or project</span>`:""}</div>
     <div class="sys-metrics">${BOARD_COLS.map(c=>`<button class="${sys.bucket===c.k?"on":""}" data-sysb="${c.k}" style="--lane:${c.a}" aria-pressed="${sys.bucket===c.k}">${esc(c.t)}<b>${inSel.filter(i=>boardCol(i)===c.k).length}</b></button>`).join("")}</div>
     ${!nodes.length?'<div class="none">No projects yet. Add one in the plan setup.</div>':art?sysScene(nodes,org):sysGrid(nodes)}
   </section>
@@ -1521,9 +1530,13 @@ function detMsg(text,err){const ok=$("#det-ok");if(ok){ok.className=err?"ok err"
 async function reloadPlan(){if(!globalThis.claveReload)return;const fresh=await globalThis.claveReload();for(const k of Object.keys(fresh))PLAN[k]=fresh[k];
   const ok=$("#det-ok"),msg=ok?[ok.className,ok.textContent]:null;render();if(iss.view!=="map")renderIssues();
   if(msg&&msg[1]){const el=$("#det-ok");if(el){el.className=msg[0];el.textContent=msg[1]}}}
-async function liveAct(body,done){
+/* Bir kişinin kararı (inceleme, onay, yanıt) işi onun önünden kaldırır: detay kapanır, sonuç kısa bir bildirimde görünür. */
+let toastT=0;
+function toast(text){const t=$("#toast");if(!t)return;t.textContent=text;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},3500)}
+function closeDecided(id,done){if(id&&iss.open===id){iss.open=null;renderDetail()}toast(done)}
+async function liveAct(body,done,close){
   detMsg("Sending…");
-  try{await globalThis.claveAct(body);await reloadPlan();detMsg(done)}
+  try{await globalThis.claveAct(body);if(close)closeDecided(iss.open,done);await reloadPlan();if(!close)detMsg(done)}
   catch(err){renderIssues();detMsg(err.message||"That didn't work",true)}
 }
 async function patch(id,k,v){const it=PLAN.items.find(i=>i.id===id);if(!it||String(it[k])===String(v))return;
@@ -1550,18 +1563,18 @@ function release(id){const it=PLAN.items.find(i=>i.id===id);if(!it||!it.agent)re
   it.agent=null;logEv(it,ME,"released"+(reason?": "+reason:""));renderIssues();}
 function decide(id,dec){const ap=PLAN.items.find(i=>i.id===id);if(!ap||ap.decision)return;const note=($("#appr-note")||{}).value||"";
   if(globalThis.claveAct){
-    if(ap.kind==="question")return liveAct({kind:"answer",id:ap.id,answer:note},"Answered; the agent continues");
-    return liveAct({kind:"decide",id:ap.id,decision:dec==="ok"?"ok":"reject",note},dec==="ok"?"Approved; the agent continues":"Rejected; the item went back to a person")}
+    if(ap.kind==="question")return liveAct({kind:"answer",id:ap.id,answer:note},"Answered; the agent continues",true);
+    return liveAct({kind:"decide",id:ap.id,decision:dec==="ok"?"ok":"reject",note},dec==="ok"?"Approved; the agent continues":"Rejected; the item went back to a person",true)}
   ap.decision=dec;ap.note=note;ap.status="done";logEv(ap,ME,(dec==="ok"?"approved":"rejected")+(note?": "+note:""));
   const par=PLAN.items.find(i=>i.id===ap.approvalOf);
   if(par&&par.agent){if(dec==="ok"){par.agent.state="running";par.agent.log.push("Approved"+(note?" ("+note+")":"")+"; resuming from the checkpoint");logEv(par,par.owner,"approval received, continuing")}
     else{par.agent.state="failed";par.status="planned";par.owner=par.reviewer||PLAN.leads[par.unit];par.agent.log.push("Rejected; the item went back to a person");logEv(par,ME,"rejected → back to "+par.owner)}}
-  renderIssues();}
+  renderIssues();closeDecided(iss.open,dec==="ok"?"Approved; the agent continues":"Rejected; the item went back to a person")}
 function review(id,r){const it=PLAN.items.find(i=>i.id===id);if(!it||!it.agent)return;const note=($("#rev-note")||{}).value||"";
-  if(globalThis.claveAct)return liveAct({kind:"review",id:it.id,result:r==="ok"?"accept":"back",note},r==="ok"?"Accepted; the item is closed":"Sent back; the agent picks it up again");
+  if(globalThis.claveAct)return liveAct({kind:"review",id:it.id,result:r==="ok"?"accept":"back",note},r==="ok"?"Accepted; the item is closed":"Sent back; the agent picks it up again",true);
   if(r==="ok"){it.agent.state="done";it.status="done";it.agent.log.push("Review accepted: "+ME);logEv(it,ME,"accepted the review, item closed")}
   else{it.agent.state="running";it.agent.progress=Math.min(it.agent.progress,70);it.agent.log.push("Sent back: "+ME);logEv(it,ME,"review: sent back")}
-  renderIssues();}
+  renderIssues();closeDecided(iss.open,r==="ok"?"Accepted; the item is closed":"Sent back; the agent picks it up again")}
 document.addEventListener("click",e=>{
   const v=e.target.closest("#views button");if(v){setView(v.dataset.v);return}
   const yp=e.target.closest("[data-sysp]");if(yp){sys.sel=yp.dataset.sysp==="*"?null:yp.dataset.sysp;renderSystem();return}
