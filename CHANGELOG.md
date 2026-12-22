@@ -3,6 +3,40 @@
 Versions of the clave-api and clave-web images (`ghcr.io/dotlabshq/clave-api`, `clave-web`); both
 move together. The command line tool (`@dotlabshq/clave`) and the plugins have their own versions.
 
+## 0.20.2
+
+The panel reacts faster: decisions and live changes reload one item, not the whole plan.
+
+### Changed
+
+- `plan.json` carries each item's newest 3 journal and evidence rows; `journalCount` and
+  `evidenceCount` give the full count when the list is cut
+  ([ADR-0017](docs/adr/0017-plan-item-tail-live-patch.md)). The panel loads the rest when an item's
+  detail opens. For a large org this makes `plan.json` about a third of its size.
+- The panel reloads only the changed item after a decision, an answer, a save or a live change; other
+  changes (setup, goals, sessions) still reload the whole plan.
+- The panel's `plan.json` is sent gzip-compressed when the browser accepts it.
+- Panel, **System**: projects sit in rows by business line under the org, with straight links,
+  instead of rings. Quiet projects are small and faded; running and waiting work move along the
+  links. The scene is a fixed-height canvas: the wheel zooms, dragging the background pans.
+
+### Added
+
+- `GET /items/:id`: one item or request in full (whole journal and evidence) with its recent
+  event-stream rows, by id, `#number` or prefix, with the same visibility as `plan.json`. MCP
+  `clave_get_item` uses it.
+
+### Fixed
+
+- Orgs with more than 10,000 events: `plan.json`, the live stream, summaries and renumbering read
+  only the oldest 10,000 events, so the newest journal rows went missing. The event log is now read
+  in pages to its end.
+
+### Upgrading
+
+No settings change. A client that read whole journals from `plan.json` should read them from
+`GET /items/:id` (or MCP `clave_get_item`).
+
 ## 0.20.1
 
 ### Fixed

@@ -21,6 +21,7 @@ import { createOrgClient, OrgError } from '@baseworks/org'
 import { resolveOrgContext } from '@baseworks/org/hono'
 import { BOOT_TENANT, type FoldBaseSource } from './foldbase'
 import { buildPlan, planForActor, planForRole } from './plan'
+import { findItem } from './refs'
 import { seed, type Mock } from './seed'
 import { agentRoutes, myTokenRoutes, readWorker, startAgentSession, type SessionStart } from './agents'
 import { backupRoutes } from './backup'
@@ -251,10 +252,26 @@ export function createApp(fb: FoldBaseSource, opts: AppOptions) {
     await expireLeases(tenant)
     const people = await c.get('people')()
     const actor = await actorCtx(c)
-    const w = c.get('who'), me = `user:${w.kind === 'agent' ? w.person : w.userId}`
-    const reader = { refs: people.aliases(me).filter(isUserRef), manager: maySetUp(c), live: liveSession }   // istemciyi ve boştaki pencereyi kim görür (ADR-0015)
+    const reader = { ...readerOf(c, people), live: liveSession }   // istemciyi ve boştaki pencereyi kim görür (ADR-0015)
     const plan = planForRole(planForActor(await buildPlan(tenant, Date.now(), people, reader), actor), c.get('orgRole'))
     return c.json({ ...plan, viewer: await viewerOf(c, actor) })
+  })
+  const readerOf = (c: Context, people: Resolver) => {
+    const w = c.get('who'), me = `user:${w.kind === 'agent' ? w.person : w.userId}`
+    return { refs: people.aliases(me).filter(isUserRef), manager: maySetUp(c) }
+  }
+  // İş ayrıntısı (ADR-0017): tek iş ya da istek, tam günlüğüyle; plan.json ile aynı süzgeçler. `events` o işin son 7 günlük
+  // akış satırları (panel canlı yenilemede plan.json'un `events[]`ine katar). Viewer ve dönem dışı iş 404.
+  app.get('/items/:id', orgScoped, async (c) => {
+    const tenant = fb(c.get('orgId'))
+    await expireLeases(tenant)
+    const ref = c.req.param('id') ?? '', id = ref.startsWith('ap-') ? ref : (await findItem(tenant, ref)).id
+    const people = await c.get('people')()
+    const actor = await actorCtx(c)
+    const plan = planForRole(planForActor(await buildPlan(tenant, Date.now(), people, readerOf(c, people), { only: id }), actor), c.get('orgRole'))
+    const item = plan.items[0]
+    if (!item) throw new Invalid('not_found', 'No such item', 404)
+    return c.json({ item, events: plan.events })
   })
   const handles = new Map<string, { handle: string | null; until: number }>()
   async function viewerOf(c: Context, actor: { kind: string; name: string; aliases?: string[] }) {

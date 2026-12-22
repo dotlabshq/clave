@@ -11,10 +11,10 @@ import { Hono, type Context } from 'hono'
 import { streamSSE } from 'hono/streaming'
 import type { StoredEvent } from '@baseworks/foldbase'
 import type { FoldBaseSource } from './foldbase'
+import { logHead } from './log'
 
 export const PING_MS = 25_000
 const RETRY_MS = 2_000
-const LIMIT = 10_000 // plan.ts ile aynı üst sınır; büyüyünce sayfalama
 
 type Listener = (e: StoredEvent) => void
 interface Sub { close: () => void; listeners: Set<Listener> }
@@ -40,10 +40,10 @@ export class EventHub {
       }, RETRY_MS)
     }
     void (async () => {
-      // foldbase `subscribe` baştan oynatır: önce günlüğün ucunu bul, oradan sonrasını dinle (plan.json da aynı okumayı yapar).
-      const all = await this.fb(tenant).readAll({ fromGlobalSeq: 0, limit: LIMIT })
+      // foldbase `subscribe` baştan oynatır: önce günlüğün ucunu bul (sayfalayarak, ADR-0017), oradan sonrasını dinle.
+      const head = await logHead(this.fb(tenant))
       if (!live) return
-      const from = all.length ? all[all.length - 1]!.globalSeq + 1 : undefined
+      const from = head ? head + 1 : undefined
       handle = this.fb(tenant).subscribe(from === undefined ? {} : { fromGlobalSeq: from }, (e) => { for (const f of listeners) f(e) }, fail)
       if (!live) handle.close()
     })().catch(fail)

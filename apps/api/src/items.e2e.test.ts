@@ -75,7 +75,10 @@ describe.skipIf(!ready)('iş komutları (gerçek auth + org-service + foldbase)'
     expect(e.status).toBe(200)
     const [it] = await items()
     expect(it).toMatchObject({ id, title: 'Yedekleme', owner: 'Can D.', status: 'done', goal: '', q: 'Q4', type: 'ongoing' })
-    expect(it!.journal.map((j) => j.what)).toEqual([
+    const full = ((await (await call('GET', `/items/${id}`)).json()) as { item: PlanItem }).item   // tam günlük (ADR-0017)
+    const line = (j: { what: string; at?: string }) => [j.what, j.at]   // `when` göreli, karşılaştırılmaz
+    expect(it!.journal.map(line)).toEqual(full.journal.slice(-3).map(line))
+    expect(full.journal.map((j) => j.what)).toEqual([
       'created', 'assigned to Ayşe K.', 'set status to "in progress"', 'edited', 'assigned to Can D.', 'set status to "done"',
     ])
   })

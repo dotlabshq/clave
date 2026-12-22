@@ -18,5 +18,6 @@
 | [0014](0014-goal-owner-description-target.md) | Hedefe isteğe bağlı sahip birim (`unit`), açıklama ve ölçü (`target`); plan.json goals bunları taşır; hedefe çeyrek ve project eklenmez | kabul |
 | [0015](0015-who-did-it.md) | İşi kim yaptı: kişi, takım, agent, worker (pencere, `wk-…`), istemci; her agent olayının `metadata`'sında sunucu yazar; ad = agent / project, `session_start` yalnız `topic` ve `worker` alır; plan.json `by`; istemci ve konu yalnız kişiye, sahip ve yöneticiye | kabul |
 | [0016](0016-goal-measure-capacity-events.md) | Sayısal hedef (`measure`, `GoalMeasured`; ilerleme önce ölçümden), kapasite = aynı anda iş sayısı (project ayarı, `AgentCapacitySet`; yük API'de, sınır değil), olay akışı (`events[]`, satırlarda `at`) | kabul |
+| [0017](0017-plan-item-tail-live-patch.md) | plan.json işin son 3 günlük ve kanıt satırını taşır (`journalCount`, `evidenceCount`); tam iş `GET /items/:id` (aynı süzgeç, MCP `get_item`); canlı akışta değişen iş tek başına çekilir; tenant günlüğü sayfalanarak okunur | kabul |
 
 Şablon: Bağlam · Karar · Reddedilenler (neden) · Sonuçlar. Kısa tut; 1 sayfa.

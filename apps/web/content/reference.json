@@ -427,7 +427,7 @@
         "readOnly": true,
         "idempotent": false,
         "rest": [
-          "GET /plan.json"
+          "GET /items/:id"
         ],
         "params": [
           {
@@ -5332,7 +5332,7 @@
   },
   "rest": {
     "base": "https://clave.one/v1/mcp",
-    "routeCount": 88,
+    "routeCount": 89,
     "routes": [
       {
         "method": "GET",
@@ -5401,7 +5401,7 @@
         "method": "GET",
         "path": "/plan.json",
         "group": "Context",
-        "summary": "The whole plan for the org, in the plan.json contract: years, lines, units, projects, goals, items (with allowed[], journal, evidenceItems, links) and agents. Journal and evidence rows an agent wrote carry by {person, worker, project, client} (ADR-0015); client only for the person themselves, owners and admins. Older rows have no by. Viewers only get L0/L1 and goals. This is what MCP list/get tools read.",
+        "summary": "The whole plan for the org, in the plan.json contract: years, lines, units, projects, goals, items (with allowed[], links, and the newest 3 journal and evidence rows; journalCount and evidenceCount give the full count when cut, ADR-0017) and agents. Journal and evidence rows an agent wrote carry by {person, worker, project, client} (ADR-0015); client only for the person themselves, owners and admins. Older rows have no by. Viewers only get L0/L1 and goals. This is what MCP list/get tools read.",
         "auth": "Bearer + org.",
         "body": null,
         "errors": [],
@@ -5411,11 +5411,24 @@
           "clave_list_goals",
           "clave_list_projects",
           "clave_list_items",
-          "clave_get_item",
           "clave_create_item",
           "clave_create_items",
           "clave_update_item",
           "clave_list_labels"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/items/:id",
+        "group": "Items",
+        "summary": "One item or request as in plan.json, with its whole journal and evidence (ADR-0017), plus events: its rows from the last 7 days of the event stream. The id is wi-…, ap-…, #number or a unique prefix. Same visibility as plan.json: viewers and items outside the calendar get 404.",
+        "auth": "Bearer + org.",
+        "body": null,
+        "errors": [
+          "not_found"
+        ],
+        "mcp": [
+          "clave_get_item"
         ]
       },
       {

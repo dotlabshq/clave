@@ -18,8 +18,9 @@ import { liveLinks } from './links'
 import { clientName, teamOf, workersOf, type Held } from './workers'
 import type { LiveSession } from './agents'
 import { effectiveSettings, isFrozen, settingsFromRows } from './project-settings'
+import { readLog, readStreamAll } from './log'
 
-const LIMIT = 10_000 // foldbase üst sınırı; plan ölçeğinde yeter, büyüyünce sayfalama
+const LIMIT = 10_000 // read model sorgusu üst sınırı; olay günlüğü sayfalanır (log.ts, ADR-0017)
 
 // Sözleşme değerleri İngilizce (ADR-0011): durum, agent türü ve döngü durumu olaydakiyle aynı; tip `periodic` → `ongoing`.
 // Günlük satırları Türkçe metin olarak kalır; durumun Türkçe etiketi yalnız orada.
@@ -92,16 +93,29 @@ export function journalLine(e: StoredEvent, people: Resolver): string | null {
   }
 }
 
-export async function buildPlan(fb: FoldBase, now = Date.now(), people: Resolver = makeResolver([]), viewer?: Viewer) {
+/** plan.json günlüğün sonunu taşır (ADR-0017): işin en yeni satırları, toplam ayrıca; tamamı `GET /items/:id`'de. */
+export const TAIL = 3
+
+/**
+ * `only` (ADR-0017): yalnız bu işin (ya da isteğin) satırı, tam günlüğüyle; günlük baştan değil yalnız o işin ve
+ * çalışmasının stream'inden okunur. Dönen plan aynı biçimdedir; `items` tek satır (ya da dönemde değilse boş).
+ */
+export async function buildPlan(fb: FoldBase, now = Date.now(), people: Resolver = makeResolver([]), viewer?: Viewer, opts: { only?: string } = {}) {
+  const only = opts.only
   const q = (name: string, sort?: string[]) =>
     fb.query<Row>(name, { limit: LIMIT, ...(sort ? { sort } : {}) }).then((r) => r.rows)
   const [sessions, calendar, units, lines, projects, labels, goals, agents, heartbeats, items, approvals, summaries, loops, events, links] = await Promise.all([
     viewer?.live ? fb.query<Row>('clave_sessions', { where: { ended_at: { eq: null } }, sort: ['-started_at'], limit: LIMIT }).then((r) => r.rows) : [],
     q('clave_calendar'), q('clave_units'), q('clave_lines', ['sort_order']), q('clave_projects'), q('clave_labels'), q('clave_goals'), q('clave_agents'),
     q('clave_agent_heartbeats'), q('clave_work_items'), q('clave_approvals'), q('clave_summaries'), q('clave_loops'),
-    fb.readAll({ fromGlobalSeq: 0, limit: LIMIT }),
+    only ? Promise.resolve([] as StoredEvent[]) : readLog(fb),
     liveLinks(fb),
   ])
+  if (only) {
+    const row = items.find((r) => r.id === only) ?? approvals.find((a) => a.id === only), run = str(row?.run_id)
+    const own = await Promise.all([readStreamAll(fb, only), ...(run ? [readStreamAll(fb, run)] : [])])
+    events.push(...own.flat().sort((a, b) => a.globalSeq - b.globalSeq))
+  }
 
   const settings = settingsFromRows(projects)
   const freezeOf = (key: string) => {
@@ -137,6 +151,7 @@ export async function buildPlan(fb: FoldBase, now = Date.now(), people: Resolver
   const itemById = new Map(items.map((r) => [r.id, r]))
   const planItems: Array<Record<string, unknown> & { _seq: number }> = []
   for (const r of items) {
+    if (only && r.id !== only) continue
     const period = parsePeriodRef(str(r.period))
     if (!period || !QUARTERS.has(period.key)) continue
     const agentState = str(r.agent_state)
@@ -184,10 +199,13 @@ export async function buildPlan(fb: FoldBase, now = Date.now(), people: Resolver
           log: (byStream.get(run) ?? []).filter((e) => e.type === 'RunCheckpoint').map((e) => str((e.payload as { step?: unknown }).step)),
         },
       } : {}),
-      journal, evidenceItems,
+      // ADR-0017: kesilmişse toplam yanında; alan yoksa liste tamdır.
+      ...(only || journal.length <= TAIL ? { journal } : { journal: journal.slice(-TAIL), journalCount: journal.length }),
+      ...(only || evidenceItems.length <= TAIL ? { evidenceItems } : { evidenceItems: evidenceItems.slice(-TAIL), evidenceCount: evidenceItems.length }),
     })
   }
   for (const a of approvals) {
+    if (only && a.id !== only) continue
     const parent = itemById.get(str(a.parent))
     const period = parent && parsePeriodRef(str(parent.period))
     if (!parent || !period || !QUARTERS.has(period.key)) continue

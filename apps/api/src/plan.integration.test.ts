@@ -65,11 +65,14 @@ describe.skipIf(!ready)('plan.json read model\'den (gerçek foldbase)', () => {
     expect(actual).toHaveLength(mock.items.length)
   })
 
-  it('iş günlüğü stream geçmişinden', () => {
-    const b406 = plan.items.find((i) => i.id === 'wi-b-406')!
-    expect((b406.journal as Array<{ what: string }>).map((j) => j.what)).toEqual([
-      'created', 'assigned to UI-Agent, reviewer: Elena R.', 'set status to "in progress"', 'claimed, run-9f3a started', 'progress 62%',
-    ])
+  it('iş günlüğü stream geçmişinden; plan.json son satırları, ayrıntı tamamını (ADR-0017)', async () => {
+    const all = ['created', 'assigned to UI-Agent, reviewer: Elena R.', 'set status to "in progress"', 'claimed, run-9f3a started', 'progress 62%']
+    const b406 = plan.items.find((i) => i.id === 'wi-b-406')! as { journal: Array<{ what: string }>; journalCount?: number }
+    expect(b406.journal.map((j) => j.what)).toEqual(all.slice(-3))
+    expect(b406.journalCount).toBe(all.length)
+    const one = await buildPlan(fb(), Date.now(), undefined, undefined, { only: 'wi-b-406' })
+    expect(one.items).toHaveLength(1)
+    expect((one.items[0]!.journal as Array<{ what: string }>).map((j) => j.what)).toEqual(all)
   })
 
   it('döngüler aynı, çalışma zamanları dahil', () => {

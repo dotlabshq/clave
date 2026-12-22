@@ -15,6 +15,7 @@ import type { FoldBaseSource } from './foldbase'
 import { goalProgress } from './goal-progress'
 import { actorOf } from './principal'
 import { Invalid, emit, str, text, version } from './setup'
+import { readLog } from './log'
 
 const READERS = new Set(['owner', 'admin', 'member', 'agent'])
 const LIMIT = 10_000
@@ -38,7 +39,7 @@ export async function summaryNodes(fb: FoldBase): Promise<SummaryNode[]> {
   const q = (name: string) => fb.query<Row>(name, { limit: LIMIT }).then((r) => r.rows)
   const [items, allGoals, projects, units, lines, sums, events] = await Promise.all([
     q('clave_work_items'), q('clave_goals'), q('clave_projects'), q('clave_units'), q('clave_lines'), q('clave_summaries'),
-    fb.readAll({ fromGlobalSeq: 0, limit: LIMIT }),
+    readLog(fb),
   ])
   // ADR-0008: arşivdeki birim ve iş kolunun düğümü yok, arşivdeki hedef girdi değil; kapalı işler yine iş koluna düşer.
   const isArchived = (r: Row) => Number(r.archived ?? 0) === 1

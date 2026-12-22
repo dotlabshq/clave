@@ -258,7 +258,8 @@ describe.skipIf(!ready)('agent\'lar (rol agent\'ları, #174)', () => {
     expect(meta('WorkItemClaimed')).toEqual({ person, session: w.session, client, worker: started.worker, project, writtenBy: 'clave-api' })
     expect(meta('WorkItemCommented')).not.toHaveProperty('person')
     expect(meta('WorkItemLeaseExpired')).not.toHaveProperty('person')
-    const journal = plan.items.find((i: { id: string }) => i.id === id).journal as Array<{ what: string; via?: string; by?: unknown }>
+    // Tam günlük iş ayrıntısında (ADR-0017); plan.json yalnız son satırları taşır.
+    const journal = (await call(admin, 'GET', `/items/${id}`)).json.item.journal as Array<{ what: string; via?: string; by?: unknown }>
     expect(journal.find((j) => j.what.startsWith('claimed'))).toMatchObject({ via: 'uydurma-istemci', by: { worker: started.worker, project, client: shownClient, person: expect.any(String) } })
     expect(journal.find((j) => j.what.startsWith('comment'))).not.toHaveProperty('by')
     expect((await call(w.token, 'GET', '/whoami', undefined, null)).json).toMatchObject({ worker: started.worker })

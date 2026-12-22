@@ -12,6 +12,7 @@ import { Batch, Counter, NOTE_MAX, TYPE_TO_EVENT, WorkItem, itemStatus, itemType
 import type { FoldBaseSource } from './foldbase'
 import { actorOf } from './principal'
 import { Invalid, emit, readSetup, str, text, version } from './setup'
+import { readLog } from './log'
 import { Denied } from './domain/claim'
 import { require as requireFlow, statusTransition } from './domain/workflow'
 import { actorCtx, flowItem } from './approvals'
@@ -160,7 +161,7 @@ export function itemRoutes(fbSource: FoldBaseSource) {
     const fb = fbOf(c), who = actor(c)
     const rows = (await fb.query<Record<string, unknown> & { id: string }>('clave_work_items', { limit: LIMIT })).rows
     const first = new Map<string, number>()
-    for (const e of await fb.readAll({ fromGlobalSeq: 0, limit: LIMIT })) if (!first.has(e.streamId)) first.set(e.streamId, e.globalSeq)
+    for (const e of await readLog(fb)) if (!first.has(e.streamId)) first.set(e.streamId, e.globalSeq)
     const todo = rows.filter((r) => r.item_no == null).sort((a, b) => (first.get(a.id) ?? 0) - (first.get(b.id) ?? 0))
     const numbered: Array<{ id: string; no: number }> = []
     for (const r of todo) {

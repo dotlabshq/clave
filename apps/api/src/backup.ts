@@ -10,6 +10,9 @@ import { Agent, Approval, Batch, Calendar, Counter, Goal, Heartbeat, Label, Line
 import type { FoldBaseSource } from './foldbase'
 import { actorOf } from './principal'
 import { Invalid } from './setup'
+import { readLog } from './log'
+
+export { readLog }
 
 export const FORMAT = 'clave-backup'
 export const VERSION = 1
@@ -30,17 +33,6 @@ for (const cat of [Calendar, Unit, Line, Project, Label, Goal, Agent, WorkItem, 
 }
 // inputs_seq taşıyan olaylar: yeni tenant'ın sıra numarasına çevrilir.
 const SEQ_REFS = new Set(['SummaryWritten', 'SnapshotTaken'])
-
-/** Tenant'ın bütün olayları, global sırayla. */
-export async function readLog(fb: FoldBase): Promise<StoredEvent[]> {
-  const out: StoredEvent[] = []
-  for (let from = 0; ;) {
-    const page = await fb.readAll({ fromGlobalSeq: from, limit: PAGE })
-    out.push(...page)
-    if (page.length < PAGE) return out
-    from = page[page.length - 1]!.globalSeq
-  }
-}
 
 export async function takeBackup(fb: FoldBase, org: Backup['org'], takenBy: string, now = Date.now()): Promise<Backup> {
   const events = await readLog(fb)

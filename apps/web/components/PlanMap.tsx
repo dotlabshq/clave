@@ -17,6 +17,9 @@ declare global {
   // Eylemden sonra planı tazeler; motor PLAN'ı yerinde değiştirip yeniden çizer.
   // eslint-disable-next-line no-var
   var claveReload: (() => Promise<Plan>) | undefined;
+  // Tek işi tam günlüğüyle çeker (ADR-0017); iş görünmüyorsa null.
+  // eslint-disable-next-line no-var
+  var claveItem: ((id: string) => Promise<{ item: Record<string, unknown>; events?: unknown[] } | null>) | undefined;
   // Canlı veri: motor başlıkta org adını gösterir, mock'a ait metinleri gizler.
   // eslint-disable-next-line no-var
   var claveLive: Live | undefined;
@@ -48,9 +51,17 @@ async function reload(): Promise<Plan> {
   return (await r.json()) as Plan;
 }
 
+async function item(id: string): Promise<{ item: Record<string, unknown>; events?: unknown[] } | null> {
+  const r = await fetch(`/app/items/${encodeURIComponent(id)}`, { cache: "no-store" });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error("Could not reload the item");
+  return (await r.json()) as { item: Record<string, unknown>; events?: unknown[] };
+}
+
 /**
  * Canlı akış: /app/events (API SSE) bir değişiklik bildirince motora `clave:changed` DOM olayı gider; motor planı
- * claveReload ile tazeler. Art arda gelen bildirimler 400 ms'de birleşir. Bağlantı koptuktan sonra yeniden
+ * tazeler. Art arda gelen bildirimler 400 ms'de birleşir; olayın `detail.streams`i değişen stream'lerdir, motor iş
+ * stream'lerinde yalnız o işleri çeker (ADR-0017), `detail.full` ise bütün planı. Bağlantı koptuktan sonra yeniden
  * açılınca aradaki olaylar kaçmış olabilir: her yeniden bağlanmada bir kez tazelenir (tarayıcı kendisi yeniden bağlanır).
  *
  * Tarayıcı 200 olmayan bir cevaptan sonra (oturum dolunca 401, deploy sırasında 502) yeniden denemeyi bırakır ve akış
@@ -61,9 +72,17 @@ function listenChanges(): () => void {
   if (typeof EventSource === "undefined") return () => {};
   let timer: ReturnType<typeof setTimeout> | undefined, retry: ReturnType<typeof setTimeout> | undefined;
   let opened = false, stopped = false, es: EventSource | null = null;
-  const notify = () => {
+  let streams = new Set<string>(), full = false;
+  const notify = (ev?: Event) => {
+    let s = "";
+    try { s = String((JSON.parse((ev as MessageEvent | undefined)?.data ?? "{}") as { stream?: unknown }).stream ?? "") } catch { /* bozuk bildirim: baştan */ }
+    if (s) streams.add(s); else full = true;
     clearTimeout(timer);
-    timer = setTimeout(() => document.dispatchEvent(new CustomEvent("clave:changed")), 400);
+    timer = setTimeout(() => {
+      const detail = { streams: [...streams], full };
+      streams = new Set(); full = false;
+      document.dispatchEvent(new CustomEvent("clave:changed", { detail }));
+    }, 400);
   };
   const open = () => {
     if (stopped) return;
@@ -71,7 +90,7 @@ function listenChanges(): () => void {
     es?.close();
     es = new EventSource("/app/events");
     es.addEventListener("change", notify);
-    es.onopen = () => { if (opened) notify(); opened = true; };
+    es.onopen = () => { if (opened) notify(); opened = true; };   // yeniden bağlanınca kaçan olaylar: bütün plan
     es.onerror = () => { if (es?.readyState === EventSource.CLOSED) void closed(); };
   };
   const closed = async () => {
@@ -113,6 +132,7 @@ export function PlanMap({ plan, live }: { plan: Plan; live: Live | null }) {
       globalThis.claveSaveItem = saveItem;
       globalThis.claveAct = act;
       globalThis.claveReload = reload;
+      globalThis.claveItem = item;
       globalThis.claveLive = { org, sample: !!sample };
       stop = listenChanges();
     }
@@ -121,7 +141,7 @@ export function PlanMap({ plan, live }: { plan: Plan; live: Live | null }) {
     return () => {
       stop();
       unmount()
-      globalThis.claveSaveItem = undefined; globalThis.claveAct = undefined; globalThis.claveReload = undefined; globalThis.claveLive = undefined;
+      globalThis.claveSaveItem = undefined; globalThis.claveAct = undefined; globalThis.claveReload = undefined; globalThis.claveItem = undefined; globalThis.claveLive = undefined;
     };
   }, [plan, org, sample]);
   return <div dangerouslySetInnerHTML={{ __html: markup }} />;

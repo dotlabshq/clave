@@ -34,6 +34,8 @@ type Item = {
   id: string; no?: number | null; links?: Array<{ id: string; kind: string; item: string; dir: 'out' | 'in' }>; year: string; q: string; unit: string; title: string; owner: string; type: string; status: string
   goal: string; project?: string; labels?: string[]; evidence: string; desc: string; pri?: number; agent?: { state: string; progress: number }; journal?: Array<{ who: string; what: string; when: string; via?: string }>; allowed?: string[]
   evidenceItems?: Array<{ kind: string; ref: string; note: string; who: string; when: string; via?: string }>
+  /** plan.json'da kesilmiş listenin toplamı (ADR-0017); get_item tam listeyi verir. */
+  journalCount?: number; evidenceCount?: number
 }
 type Plan = {
   today: string; commit: string
@@ -220,7 +222,7 @@ function claveTools(app: () => Hono, web = 'https://clave.one'): McpTool[] {
     description: 'Everything about one item: description, evidence (text and structured evidenceItems), goal, and the journal (who, what, when; comments included).',
     inputSchema: { id: z.string().describe('Item: the wi-… id, #number or a unique id prefix') },
     annotations: { readOnlyHint: true },
-  }, run(async ({ id }: { id: string }) => find(await plan(), id)))
+  }, run(async ({ id }: { id: string }) => (await call<{ item: Item }>('GET', `/items/${encodeURIComponent(id)}`)).item))   // ADR-0017: tam günlük bu uçta
 
   server.registerTool('create_item', {
     title: 'Create item',

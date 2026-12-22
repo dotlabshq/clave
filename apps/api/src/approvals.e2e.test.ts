@@ -36,7 +36,11 @@ describe.skipIf(!ready)('istekler: onay, soru, karar (ADR-0010)', () => {
     return { status: r.status, body: (await r.json()) as Record<string, unknown> }
   }
   const plan = async (token = admin) => (await (await as(token, 'GET', '/plan.json')).json()) as { items: PlanItem[]; requests: Request[] }
-  const item = async (id: string, token = admin) => (await plan(token)).items.find((i) => i.id === id)!
+  // Tam günlükle (ADR-0017): plan.json işin yalnız son satırlarını taşır.
+  const item = async (id: string, token = admin) => {
+    const r = await as(token, 'GET', `/items/${id}`)
+    return (r.status === 404 ? undefined : ((await r.json()) as { item: PlanItem }).item)!
+  }
   const held = async () => {
     const id = ((await json(admin, 'POST', '/items', { year: fy, q: 'Q4', unit: 'platform', title: 'İş' })).body as { id: string }).id
     expect((await json(a1, 'POST', `/items/${id}/claim`, {})).status).toBe(201)

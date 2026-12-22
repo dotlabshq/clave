@@ -36,8 +36,9 @@ describe.skipIf(!ready)('yorum, kanıt, via (ADR-0010 faz 4)', () => {
     const r = await as(token, method, path, body)
     return { status: r.status, body: (await r.json()) as Record<string, unknown> }
   }
+  // Tam günlük ve kanıt iş ayrıntısında (ADR-0017); plan.json yalnız son satırları taşır.
   const item = async (id: string, token = admin) =>
-    ((await (await as(token, 'GET', '/plan.json')).json()) as { items: PlanItem[] }).items.find((i) => i.id === id)!
+    ((await (await as(token, 'GET', `/items/${id}`)).json()) as { item: PlanItem }).item
   const newItem = async () => ((await json(admin, 'POST', '/items', { year: fy, q: 'Q4', unit: 'platform', title: 'İş' })).body as { id: string }).id
 
   beforeAll(async () => {
